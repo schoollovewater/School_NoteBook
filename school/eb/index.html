@@ -28,8 +28,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.8.0"></script>
-    <script src="shared/ai-service.js?v=4.8.0"></script>
+    <script src="shared/note-schema.js?v=4.8.1"></script>
+    <script src="shared/ai-service.js?v=4.8.1"></script>
 
     <style>
         :root {
@@ -931,7 +931,7 @@
                     </a>
                     <div class="brand-title">
                         <h1>
-                            School Vocab <span class="brand-badge">v4.8.0</span>
+                            School Vocab <span class="brand-badge">v4.8.1</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
@@ -1615,23 +1615,47 @@
             showToast('🔀 Đã xáo trộn thứ tự từ vựng');
         }
 
-        // --- BULLETPROOF AUDIO SYSTEM (IOS SAFARI, ANDROID & DESKTOP) ---
+        // --- BULLETPROOF MEDIA AUDIO SYSTEM (IOS SILENT-MODE BYPASS, ANDROID & DESKTOP) ---
+        // Phát MP3 thật qua HTML5 <audio> (/api/tts hỗ trợ HTTP 206 Range) để iPhone phát qua kênh
+        // Media Playback (giống YouTube — vượt qua nút gạt im lặng) và fallback Web Speech khi offline.
+        const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const sharedAudio = new Audio();
+        sharedAudio.setAttribute('playsinline', '');
+        sharedAudio.playsInline = true;
+        sharedAudio.preload = 'auto';
+
         let currentUtterance = null;
         let audioUnlocked = false;
+        let sharedAudioBusy = false;
+        let audioPlayToken = 0;
+        let audioFallbackTimer = null;
         let cachedEnVoice = null;
 
-        // 1. Tìm và cache giọng đọc tiếng Anh tốt nhất của hệ thống (Siri/Samantha trên iOS, Google trên Chrome, Microsoft trên Edge)
+        function ensureMediaAudioSession() {
+            if ('audioSession' in navigator) {
+                try { navigator.audioSession.type = 'playback'; } catch (e) {}
+            }
+        }
+
+        // 1. Tìm giọng tiếng Anh offline an toàn (tránh chọn nhầm giọng Siri chưa tải trên iOS)
         function initSpeechVoices() {
             if (!('speechSynthesis' in window)) return;
             try {
                 const voices = window.speechSynthesis.getVoices();
-                if (voices && voices.length > 0) {
-                    cachedEnVoice = voices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && (v.name.includes('Samantha') || v.name.includes('Siri') || v.default))
-                                 || voices.find(v => v.lang.startsWith('en') && (v.name.includes('Samantha') || v.name.includes('Karen') || v.name.includes('Daniel') || v.name.includes('Siri')))
-                                 || voices.find(v => v.lang === 'en-US' || v.lang === 'en_US')
-                                 || voices.find(v => v.lang.startsWith('en'))
-                                 || null;
-                }
+                if (!voices || voices.length === 0) return;
+
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const safeVoices = isIOS
+                    ? voices.filter(v => !/siri/i.test(v.name || ''))
+                    : voices;
+
+                cachedEnVoice =
+                    safeVoices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && v.localService && /Samantha|Google US English|Daniel/i.test(v.name || '')) ||
+                    safeVoices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && v.localService) ||
+                    safeVoices.find(v => v.lang && v.lang.startsWith('en') && v.localService) ||
+                    (!isIOS ? safeVoices.find(v => v.lang === 'en-US' || v.lang === 'en_US') : null) ||
+                    null;
             } catch (e) {}
         }
         if ('speechSynthesis' in window) {
@@ -1639,40 +1663,33 @@
             window.speechSynthesis.onvoiceschanged = initSpeechVoices;
         }
 
-        // 2. Mở khóa AudioSession trên iOS Safari & Android ngay từ cú chạm đầu tiên
+        // 2. Mở khóa duy nhất 1 phần tử <audio> (sharedAudio) ngay từ cú chạm đầu tiên
+        // giúp iOS Safari cho phép phát liên tiếp cả trong Chế độ Đi Đường (setTimeout)
         function unlockMobileAudio() {
+            ensureMediaAudioSession();
             if (audioUnlocked) return;
             audioUnlocked = true;
 
-            // Bật chế độ Media Playback trên iOS 15+ để phát âm thanh qua loa
-            if ('audioSession' in navigator) {
-                try { navigator.audioSession.type = 'playback'; } catch (e) {}
-            }
-
-            // Kích hoạt AudioContext để mở cổng âm thanh trên WebKit
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) {
-                    const ctx = new AudioCtx();
-                    if (ctx.state === 'suspended') ctx.resume();
-                    const buf = ctx.createBuffer(1, 1, 22050);
-                    const src = ctx.createBufferSource();
-                    src.buffer = buf;
-                    src.connect(ctx.destination);
-                    src.start(0);
-                }
-            } catch (e) {}
-
-            // Mở khóa SpeechSynthesis bằng một câu rỗng (Primer) trên iOS Safari
-            if ('speechSynthesis' in window) {
+            if (!sharedAudioBusy && !sharedAudio.src) {
                 try {
-                    window.speechSynthesis.cancel();
-                    window.speechSynthesis.resume();
-                    const primer = new SpeechSynthesisUtterance(' ');
-                    primer.volume = 0.01;
-                    primer.rate = 1.0;
-                    window.speechSynthesis.speak(primer);
-                } catch (e) {}
+                    sharedAudio.muted = true;
+                    sharedAudio.src = SILENT_WAV_URI;
+                    const p = sharedAudio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            if (!sharedAudioBusy) {
+                                sharedAudio.pause();
+                                sharedAudio.muted = false;
+                            }
+                        }).catch(() => {
+                            sharedAudio.muted = false;
+                        });
+                    } else {
+                        sharedAudio.muted = false;
+                    }
+                } catch (e) {
+                    sharedAudio.muted = false;
+                }
             }
         }
         window.addEventListener('pointerdown', unlockMobileAudio, { once: true, passive: true });
@@ -1680,15 +1697,30 @@
         window.addEventListener('touchend', unlockMobileAudio, { once: true, passive: true });
         window.addEventListener('click', unlockMobileAudio, { once: true, passive: true });
 
-        // 3. Phát âm chuẩn: Thực thi ĐỒNG BỘ (Synchronously) trong sự kiện người dùng
-        // 100% không bị chặn bởi CORS, Referer, 404 hay quy tắc autoplay của iOS Safari
-        function playWordAudio(text, onEndCallback = null) {
-            if (!text) {
-                if (onEndCallback) onEndCallback();
-                return;
+        function stopAllAudio() {
+            audioPlayToken++;
+            sharedAudioBusy = false;
+            if (audioFallbackTimer) {
+                clearTimeout(audioFallbackTimer);
+                audioFallbackTimer = null;
             }
-            text = text.trim();
-            unlockMobileAudio();
+            try {
+                sharedAudio.onended = null;
+                sharedAudio.onerror = null;
+                sharedAudio.onplaying = null;
+                sharedAudio.onloadedmetadata = null;
+                sharedAudio.pause();
+            } catch (e) {}
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            window.__activeSpeechUtterance = null;
+            currentUtterance = null;
+        }
+
+        // 3. Fallback Web Speech API (dùng khi mất mạng hoặc chạy file:// / localhost)
+        function speakWithWebSpeech(text, onEndCallback = null, expectedToken = null) {
+            if (expectedToken !== null && expectedToken !== audioPlayToken) return;
 
             if (!('speechSynthesis' in window)) {
                 console.warn('Thiết bị không hỗ trợ SpeechSynthesis.');
@@ -1697,10 +1729,12 @@
             }
 
             try {
-                // Resume nếu bị pause ngầm trên iOS
+                ensureMediaAudioSession();
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
                 window.speechSynthesis.resume();
 
-                // Tạo đối tượng phát âm
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = 'en-US';
                 utter.rate = speechSpeed || 1.0;
@@ -1710,43 +1744,126 @@
                 if (!cachedEnVoice) initSpeechVoices();
                 if (cachedEnVoice) utter.voice = cachedEnVoice;
 
-                // Giữ tham chiếu toàn cục chống Garbage Collection trên Safari iOS
                 window.__activeSpeechUtterance = utter;
                 currentUtterance = utter;
 
-                utter.onend = () => {
+                const finish = () => {
+                    if (expectedToken !== null && expectedToken !== audioPlayToken) return;
                     window.__activeSpeechUtterance = null;
                     currentUtterance = null;
-                    if (onEndCallback) {
-                        // Thêm micro-delay 60ms cho iOS Safari giải phóng audio thread trước câu tiếp theo
-                        setTimeout(onEndCallback, 60);
-                    }
+                    if (onEndCallback) setTimeout(onEndCallback, 60);
                 };
 
+                utter.onend = finish;
                 utter.onerror = (e) => {
                     console.warn('SpeechSynthesis error:', e);
-                    window.__activeSpeechUtterance = null;
-                    currentUtterance = null;
-                    if (onEndCallback) {
-                        setTimeout(onEndCallback, 60);
-                    }
+                    finish();
                 };
 
-                // Nếu đang phát dở thì hủy trước khi phát mới
-                if (window.speechSynthesis.speaking) {
-                    window.speechSynthesis.cancel();
-                    // iOS Safari cần 25ms sau khi cancel() để không bị drop lệnh speak
-                    setTimeout(() => {
-                        window.speechSynthesis.speak(utter);
-                    }, 25);
-                } else {
-                    // Nếu đang rảnh rỗi, gọi speak() ngay lập tức ĐỒNG BỘ
-                    window.speechSynthesis.speak(utter);
-                }
+                window.speechSynthesis.speak(utter);
             } catch (err) {
-                console.error('Play audio error:', err);
+                console.error('Web Speech fallback error:', err);
                 if (onEndCallback) onEndCallback();
             }
+        }
+
+        // 4. Phát âm chuẩn: Ưu tiên MP3 Media Audio (/api/tts) → vượt nút gạt im lặng iPhone
+        function playWordAudio(text, onEndCallback = null) {
+            if (!text) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            const cleanText = text.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!cleanText) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            stopAllAudio();
+            const token = audioPlayToken;
+            ensureMediaAudioSession();
+            audioUnlocked = true;
+
+            const canUseProxyAudio = navigator.onLine && location.protocol !== 'file:';
+            if (canUseProxyAudio) {
+                const rate = speechSpeed || 1.0;
+                const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
+                let absoluteUrl = ttsPath;
+                try { absoluteUrl = new URL(ttsPath, window.location.href).href; } catch (e) {}
+
+                let settled = false;
+                const clearFallbackTimer = () => {
+                    if (audioFallbackTimer) {
+                        clearTimeout(audioFallbackTimer);
+                        audioFallbackTimer = null;
+                    }
+                };
+                const fallbackToSpeech = (reason) => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true;
+                    sharedAudioBusy = false;
+                    clearFallbackTimer();
+                    try { sharedAudio.pause(); } catch (e) {}
+                    if (reason) console.warn('Media TTS fallback:', reason);
+                    speakWithWebSpeech(cleanText, onEndCallback, token);
+                };
+
+                sharedAudioBusy = true;
+                sharedAudio.muted = false;
+                sharedAudio.volume = 1.0;
+                sharedAudio.defaultPlaybackRate = rate;
+                sharedAudio.playbackRate = rate;
+
+                sharedAudio.onloadedmetadata = () => {
+                    if (token !== audioPlayToken) return;
+                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                };
+                sharedAudio.onplaying = () => {
+                    if (token !== audioPlayToken) return;
+                    clearFallbackTimer();
+                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                };
+                sharedAudio.onended = () => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true;
+                    sharedAudioBusy = false;
+                    clearFallbackTimer();
+                    if (onEndCallback) setTimeout(onEndCallback, 60);
+                };
+                sharedAudio.onerror = () => {
+                    fallbackToSpeech('audio element error');
+                };
+
+                try {
+                    if (sharedAudio.src === absoluteUrl && sharedAudio.readyState >= 2 && !sharedAudio.error) {
+                        sharedAudio.currentTime = 0;
+                    } else {
+                        sharedAudio.src = ttsPath;
+                    }
+
+                    // Nếu mạng chập chờn quá 4.5s chưa bắt đầu phát, tự động chuyển sang giọng offline
+                    audioFallbackTimer = setTimeout(() => {
+                        fallbackToSpeech('network timeout');
+                    }, 4500);
+
+                    const playPromise = sharedAudio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch((err) => {
+                            if (token !== audioPlayToken) return;
+                            if (err && err.name === 'AbortError') return;
+                            fallbackToSpeech(err && err.message ? err.message : err);
+                        });
+                    }
+                    return;
+                } catch (err) {
+                    fallbackToSpeech(err);
+                    return;
+                }
+            }
+
+            // Ngoại tuyến (Offline) hoặc mở trực tiếp file://
+            speakWithWebSpeech(cleanText, onEndCallback, token);
         }
 
         function playCurrentAudio() {
@@ -1790,13 +1907,7 @@
                 if (icon) icon.className = 'ri-walk-line';
                 if (text) text.textContent = 'ĐI ĐƯỜNG';
                 clearTimeout(walkTimer);
-                if (currentAudioElement) {
-                    try { currentAudioElement.pause(); } catch (e) {}
-                    currentAudioElement = null;
-                }
-                if ('speechSynthesis' in window) {
-                    try { window.speechSynthesis.cancel(); } catch (e) {}
-                }
+                stopAllAudio();
                 showToast('⏸ Đã tạm dừng Chế độ Đi Đường');
             }
         }

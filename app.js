@@ -7047,32 +7047,110 @@ const vocab = {
         vocab.renderGrid();
     },
 
+    _audioEl: null,
+    _audioToken: 0,
+    _audioFallbackTimer: null,
+
+    _getAudioEl: () => {
+        if (!vocab._audioEl) {
+            const el = new Audio();
+            el.setAttribute('playsinline', '');
+            el.playsInline = true;
+            el.preload = 'auto';
+            vocab._audioEl = el;
+        }
+        return vocab._audioEl;
+    },
+
     speakWord: (text) => {
         const targetText = text || (vocab.flashcardDeck[vocab.flashcardIndex] ? vocab.flashcardDeck[vocab.flashcardIndex].word : '');
         if (!targetText) return;
-        const cleanWord = targetText.replace(/[/\\#,+()$~%.'":*?<>{}]/g, ' ').trim();
+        const cleanWord = targetText.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleanWord) return;
 
-        // Ưu tiên 1: Stream âm thanh bản xứ trực tuyến chất lượng cao (hoạt động 100% trên điện thoại & máy tính)
-        if (navigator.onLine) {
-            try {
-                if (window.__currentVocabAudio) {
-                    window.__currentVocabAudio.pause();
-                    window.__currentVocabAudio = null;
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+
+        const token = ++vocab._audioToken;
+        if (vocab._audioFallbackTimer) {
+            clearTimeout(vocab._audioFallbackTimer);
+            vocab._audioFallbackTimer = null;
+        }
+
+        const audio = vocab._getAudioEl();
+        try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onplaying = null;
+            audio.onloadedmetadata = null;
+            audio.pause();
+        } catch (e) {}
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+
+        // Ưu tiên 1: Stream MP3 qua /api/tts (hỗ trợ HTTP 206 Range cho Safari iOS, vượt nút gạt im lặng)
+        if (navigator.onLine && location.protocol !== 'file:') {
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanWord)}`;
+            let absoluteUrl = ttsPath;
+            try { absoluteUrl = new URL(ttsPath, window.location.href).href; } catch (e) {}
+
+            let settled = false;
+            const clearTimer = () => {
+                if (vocab._audioFallbackTimer) {
+                    clearTimeout(vocab._audioFallbackTimer);
+                    vocab._audioFallbackTimer = null;
                 }
-                const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(cleanWord)}`;
-                const audio = new Audio(audioUrl);
-                audio.playbackRate = 0.95;
-                window.__currentVocabAudio = audio;
-                audio.onended = () => { window.__currentVocabAudio = null; };
+            };
+            const fallback = () => {
+                if (settled || token !== vocab._audioToken) return;
+                settled = true;
+                clearTimer();
+                try { audio.pause(); } catch (e) {}
+                vocab.speakWithWebSpeech(cleanWord);
+            };
+
+            audio.muted = false;
+            audio.volume = 1.0;
+            audio.defaultPlaybackRate = 0.95;
+            audio.playbackRate = 0.95;
+            audio.onloadedmetadata = () => {
+                if (token !== vocab._audioToken) return;
+                try { audio.playbackRate = 0.95; } catch (e) {}
+            };
+            audio.onplaying = () => {
+                if (token !== vocab._audioToken) return;
+                clearTimer();
+                try { audio.playbackRate = 0.95; } catch (e) {}
+            };
+            audio.onended = () => {
+                if (token !== vocab._audioToken) return;
+                settled = true;
+                clearTimer();
+            };
+            audio.onerror = fallback;
+
+            try {
+                if (audio.src === absoluteUrl && audio.readyState >= 2 && !audio.error) {
+                    audio.currentTime = 0;
+                } else {
+                    audio.src = ttsPath;
+                }
+                vocab._audioFallbackTimer = setTimeout(fallback, 4500);
                 const p = audio.play();
                 if (p !== undefined) {
-                    p.catch(() => {
-                        window.__currentVocabAudio = null;
-                        vocab.speakWithWebSpeech(cleanWord);
+                    p.catch((err) => {
+                        if (token !== vocab._audioToken) return;
+                        if (err && err.name === 'AbortError') return;
+                        fallback();
                     });
                 }
                 return;
-            } catch (e) {}
+            } catch (e) {
+                fallback();
+                return;
+            }
         }
 
         // Ưu tiên 2: Fallback Web Speech API khi ngoại tuyến
@@ -7082,7 +7160,12 @@ const vocab = {
     speakWithWebSpeech: (text) => {
         if ('speechSynthesis' in window) {
             try {
-                window.speechSynthesis.cancel();
+                if ('audioSession' in navigator) {
+                    try { navigator.audioSession.type = 'playback'; } catch (e) {}
+                }
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
                 window.speechSynthesis.resume();
                 window.__currentUtterance = new SpeechSynthesisUtterance(text);
                 window.__currentUtterance.lang = 'en-US';

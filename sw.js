@@ -3,7 +3,7 @@
  * Hỗ trợ offline đầy đủ cho cả Sổ tay chính và Mini Note.
  */
 
-const CACHE_NAME = 'schooldb-v4.8.0';
+const CACHE_NAME = 'schooldb-v4.8.1';
 
 const PRECACHE_URLS = [
     '/',
@@ -23,10 +23,10 @@ const PRECACHE_URLS = [
     '/school/vocab/index.html',
     '/school/eb',
     '/school/eb/index.html',
-    '/styles.css?v=4.8.0',
-    '/app.js?v=4.8.0',
-    '/shared/note-schema.js?v=4.8.0',
-    '/shared/ai-service.js?v=4.8.0',
+    '/styles.css?v=4.8.1',
+    '/app.js?v=4.8.1',
+    '/shared/note-schema.js?v=4.8.1',
+    '/shared/ai-service.js?v=4.8.1',
     '/firebase-config.js',
     '/manifest.json',
     '/manifest-mini.json',
@@ -67,8 +67,16 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
 
-    // Không can thiệp vào Firestore API (Firestore SDK tự quản lý IndexedDB offline)
-    if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('firebaseio.com')) {
+    // Không can thiệp vào API serverless (/api/tts...), Range requests (audio/video iOS Safari),
+    // Firestore API hoặc các dịch vụ bên ngoài (Google TTS, Gemini AI)
+    if (url.pathname.startsWith('/api/') ||
+        request.headers.has('range') ||
+        request.destination === 'audio' ||
+        request.destination === 'video' ||
+        url.hostname.includes('translate.google') ||
+        url.hostname.includes('generativelanguage.googleapis.com') ||
+        url.hostname.includes('firestore.googleapis.com') ||
+        url.hostname.includes('firebaseio.com')) {
         return;
     }
 
