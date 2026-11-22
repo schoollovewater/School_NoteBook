@@ -29,7 +29,7 @@
     <!-- KaTeX CSS for Math Equations (LaTeX) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     
-    <link rel="stylesheet" href="styles.css?v=4.8.1">
+    <link rel="stylesheet" href="styles.css?v=4.8.2">
 </head>
 <body>
     <div class="app-background">
@@ -51,7 +51,7 @@
                         <span class="workspace-name" id="current-workspace-name">School NoteBook</span>
                         <div class="workspace-meta">
                             <span class="workspace-plan" id="current-workspace-badge">🏫 SCHOOL</span>
-                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.8.1</span>
+                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.8.2</span>
                         </div>
                     </div>
                     <i class="ri-expand-up-down-line text-muted"></i>
@@ -198,6 +198,21 @@
                     </button>
                 </div>
             </header>
+
+            <!-- App Update Notification Banner -->
+            <div class="app-update-banner" id="app-update-banner" role="status" aria-live="polite" style="display: none; margin: 10px 16px 0 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.22)); border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 12px; padding: 10px 14px; align-items: center; justify-content: space-between; gap: 10px; z-index: 25; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.15);">
+                <div style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex: 1;">
+                    <span style="font-size: 16px;">🚀</span>
+                    <div>
+                        <strong id="app-update-title">Đã có phiên bản mới!</strong>
+                        <div id="app-update-sub" style="font-size: 11.5px; font-weight: 500; opacity: 0.85;">Nhấn Cập nhật ngay để áp dụng bản mới nhất.</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0;">
+                    <button type="button" id="btn-banner-update" onclick="window.forceAppUpdate && window.forceAppUpdate()" style="background: linear-gradient(135deg, #10b981, #3b82f6); color: white; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">Cập nhật ngay</button>
+                    <button type="button" onclick="document.getElementById('app-update-banner').style.display='none'" style="background: transparent; border: none; color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px;" title="Đóng">&times;</button>
+                </div>
+            </div>
 
             <!-- PWA Install Banner -->
             <div class="install-pwa-banner" id="pwa-install-banner" style="display: none; margin: 10px 16px 0 16px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.15)); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 12px; padding: 10px 14px; align-items: center; justify-content: space-between; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
@@ -825,7 +840,7 @@
                 <div class="version-info-box">
                     <div class="version-info-row">
                         <span>Phiên bản đang chạy:</span>
-                        <strong class="version-number-tag" id="setting-app-version">v4.8.1</strong>
+                        <strong class="version-number-tag" id="setting-app-version">v4.8.2</strong>
                     </div>
                     <div class="version-info-row">
                         <span>Trạng thái:</span>
@@ -1358,8 +1373,8 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.8.1"></script>
-    <script src="shared/ai-service.js?v=4.8.1"></script>
-    <script src="app.js?v=4.8.1"></script>
+    <script src="shared/note-schema.js?v=4.8.2"></script>
+    <script src="shared/ai-service.js?v=4.8.2"></script>
+    <script src="app.js?v=4.8.2"></script>
 </body>
 </html>

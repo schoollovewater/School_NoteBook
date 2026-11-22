@@ -3,7 +3,7 @@
  * Hỗ trợ offline đầy đủ cho cả Sổ tay chính và Mini Note.
  */
 
-const CACHE_NAME = 'schooldb-v4.8.1';
+const CACHE_NAME = 'schooldb-v4.8.2';
 
 const PRECACHE_URLS = [
     '/',
@@ -23,10 +23,10 @@ const PRECACHE_URLS = [
     '/school/vocab/index.html',
     '/school/eb',
     '/school/eb/index.html',
-    '/styles.css?v=4.8.1',
-    '/app.js?v=4.8.1',
-    '/shared/note-schema.js?v=4.8.1',
-    '/shared/ai-service.js?v=4.8.1',
+    '/styles.css?v=4.8.2',
+    '/app.js?v=4.8.2',
+    '/shared/note-schema.js?v=4.8.2',
+    '/shared/ai-service.js?v=4.8.2',
     '/firebase-config.js',
     '/manifest.json',
     '/manifest-mini.json',
@@ -67,9 +67,10 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
 
-    // Không can thiệp vào API serverless (/api/tts...), Range requests (audio/video iOS Safari),
-    // Firestore API hoặc các dịch vụ bên ngoài (Google TTS, Gemini AI)
+    // Không can thiệp vào API serverless (/api/tts...), kiểm tra phiên bản (/version.json),
+    // Range requests (audio/video iOS Safari), Firestore API hoặc dịch vụ bên ngoài
     if (url.pathname.startsWith('/api/') ||
+        url.pathname === '/version.json' ||
         request.headers.has('range') ||
         request.destination === 'audio' ||
         request.destination === 'video' ||
