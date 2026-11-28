@@ -3,7 +3,7 @@
  * Hỗ trợ offline đầy đủ cho cả Sổ tay chính và Mini Note.
  */
 
-const CACHE_NAME = 'schooldb-v4.9.4';
+const CACHE_NAME = 'schooldb-v4.9.5';
 
 const PRECACHE_URLS = [
     '/',
@@ -23,10 +23,10 @@ const PRECACHE_URLS = [
     '/school/vocab/index.html',
     '/school/eb',
     '/school/eb/index.html',
-    '/styles.css?v=4.9.4',
-    '/app.js?v=4.9.4',
-    '/shared/note-schema.js?v=4.9.4',
-    '/shared/ai-service.js?v=4.9.4',
+    '/styles.css?v=4.9.5',
+    '/app.js?v=4.9.5',
+    '/shared/note-schema.js?v=4.9.5',
+    '/shared/ai-service.js?v=4.9.5',
     '/firebase-config.js',
     '/manifest.json',
     '/manifest-mini.json',

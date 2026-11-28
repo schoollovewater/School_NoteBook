@@ -4195,7 +4195,8 @@ function formatInlineMarkdown(text) {
                 innerHtml = window.katex.renderToString(tex, {
                     displayMode: false,
                     throwOnError: false,
-                    trust: true
+                    trust: true,
+                    output: 'html'
                 });
                 renderedByKatex = true;
             } catch (e) {
@@ -5152,6 +5153,107 @@ function mergeWrappersIntoCodeBlock(wrappers) {
     showToast('💻 Đã chuyển thành Khối Code!');
 }
 
+function findMathReplaceTarget(mathEl) {
+    if (!mathEl) return mathEl;
+    const katexRoot = mathEl.closest('.katex-display, .katex, .mwe-math-element');
+    if (katexRoot) return katexRoot;
+
+    const mathWrap = mathEl.closest('.katex-mathml') ||
+        (mathEl.parentElement && mathEl.parentElement.tagName === 'SPAN' && mathEl.parentElement.children.length === 1 ? mathEl.parentElement : mathEl);
+
+    const isVisualDupSibling = (sib) => {
+        if (!sib || sib.nodeType !== 1) return false;
+        const cls = typeof sib.className === 'string' ? sib.className : '';
+        return /\bkatex-html\b/.test(cls) || sib.getAttribute('aria-hidden') === 'true';
+    };
+
+    if (isVisualDupSibling(mathWrap.nextElementSibling)) {
+        mathWrap.nextElementSibling.remove();
+    }
+    if (isVisualDupSibling(mathWrap.previousElementSibling)) {
+        mathWrap.previousElementSibling.remove();
+    }
+    return mathWrap;
+}
+
+function cleanPastedTableCellHtml(cellEl) {
+    if (!cellEl) return '';
+    const doc = cellEl.ownerDocument || document;
+    const clone = cellEl.cloneNode(true);
+    clone.querySelectorAll('script, style, iframe, button, svg').forEach(el => {
+        if (!el.closest('.katex, math, .mwe-math-element, [data-latex]')) el.remove();
+    });
+
+    clone.querySelectorAll('.katex-display, .katex, math, .mwe-math-element, [data-latex]').forEach(mathEl => {
+        if (!mathEl.isConnected) return;
+        const ann = mathEl.querySelector('annotation[encoding*="tex"]') || mathEl.querySelector('annotation');
+        let tex = '';
+        if (mathEl.getAttribute('data-latex')) {
+            tex = mathEl.getAttribute('data-latex');
+        } else if (ann) {
+            tex = ann.textContent || '';
+        } else if (mathEl.getAttribute('alt')) {
+            tex = mathEl.getAttribute('alt');
+        } else if (mathEl.dataset && mathEl.dataset.tex) {
+            tex = mathEl.dataset.tex;
+        }
+        tex = (tex || '').trim();
+        if (!tex) return;
+        const cleanTex = typeof sanitizeLatexForKatex === 'function' ? sanitizeLatexForKatex(tex) : tex;
+        const span = doc.createElement('span');
+        span.setAttribute('contenteditable', 'false');
+        span.setAttribute('data-latex', cleanTex);
+        if (typeof window !== 'undefined' && typeof window.katex !== 'undefined') {
+            try {
+                span.className = 'inline-math';
+                span.innerHTML = window.katex.renderToString(cleanTex, {
+                    displayMode: false,
+                    throwOnError: false,
+                    trust: true,
+                    output: 'html'
+                });
+            } catch (e) {
+                span.className = 'inline-math inline-math-fallback';
+                span.textContent = cleanTex;
+            }
+        } else {
+            span.className = 'inline-math inline-math-fallback';
+            span.textContent = cleanTex;
+        }
+        const replaceTarget = findMathReplaceTarget(mathEl);
+        if (replaceTarget && replaceTarget.isConnected) {
+            replaceTarget.replaceWith(span);
+        }
+    });
+
+    clone.querySelectorAll('code').forEach(c => {
+        if (c.closest('.inline-math')) return;
+        const codeTxt = (c.textContent || '').trim();
+        const codeEl = doc.createElement('code');
+        codeEl.className = 'inline-code tech-pill-amber';
+        codeEl.textContent = codeTxt;
+        c.replaceWith(codeEl);
+    });
+
+    clone.querySelectorAll('*').forEach(el => {
+        if (el.closest('.inline-math, .inline-code')) return;
+        el.removeAttribute('style');
+        el.removeAttribute('class');
+    });
+
+    if (!clone.querySelector('.inline-math, .inline-code')) {
+        const rawTxt = (clone.textContent || '').trim();
+        if (/`[^`\n]+`|\*\*[^*]+\*\*|\\\([^\n]+?\\\)|(^|[^\\$])\$(?!\$)([^$\n]+?)\$/.test(rawTxt)) {
+            return formatInlineMarkdown(rawTxt);
+        }
+    }
+
+    if (clone.children.length === 1 && clone.firstElementChild.tagName === 'P') {
+        return clone.firstElementChild.innerHTML.trim();
+    }
+    return clone.innerHTML.trim();
+}
+
 function preprocessClipboardHtml(html) {
     if (!html) return '';
     try {
@@ -5239,6 +5341,31 @@ function preprocessClipboardHtml(html) {
             pre.replaceWith(span);
         });
 
+        // 1.5 Bảo toàn <table> đúng vị trí trong tài liệu (giữ nguyên text/heading/list trước và sau bảng)
+        doc.querySelectorAll('table').forEach(table => {
+            if (!table.isConnected || table.closest('[data-clip-raw]')) return;
+            const rows = [];
+            table.querySelectorAll('tr').forEach(tr => {
+                const rowCells = [];
+                tr.querySelectorAll('th, td').forEach(td => {
+                    rowCells.push(cleanPastedTableCellHtml(td));
+                });
+                if (rowCells.length > 0) rows.push(rowCells);
+            });
+            if (rows.length > 0) {
+                const hasHeader = !!table.querySelector('thead, th') || rows.length > 1;
+                const span = doc.createElement('span');
+                span.setAttribute('data-clip-raw', '1');
+                span.textContent = '\n@@SCHOOLDB_TABLE_JSON:' + JSON.stringify({
+                    hasHeader: hasHeader,
+                    isFullWidth: false,
+                    tableWidth: 'max-content',
+                    rows: rows
+                }) + '@@\n';
+                table.replaceWith(span);
+            }
+        });
+
         // 2. Chuyển các thẻ code inline thành dạng `code` (giữ nguyên khoảng trắng xung quanh)
         doc.querySelectorAll('code').forEach(c => {
             if (c.closest('[data-clip-raw]')) return;
@@ -5251,8 +5378,9 @@ function preprocessClipboardHtml(html) {
             }
         });
 
-        // 3. Bóc tách các công thức KaTeX / MathML / LaTeX từ ChatGPT, Claude, DeepSeek, Wikipedia
+        // 3. Bóc tách các công thức KaTeX / MathML / LaTeX từ Antigravity, ChatGPT, Claude, DeepSeek, Wikipedia
         doc.querySelectorAll('.katex-display, .katex, math, .mwe-math-element, [data-latex]').forEach(mathEl => {
+            if (!mathEl.isConnected || mathEl.closest('[data-clip-raw]')) return;
             const ann = mathEl.querySelector('annotation[encoding*="tex"]') || mathEl.querySelector('annotation');
             let tex = '';
             if (mathEl.getAttribute('data-latex')) {
@@ -5266,14 +5394,17 @@ function preprocessClipboardHtml(html) {
             }
             if (tex) {
                 tex = tex.trim();
-                const isDisplay = mathEl.classList.contains('katex-display') || 
-                                  mathEl.closest('.katex-display') || 
+                const isDisplay = mathEl.classList.contains('katex-display') ||
+                                  mathEl.closest('.katex-display') ||
                                   mathEl.getAttribute('display') === 'block' ||
                                   tex.includes('\\begin{') || tex.includes('\\\\') || tex.length > 50;
                 const span = doc.createElement('span');
                 span.setAttribute('data-clip-raw', '1');
                 span.textContent = isDisplay ? `\n\n$$${tex}$$\n\n` : `$${tex}$`;
-                mathEl.replaceWith(span);
+                const replaceTarget = findMathReplaceTarget(mathEl);
+                if (replaceTarget && replaceTarget.isConnected) {
+                    replaceTarget.replaceWith(span);
+                }
             }
         });
 
@@ -5366,82 +5497,8 @@ function parsePastedContentToBlocks(rawText, baseIndent = 0, rawHtml = '') {
     // Tự động bọc các môi trường ma trận / mảng phép tính đứng riêng vào $$
     text = text.replace(/(?<!\$)(?:\\begin\{(array|align|matrix|pmatrix|bmatrix|cases|equation|gather)\}[\s\S]*?\\end\{\1\})(?!\$)/g, (m) => `\n$$${m}$$\n`);
 
-    function cleanPastedTableCellHtml(cellEl) {
-        if (!cellEl) return '';
-        const clone = cellEl.cloneNode(true);
-        clone.querySelectorAll('script, style, iframe, button, svg').forEach(el => {
-            if (!el.closest('.katex, math, .mwe-math-element, [data-latex]')) el.remove();
-        });
-
-        clone.querySelectorAll('.katex-display, .katex, math, .mwe-math-element, [data-latex]').forEach(mathEl => {
-            if (!mathEl.isConnected) return;
-            const ann = mathEl.querySelector('annotation[encoding*="tex"]') || mathEl.querySelector('annotation');
-            let tex = '';
-            if (mathEl.getAttribute('data-latex')) {
-                tex = mathEl.getAttribute('data-latex');
-            } else if (ann) {
-                tex = ann.textContent || '';
-            } else if (mathEl.getAttribute('alt')) {
-                tex = mathEl.getAttribute('alt');
-            } else if (mathEl.dataset && mathEl.dataset.tex) {
-                tex = mathEl.dataset.tex;
-            }
-            tex = (tex || '').trim();
-            if (!tex) return;
-            const cleanTex = typeof sanitizeLatexForKatex === 'function' ? sanitizeLatexForKatex(tex) : tex;
-            const span = cellEl.ownerDocument.createElement('span');
-            span.setAttribute('contenteditable', 'false');
-            span.setAttribute('data-latex', cleanTex);
-            if (typeof window !== 'undefined' && typeof window.katex !== 'undefined') {
-                try {
-                    span.className = 'inline-math';
-                    span.innerHTML = window.katex.renderToString(cleanTex, {
-                        displayMode: false,
-                        throwOnError: false,
-                        trust: true
-                    });
-                } catch (e) {
-                    span.className = 'inline-math inline-math-fallback';
-                    span.textContent = cleanTex;
-                }
-            } else {
-                span.className = 'inline-math inline-math-fallback';
-                span.textContent = cleanTex;
-            }
-            mathEl.replaceWith(span);
-        });
-
-        clone.querySelectorAll('code').forEach(c => {
-            if (c.closest('.inline-math')) return;
-            const codeTxt = (c.textContent || '').trim();
-            const codeEl = cellEl.ownerDocument.createElement('code');
-            codeEl.className = 'inline-code tech-pill-amber';
-            codeEl.textContent = codeTxt;
-            c.replaceWith(codeEl);
-        });
-
-        clone.querySelectorAll('*').forEach(el => {
-            if (el.closest('.inline-math, .inline-code')) return;
-            el.removeAttribute('style');
-            el.removeAttribute('class');
-        });
-
-        if (!clone.querySelector('.inline-math, .inline-code')) {
-            const rawTxt = (clone.textContent || '').trim();
-            if (/`[^`\n]+`|\*\*[^*]+\*\*|\\\([^\n]+?\\\)|(^|[^\\$])\$(?!\$)([^$\n]+?)\$/.test(rawTxt)) {
-                return formatInlineMarkdown(rawTxt);
-            }
-        }
-
-        // Unwrap single outer <p> inside cell if present
-        if (clone.children.length === 1 && clone.firstElementChild.tagName === 'P') {
-            return clone.firstElementChild.innerHTML.trim();
-        }
-        return clone.innerHTML.trim();
-    }
-
-    // 0. Kiểm tra nếu có dán HTML table (Excel, Word, Google Docs/Sheets, Web)
-    if (rawHtml && rawHtml.includes('<table')) {
+    // 0. Kiểm tra nếu có dán HTML table đơn lẻ (Excel, Word, Google Docs/Sheets) khi chưa có token bảng hỗn hợp
+    if (!text.includes('@@SCHOOLDB_TABLE_JSON:') && rawHtml && rawHtml.includes('<table')) {
         try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(rawHtml, 'text/html');
@@ -5534,6 +5591,14 @@ function parsePastedContentToBlocks(rawText, baseIndent = 0, rawHtml = '') {
                     codeLines.push(rawLine);
                 }
                 continue;
+            }
+
+            if (trimmed.startsWith('@@SCHOOLDB_TABLE_JSON:') && trimmed.endsWith('@@')) {
+                const tableJson = trimmed.slice('@@SCHOOLDB_TABLE_JSON:'.length, -2);
+                if (tableJson) {
+                    blocks.push({ type: 'table', content: tableJson, indent: baseIndent });
+                    continue;
+                }
             }
 
             if (trimmed.startsWith('```')) {
@@ -5824,11 +5889,11 @@ function handleBlockPaste(e) {
 
     let text = plainText;
 
-    // 3. Tiền xử lý clipboard: Khôi phục công thức LaTeX, danh sách, chữ đậm, <pre> & code pills nếu copy từ ChatGPT, Claude, DeepSeek, Web
-    const htmlHasSpecialNodes = /<(?:pre|code|math|ul|ol|li|strong|b)\b|katex|mwe-math-element|data-latex/i.test(html);
+    // 3. Tiền xử lý clipboard: Khôi phục công thức LaTeX, danh sách, chữ đậm, bảng, <pre> & code pills nếu copy từ Antigravity, ChatGPT, Claude, DeepSeek, Web
+    const htmlHasSpecialNodes = /<(?:pre|code|math|ul|ol|li|strong|b|table)\b|katex|mwe-math-element|data-latex/i.test(html);
     if (html && (htmlHasSpecialNodes || !text.includes('\n'))) {
         const preprocessedFromHtml = preprocessClipboardHtml(html);
-        if (preprocessedFromHtml && (preprocessedFromHtml.includes('$$') || preprocessedFromHtml.includes('$') || preprocessedFromHtml.includes('`') || preprocessedFromHtml.includes('**') || preprocessedFromHtml.includes('\n'))) {
+        if (preprocessedFromHtml && (preprocessedFromHtml.includes('@@SCHOOLDB_TABLE_JSON:') || preprocessedFromHtml.includes('$$') || preprocessedFromHtml.includes('$') || preprocessedFromHtml.includes('`') || preprocessedFromHtml.includes('**') || preprocessedFromHtml.includes('\n'))) {
             text = preprocessedFromHtml;
         }
     }

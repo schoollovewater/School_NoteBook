@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.4**  
+> *Phiên bản hiện tại:* **v4.9.5**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,13 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.4 (Hiện tại)
+### 🚀 Phiên bản v4.9.5 (Hiện tại)
+* **Sửa Triệt Để Lỗi Lặp Chữ Công Thức & Mất Nội Dung Xung Quanh Khi Dán Đoạn Dài Có Kèm Bảng Từ Antigravity**:
+  - **Xóa sạch bản chữ lặp `katex-html` / `aria-hidden="true"` (`findMathReplaceTarget`)**: Triệt tiêu hoàn toàn tình trạng công thức toán trong ô bảng hoặc văn bản bị lặp thêm 1 bản chữ thường ngay bên cạnh (như `R_T = ∞RT=∞`) kể cả khi clipboard Chrome gỡ mất class `.katex` gốc; đồng thời chuyển `katex.renderToString(..., { output: 'html' })` để DOM siêu gọn.
+  - **Giữ nguyên toàn bộ khối xung quanh khi dán đoạn dài có chứa Bảng (`@@SCHOOLDB_TABLE_JSON:...@@`)**: Thay vì trả về duy nhất khối `table` và làm rụng hết đoạn văn/tiêu đề/danh sách xung quanh, `preprocessClipboardHtml` chuyển từng `<table>` thành token bảng ngay đúng vị trí trong luồng tài liệu, giúp dán trọn vẹn nhiều đoạn văn + tiêu đề + bảng + code cùng lúc đúng thứ tự.
+  - **Đồng bộ số hiệu phiên bản v4.9.5 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.5`.
+
+### 🚀 Phiên bản v4.9.4
 * **Sửa Lỗi Dán Khối `<pre>` / Sơ Đồ ASCII Từ Antigravity (Mất Xuống Dòng & Dính Chữ Nhãn Ngôn Ngữ)**:
   - **Bóc tách dòng chuẩn xác (`extractPreLines`)**: Khi copy các khối code/ASCII art từ trình dựng dòng dạng `<div>` hoặc `<span class="line">` (Antigravity, Shiki, Monaco/VS Code), bộ tiền xử lý clipboard tự động giữ nguyên ngắt dòng và khoảng trắng căn lề ở từng dòng, đồng thời loại bỏ các nút Copy/số dòng thừa.
   - **Loại bỏ thanh tiêu đề ngôn ngữ bị dính vào code**: Tự động nhận diện và bóc nhãn ngôn ngữ (`text`, `python`, `javascript`, `c`, `bash`...) ở thẻ header phía trên hoặc bên trong `<pre>` để gán đúng ngôn ngữ cho fenced code block thay vì dính chữ `textCAN_H...` ở đầu dòng 1.
@@ -461,4 +467,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.4).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.5).*

@@ -1,5 +1,5 @@
 {
-  "version": "4.9.4",
+  "version": "4.9.5",
   "updatedAt": "2026-11-28",
-  "notes": "Giữ nguyên xuống dòng và loại bỏ nhãn ngôn ngữ thừa (text, python...) khi copy khối code/sơ đồ ASCII và render chuẩn công thức KaTeX trong bảng khi dán từ Antigravity"
+  "notes": "Xóa sạch bản chữ lặp katex-html/aria-hidden khi dán công thức vào bảng và giữ nguyên toàn bộ văn bản xung quanh khi dán đoạn dài có kèm bảng"
 }
