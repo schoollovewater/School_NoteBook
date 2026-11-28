@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.3**  
+> *Phiên bản hiện tại:* **v4.9.4**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,14 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.3 (Hiện tại)
+### 🚀 Phiên bản v4.9.4 (Hiện tại)
+* **Sửa Lỗi Dán Khối `<pre>` / Sơ Đồ ASCII Từ Antigravity (Mất Xuống Dòng & Dính Chữ Nhãn Ngôn Ngữ)**:
+  - **Bóc tách dòng chuẩn xác (`extractPreLines`)**: Khi copy các khối code/ASCII art từ trình dựng dòng dạng `<div>` hoặc `<span class="line">` (Antigravity, Shiki, Monaco/VS Code), bộ tiền xử lý clipboard tự động giữ nguyên ngắt dòng và khoảng trắng căn lề ở từng dòng, đồng thời loại bỏ các nút Copy/số dòng thừa.
+  - **Loại bỏ thanh tiêu đề ngôn ngữ bị dính vào code**: Tự động nhận diện và bóc nhãn ngôn ngữ (`text`, `python`, `javascript`, `c`, `bash`...) ở thẻ header phía trên hoặc bên trong `<pre>` để gán đúng ngôn ngữ cho fenced code block thay vì dính chữ `textCAN_H...` ở đầu dòng 1.
+  - **Sửa lỗi dán công thức toán & mã inline vào Bảng (`<table>`, `<th>`, `<td>`)**: Bóc tách LaTeX từ phần tử KaTeX/MathML khi dán bảng HTML hoặc dán trực tiếp vào từng ô bảng, render lại gọn bằng `katex.renderToString` (`inline-math`) và dọn CSS rác từ web nguồn để công thức phân số/ký hiệu Hy Lạp trong bảng luôn thẳng hàng, không vỡ khung.
+  - **Đồng bộ số hiệu phiên bản v4.9.4 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.4`.
+
+### 🚀 Phiên bản v4.9.3
 * **Sửa Lỗi Dán Công Thức Toán Nội Dòng (`$...$`) & Inline Code Lồng Trong Chữ Đậm/Tiêu Đề Khi Copy Từ Antigravity / AI Chat**:
   - **Tách token thông minh trong `formatInlineMarkdown()`**: Xử lý theo thứ tự bảo vệ `` `...` `` trước, tiếp theo là toán nội dòng `\(...\)` và `$...$`, rồi mới đến `**in đậm**`, triệt tiêu hoàn toàn tình trạng `**...**` nuốt mất ký hiệu backtick hoặc công thức toán bên trong (ví dụ: `**3. Công thức xả điện tích $RC$ (Bit `1`)**` hay `**Đủ 2 trở (`60 Ω`)**`).
   - **Tự động render KaTeX cho công thức nội dòng (`$...$`)**: Tự nhận diện `$R_1 = 120\ \Omega$`, `$C_{\text{bus}}$`, `$\Delta V_0 \approx 2\text{V}$`... để render mượt thành `<span class="inline-math">` thẳng hàng với chữ, đồng thời bỏ qua các con số tiền tệ như `$100`.
@@ -454,4 +461,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.3).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.4).*

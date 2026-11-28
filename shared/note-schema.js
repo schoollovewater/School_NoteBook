@@ -194,7 +194,7 @@
     }
 
     return {
-        VERSION: '4.9.3',
+        VERSION: '4.9.4',
         DEFAULT_USER: DEFAULT_USER,
         USERS: USERS,
         getUserStorageKeys: getUserStorageKeys,

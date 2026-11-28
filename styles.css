@@ -4526,6 +4526,19 @@ body.is-dragging {
     color: var(--accent);
 }
 
+.word-table th .inline-math,
+.word-table td .inline-math {
+    white-space: nowrap;
+    vertical-align: middle;
+    line-height: 1.2;
+    padding: 1px 3px;
+}
+
+.word-table th .inline-math .katex,
+.word-table td .inline-math .katex {
+    font-size: 1em;
+}
+
 @keyframes fadeInMathPanel {
     from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }

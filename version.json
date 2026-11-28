@@ -1,5 +1,5 @@
 {
-  "version": "4.9.3",
+  "version": "4.9.4",
   "updatedAt": "2026-11-28",
-  "notes": "Tự động render công thức toán nội dòng ($...$) bằng KaTeX và chuyển mã inline (`...`) lồng trong chữ in đậm/tiêu đề khi dán từ Antigravity"
+  "notes": "Giữ nguyên xuống dòng và loại bỏ nhãn ngôn ngữ thừa (text, python...) khi copy khối code/sơ đồ ASCII và render chuẩn công thức KaTeX trong bảng khi dán từ Antigravity"
 }

@@ -5159,15 +5159,80 @@ function preprocessClipboardHtml(html) {
         const doc = parser.parseFromString(html, 'text/html');
         if (!doc.body) return '';
 
-        // 1. Bảo toàn khối <pre> (ChatGPT, Claude, GitHub, StackOverflow...) thành fenced code block
+        const LANG_LABEL_RE = /^(?:text|plaintext|txt|c|cpp|c\+\+|h|py|python|js|javascript|ts|typescript|html|css|scss|json|sql|bash|sh|shell|powershell|ps1|java|cs|csharp|yaml|yml|xml|md|markdown)$/i;
+
+        function extractLangFromHeader(el) {
+            if (!el || el.nodeType !== 1) return null;
+            const clone = el.cloneNode(true);
+            clone.querySelectorAll('button, svg').forEach(x => x.remove());
+            const txt = (clone.textContent || '').replace(/[\r\n\u00A0]+/g, ' ').trim();
+            if (txt && LANG_LABEL_RE.test(txt)) {
+                return txt.toLowerCase();
+            }
+            if (el.querySelector('button') && txt.length <= 24) {
+                const tok = txt.split(/\s+/)[0] || '';
+                if (LANG_LABEL_RE.test(tok)) return tok.toLowerCase();
+            }
+            return null;
+        }
+
+        function extractPreLines(rootEl) {
+            const clone = rootEl.cloneNode(true);
+            clone.querySelectorAll('button, svg, .copy-btn, .line-number, .line-numbers, .gutter').forEach(el => el.remove());
+            clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+            function walk(node) {
+                if (!node) return '';
+                if (node.nodeType === 3) return node.nodeValue || '';
+                if (node.nodeType !== 1) return '';
+                const tag = node.tagName;
+                const cls = typeof node.className === 'string' ? node.className : '';
+                const isLineEl = ['DIV', 'P', 'LI', 'TR'].includes(tag) ||
+                    (tag === 'SPAN' && /(?:^|\s)(?:line|code-line|shiki-line|hljs-ln-line|view-line)(?:\s|$)/i.test(cls));
+                let buf = '';
+                Array.from(node.childNodes).forEach(ch => {
+                    buf += walk(ch);
+                });
+                if (isLineEl) {
+                    return buf.endsWith('\n') ? buf : (buf + '\n');
+                }
+                return buf;
+            }
+            return walk(clone)
+                .replace(/\r\n?/g, '\n')
+                .replace(/\u00A0/g, ' ')
+                .replace(/^\n+|\n+$/g, '');
+        }
+
+        // 1. Bảo toàn khối <pre> (Antigravity, ChatGPT, Claude, Shiki, GitHub...) thành fenced code block
         doc.querySelectorAll('pre').forEach(pre => {
             const codeEl = pre.querySelector('code');
             const cls = ((pre.className || '') + ' ' + (codeEl ? (codeEl.className || '') : '')).toLowerCase();
             const langMatch = cls.match(/(?:language-|lang-)([a-z0-9_+#-]+)/);
-            const lang = langMatch ? langMatch[1] : '';
-            const clone = pre.cloneNode(true);
-            clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
-            const rawPre = (clone.textContent || '').replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ').replace(/\n+$/, '');
+            let lang = langMatch ? langMatch[1] : '';
+
+            // Xóa header bar nằm ngay trước <pre> (nếu có)
+            const prev = pre.previousElementSibling;
+            if (prev) {
+                const headerLang = extractLangFromHeader(prev);
+                if (headerLang) {
+                    if (!lang) lang = headerLang;
+                    prev.remove();
+                }
+            }
+
+            let sourceEl = (codeEl && (codeEl.textContent || '').trim()) ? codeEl : pre;
+            if (sourceEl === pre) {
+                const firstChild = pre.firstElementChild;
+                if (firstChild && ['DIV', 'HEADER', 'SPAN'].includes(firstChild.tagName)) {
+                    const innerLang = extractLangFromHeader(firstChild);
+                    if (innerLang) {
+                        if (!lang) lang = innerLang;
+                        firstChild.remove();
+                    }
+                }
+            }
+
+            const rawPre = extractPreLines(sourceEl);
             const span = doc.createElement('span');
             span.setAttribute('data-clip-raw', '1');
             span.textContent = `\n\`\`\`${lang}\n${rawPre}\n\`\`\`\n`;
@@ -5301,6 +5366,80 @@ function parsePastedContentToBlocks(rawText, baseIndent = 0, rawHtml = '') {
     // Tự động bọc các môi trường ma trận / mảng phép tính đứng riêng vào $$
     text = text.replace(/(?<!\$)(?:\\begin\{(array|align|matrix|pmatrix|bmatrix|cases|equation|gather)\}[\s\S]*?\\end\{\1\})(?!\$)/g, (m) => `\n$$${m}$$\n`);
 
+    function cleanPastedTableCellHtml(cellEl) {
+        if (!cellEl) return '';
+        const clone = cellEl.cloneNode(true);
+        clone.querySelectorAll('script, style, iframe, button, svg').forEach(el => {
+            if (!el.closest('.katex, math, .mwe-math-element, [data-latex]')) el.remove();
+        });
+
+        clone.querySelectorAll('.katex-display, .katex, math, .mwe-math-element, [data-latex]').forEach(mathEl => {
+            if (!mathEl.isConnected) return;
+            const ann = mathEl.querySelector('annotation[encoding*="tex"]') || mathEl.querySelector('annotation');
+            let tex = '';
+            if (mathEl.getAttribute('data-latex')) {
+                tex = mathEl.getAttribute('data-latex');
+            } else if (ann) {
+                tex = ann.textContent || '';
+            } else if (mathEl.getAttribute('alt')) {
+                tex = mathEl.getAttribute('alt');
+            } else if (mathEl.dataset && mathEl.dataset.tex) {
+                tex = mathEl.dataset.tex;
+            }
+            tex = (tex || '').trim();
+            if (!tex) return;
+            const cleanTex = typeof sanitizeLatexForKatex === 'function' ? sanitizeLatexForKatex(tex) : tex;
+            const span = cellEl.ownerDocument.createElement('span');
+            span.setAttribute('contenteditable', 'false');
+            span.setAttribute('data-latex', cleanTex);
+            if (typeof window !== 'undefined' && typeof window.katex !== 'undefined') {
+                try {
+                    span.className = 'inline-math';
+                    span.innerHTML = window.katex.renderToString(cleanTex, {
+                        displayMode: false,
+                        throwOnError: false,
+                        trust: true
+                    });
+                } catch (e) {
+                    span.className = 'inline-math inline-math-fallback';
+                    span.textContent = cleanTex;
+                }
+            } else {
+                span.className = 'inline-math inline-math-fallback';
+                span.textContent = cleanTex;
+            }
+            mathEl.replaceWith(span);
+        });
+
+        clone.querySelectorAll('code').forEach(c => {
+            if (c.closest('.inline-math')) return;
+            const codeTxt = (c.textContent || '').trim();
+            const codeEl = cellEl.ownerDocument.createElement('code');
+            codeEl.className = 'inline-code tech-pill-amber';
+            codeEl.textContent = codeTxt;
+            c.replaceWith(codeEl);
+        });
+
+        clone.querySelectorAll('*').forEach(el => {
+            if (el.closest('.inline-math, .inline-code')) return;
+            el.removeAttribute('style');
+            el.removeAttribute('class');
+        });
+
+        if (!clone.querySelector('.inline-math, .inline-code')) {
+            const rawTxt = (clone.textContent || '').trim();
+            if (/`[^`\n]+`|\*\*[^*]+\*\*|\\\([^\n]+?\\\)|(^|[^\\$])\$(?!\$)([^$\n]+?)\$/.test(rawTxt)) {
+                return formatInlineMarkdown(rawTxt);
+            }
+        }
+
+        // Unwrap single outer <p> inside cell if present
+        if (clone.children.length === 1 && clone.firstElementChild.tagName === 'P') {
+            return clone.firstElementChild.innerHTML.trim();
+        }
+        return clone.innerHTML.trim();
+    }
+
     // 0. Kiểm tra nếu có dán HTML table (Excel, Word, Google Docs/Sheets, Web)
     if (rawHtml && rawHtml.includes('<table')) {
         try {
@@ -5312,7 +5451,7 @@ function parsePastedContentToBlocks(rawText, baseIndent = 0, rawHtml = '') {
                 tableEl.querySelectorAll('tr').forEach(tr => {
                     const rowCells = [];
                     tr.querySelectorAll('th, td').forEach(td => {
-                        rowCells.push(td.innerHTML.trim());
+                        rowCells.push(cleanPastedTableCellHtml(td));
                     });
                     if (rowCells.length > 0) rows.push(rowCells);
                 });
@@ -5525,10 +5664,23 @@ function handleBlockPaste(e) {
         plainText = (plainText || '').replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ');
 
         let htmlToInsert = '';
-        if (html && (html.includes('<b>') || html.includes('<strong>') || html.includes('<i>') || html.includes('<code>') || html.includes('style='))) {
+        if (html && /(?:katex|mwe-math-element|data-latex|<math|<code\b)/i.test(html)) {
+            const preprocessed = preprocessClipboardHtml(html);
+            if (preprocessed) {
+                htmlToInsert = formatInlineMarkdown(preprocessed.trim());
+            }
+        }
+        if (!htmlToInsert && plainText && /`[^`\n]+`|\*\*[^*]+\*\*|\\\([^\n]+?\\\)|(^|[^\\$])\$(?!\$)([^$\n]+?)\$/.test(plainText)) {
+            htmlToInsert = formatInlineMarkdown(plainText);
+        }
+        if (!htmlToInsert && html && (html.includes('<b>') || html.includes('<strong>') || html.includes('<i>') || html.includes('<em>'))) {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = html;
             tempDiv.querySelectorAll('script, style, iframe, form, table, tr, td, th').forEach(el => el.remove());
+            tempDiv.querySelectorAll('*').forEach(el => {
+                el.removeAttribute('style');
+                el.removeAttribute('class');
+            });
             htmlToInsert = tempDiv.innerHTML.trim();
         }
         if (!htmlToInsert && plainText) {
