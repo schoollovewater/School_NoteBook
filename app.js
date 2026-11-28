@@ -485,11 +485,27 @@ function initApp() {
     // Force Update / Clear Cache & Reload
     const forceUpdateBtn = document.getElementById('btn-force-update');
     if (forceUpdateBtn) {
-        forceUpdateBtn.addEventListener('click', () => {
+        forceUpdateBtn.addEventListener('click', async () => {
             forceUpdateBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Đang làm mới...';
-            if (typeof window.forceAppUpdate === 'function') {
-                window.forceAppUpdate();
-            } else {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (let reg of regs) {
+                        await reg.unregister();
+                    }
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    for (let key of keys) {
+                        await caches.delete(key);
+                    }
+                }
+                showToast('🔄 Đã dọn dẹp cache, đang nạp bản mới nhất...');
+                setTimeout(() => {
+                    window.location.reload(true);
+                }, 500);
+            } catch (err) {
+                console.error('Lỗi khi làm mới cache:', err);
                 window.location.reload(true);
             }
         });
@@ -804,6 +820,7 @@ function initApp() {
 function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     elements.themeToggle.innerHTML = theme === 'dark' ? '<i class="ri-moon-line"></i>' : '<i class="ri-sun-line"></i>';
+    if (typeof refreshAllEmbedThemes === 'function') refreshAllEmbedThemes();
 }
 
 // --- DATA MANAGEMENT ---
@@ -2722,12 +2739,7 @@ window.showCoverPicker = showCoverPicker;
 
 const app = {
     createNewPage,
-    manualSync: async () => {
-        await syncAllToCloud(false);
-        if (typeof window.checkForAppUpdate === 'function') {
-            window.checkForAppUpdate(false);
-        }
-    },
+    manualSync: () => syncAllToCloud(false),
     installPwa: () => (typeof triggerPwaInstall === 'function' ? triggerPwaInstall() : null),
     showVocab: () => {
         elements.editorContainer.style.display = 'none';
@@ -3056,10 +3068,10 @@ function serializeBlocks() {
 
         // Lưu trữ khối HTML Interactive Widget (Embed)
         if (type === 'embed') {
-            let embedData = { title: 'Sơ đồ tương tác', html: '', height: 420 };
+            let embedData = { title: 'Sơ đồ tương tác', html: '', height: 'auto', width: '100%', align: 'center', frameStyle: 'standard' };
             if (contentEl.dataset.embedData) {
                 try {
-                    embedData = JSON.parse(contentEl.dataset.embedData);
+                    embedData = Object.assign(embedData, JSON.parse(contentEl.dataset.embedData));
                 } catch (e) {}
             }
             const titleEl = contentEl.querySelector('.embed-title');
@@ -7100,110 +7112,32 @@ const vocab = {
         vocab.renderGrid();
     },
 
-    _audioEl: null,
-    _audioToken: 0,
-    _audioFallbackTimer: null,
-
-    _getAudioEl: () => {
-        if (!vocab._audioEl) {
-            const el = new Audio();
-            el.setAttribute('playsinline', '');
-            el.playsInline = true;
-            el.preload = 'auto';
-            vocab._audioEl = el;
-        }
-        return vocab._audioEl;
-    },
-
     speakWord: (text) => {
         const targetText = text || (vocab.flashcardDeck[vocab.flashcardIndex] ? vocab.flashcardDeck[vocab.flashcardIndex].word : '');
         if (!targetText) return;
-        const cleanWord = targetText.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
-        if (!cleanWord) return;
+        const cleanWord = targetText.replace(/[/\\#,+()$~%.'":*?<>{}]/g, ' ').trim();
 
-        if ('audioSession' in navigator) {
-            try { navigator.audioSession.type = 'playback'; } catch (e) {}
-        }
-
-        const token = ++vocab._audioToken;
-        if (vocab._audioFallbackTimer) {
-            clearTimeout(vocab._audioFallbackTimer);
-            vocab._audioFallbackTimer = null;
-        }
-
-        const audio = vocab._getAudioEl();
-        try {
-            audio.onended = null;
-            audio.onerror = null;
-            audio.onplaying = null;
-            audio.onloadedmetadata = null;
-            audio.pause();
-        } catch (e) {}
-        if ('speechSynthesis' in window) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
-
-        // Ưu tiên 1: Stream MP3 qua /api/tts (hỗ trợ HTTP 206 Range cho Safari iOS, vượt nút gạt im lặng)
-        if (navigator.onLine && location.protocol !== 'file:') {
-            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanWord)}`;
-            let absoluteUrl = ttsPath;
-            try { absoluteUrl = new URL(ttsPath, window.location.href).href; } catch (e) {}
-
-            let settled = false;
-            const clearTimer = () => {
-                if (vocab._audioFallbackTimer) {
-                    clearTimeout(vocab._audioFallbackTimer);
-                    vocab._audioFallbackTimer = null;
-                }
-            };
-            const fallback = () => {
-                if (settled || token !== vocab._audioToken) return;
-                settled = true;
-                clearTimer();
-                try { audio.pause(); } catch (e) {}
-                vocab.speakWithWebSpeech(cleanWord);
-            };
-
-            audio.muted = false;
-            audio.volume = 1.0;
-            audio.defaultPlaybackRate = 0.95;
-            audio.playbackRate = 0.95;
-            audio.onloadedmetadata = () => {
-                if (token !== vocab._audioToken) return;
-                try { audio.playbackRate = 0.95; } catch (e) {}
-            };
-            audio.onplaying = () => {
-                if (token !== vocab._audioToken) return;
-                clearTimer();
-                try { audio.playbackRate = 0.95; } catch (e) {}
-            };
-            audio.onended = () => {
-                if (token !== vocab._audioToken) return;
-                settled = true;
-                clearTimer();
-            };
-            audio.onerror = fallback;
-
+        // Ưu tiên 1: Stream âm thanh bản xứ trực tuyến chất lượng cao (hoạt động 100% trên điện thoại & máy tính)
+        if (navigator.onLine) {
             try {
-                if (audio.src === absoluteUrl && audio.readyState >= 2 && !audio.error) {
-                    audio.currentTime = 0;
-                } else {
-                    audio.src = ttsPath;
+                if (window.__currentVocabAudio) {
+                    window.__currentVocabAudio.pause();
+                    window.__currentVocabAudio = null;
                 }
-                vocab._audioFallbackTimer = setTimeout(fallback, 4500);
+                const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(cleanWord)}`;
+                const audio = new Audio(audioUrl);
+                audio.playbackRate = 0.95;
+                window.__currentVocabAudio = audio;
+                audio.onended = () => { window.__currentVocabAudio = null; };
                 const p = audio.play();
                 if (p !== undefined) {
-                    p.catch((err) => {
-                        if (token !== vocab._audioToken) return;
-                        if (err && err.name === 'AbortError') return;
-                        fallback();
+                    p.catch(() => {
+                        window.__currentVocabAudio = null;
+                        vocab.speakWithWebSpeech(cleanWord);
                     });
                 }
                 return;
-            } catch (e) {
-                fallback();
-                return;
-            }
+            } catch (e) {}
         }
 
         // Ưu tiên 2: Fallback Web Speech API khi ngoại tuyến
@@ -7213,12 +7147,7 @@ const vocab = {
     speakWithWebSpeech: (text) => {
         if ('speechSynthesis' in window) {
             try {
-                if ('audioSession' in navigator) {
-                    try { navigator.audioSession.type = 'playback'; } catch (e) {}
-                }
-                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-                    window.speechSynthesis.cancel();
-                }
+                window.speechSynthesis.cancel();
                 window.speechSynthesis.resume();
                 window.__currentUtterance = new SpeechSynthesisUtterance(text);
                 window.__currentUtterance.lang = 'en-US';
@@ -8031,7 +7960,8 @@ function blockToMarkdown(wrapper) {
     if (type === 'embed') {
         try {
             const d = JSON.parse(contentEl ? (contentEl.dataset.embedData || '{}') : '{}');
-            return `${indentStr}<!-- embed: ${d.title || 'Interactive Widget'} -->\n${indentStr}<iframe sandbox="allow-scripts" srcdoc="${escapeHtml(d.html || '')}" style="width:100%;height:${d.height || 420}px;border:none;"></iframe>\n`;
+            const hVal = (d.height && d.height !== 'auto') ? d.height : 420;
+            return `${indentStr}<!-- embed: ${d.title || 'Interactive Widget'} -->\n${indentStr}<iframe sandbox="allow-scripts" srcdoc="${escapeHtml(d.html || '')}" style="width:100%;height:${hVal}px;border:none;"></iframe>\n`;
         } catch(e) {
             return `${indentStr}<!-- embed -->\n`;
         }
@@ -8079,7 +8009,8 @@ function blockToHtml(wrapper) {
     if (type === 'embed') {
         try {
             const d = JSON.parse(contentEl ? (contentEl.dataset.embedData || '{}') : '{}');
-            return `<div class="embed-widget" data-title="${escapeHtml(d.title || '')}"><iframe sandbox="allow-scripts" srcdoc="${escapeHtml(d.html || '')}" style="width:100%;height:${d.height || 420}px;border:none;border-radius:8px;"></iframe></div>`;
+            const hVal = (d.height && d.height !== 'auto') ? d.height : 420;
+            return `<div class="embed-widget" data-title="${escapeHtml(d.title || '')}"><iframe sandbox="allow-scripts" srcdoc="${escapeHtml(d.html || '')}" style="width:100%;height:${hVal}px;border:none;border-radius:8px;"></iframe></div>`;
         } catch(e) {
             return '';
         }
@@ -8794,135 +8725,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-const SCHOOL_APP_VERSION = '4.8.2';
-let appSwRegistration = null;
-let lastAppVersionCheckAt = 0;
-
-function compareAppSemver(a, b) {
-    const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
-    const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
-    const len = Math.max(pa.length, pb.length);
-    for (let i = 0; i < len; i++) {
-        const diff = (pa[i] || 0) - (pb[i] || 0);
-        if (diff !== 0) return diff;
-    }
-    return 0;
-}
-
-function showAppUpdateBanner(remoteVersion, notes) {
-    const banner = document.getElementById('app-update-banner');
-    const titleEl = document.getElementById('app-update-title');
-    const subEl = document.getElementById('app-update-sub');
-    if (titleEl) {
-        titleEl.textContent = remoteVersion
-            ? `Đã có phiên bản mới v${remoteVersion}!`
-            : 'Đã có bản cập nhật mới!';
-    }
-    if (subEl) {
-        subEl.textContent = notes || 'Nhấn Cập nhật ngay để nạp phiên bản mới nhất.';
-    }
-    if (banner) {
-        banner.style.display = 'flex';
-    }
-}
-
-window.forceAppUpdate = async function forceAppUpdate() {
-    const btn = document.getElementById('btn-banner-update');
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Đang cập nhật...';
-    }
-    try {
-        if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            for (const reg of regs) {
-                await reg.unregister();
-            }
-        }
-        if ('caches' in window) {
-            const keys = await caches.keys();
-            for (const key of keys) {
-                await caches.delete(key);
-            }
-        }
-        showToast('🔄 Đã dọn dẹp cache, đang nạp bản mới nhất...');
-        setTimeout(() => {
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
-            window.location.replace(`${baseUrl}?v=${Date.now()}`);
-        }, 400);
-    } catch (err) {
-        console.error('Lỗi khi làm mới cache:', err);
-        window.location.reload(true);
-    }
-};
-
-window.checkForAppUpdate = async function checkForAppUpdate(silent = true) {
-    if (!navigator.onLine || location.protocol === 'file:') return { hasUpdate: false };
-    lastAppVersionCheckAt = Date.now();
-    let hasUpdate = false;
-    let remoteVersion = null;
-    let notes = '';
-
-    try {
-        if (appSwRegistration && typeof appSwRegistration.update === 'function') {
-            await appSwRegistration.update().catch(() => {});
-            if (appSwRegistration.waiting) hasUpdate = true;
-        }
-    } catch (e) {}
-
-    try {
-        const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res && res.ok) {
-            const data = await res.json();
-            if (data && data.version && compareAppSemver(data.version, SCHOOL_APP_VERSION) > 0) {
-                hasUpdate = true;
-                remoteVersion = data.version;
-                notes = data.notes || '';
-            }
-        }
-    } catch (e) {}
-
-    if (hasUpdate) {
-        showAppUpdateBanner(remoteVersion, notes);
-        if (!silent) {
-            showToast(`🚀 Đã có bản cập nhật mới${remoteVersion ? ' v' + remoteVersion : ''}! Bấm "Cập nhật ngay" ở thanh thông báo.`);
-        }
-    }
-    return { hasUpdate, remoteVersion, notes };
-};
-
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((registration) => {
-            appSwRegistration = registration;
-            if (registration.waiting && navigator.serviceWorker.controller) {
-                showAppUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật ngay để áp dụng.');
-            }
             registration.addEventListener('updatefound', () => {
                 const newWorker = registration.installing;
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            window.checkForAppUpdate(true).then((info) => {
-                                if (!info.hasUpdate) {
-                                    showAppUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật ngay để áp dụng.');
-                                }
-                            });
+                            showToast('🚀 Đã có phiên bản cập nhật mới! Nhấn để làm mới trang.', 8000);
                         }
                     });
                 }
             });
         }).catch(err => console.warn('SW register failed:', err));
-
-        setTimeout(() => window.checkForAppUpdate(true), 2000);
     });
 }
-
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastAppVersionCheckAt > 60000) {
-        window.checkForAppUpdate(true);
-    }
-});
 
 // Mở trang theo #id (dùng cho link chia sẻ và lối tắt PWA)
 window.addEventListener('DOMContentLoaded', () => {
@@ -9859,12 +9677,78 @@ function renderMathBlock(contentEl, initialFormula = '') {
 // =========================================================================
 // EMBED BLOCK (HTML INTERACTIVE WIDGET) — SƠ ĐỒ TƯƠNG TÁC STANDALONE
 // =========================================================================
+if (typeof window !== 'undefined' && !window.__schooldbEmbedResizeInit) {
+    window.__schooldbEmbedResizeInit = true;
+    window.addEventListener('message', (event) => {
+        const msg = event && event.data;
+        if (!msg || msg.type !== 'schooldb-embed-resize' || !msg.uid) return;
+        const previewWrap = document.querySelector(`.embed-preview-wrapper[data-embed-uid="${msg.uid}"]`);
+        if (!previewWrap) return;
+        if (previewWrap.dataset.heightMode !== 'auto') return;
+        const container = previewWrap.closest('.embed-block-container');
+        if (container && container.classList.contains('is-fullscreen')) return;
+        const targetH = Math.max(120, Math.min(1200, Math.ceil(Number(msg.height) || 0)));
+        if (targetH > 40) {
+            previewWrap.style.height = `${targetH}px`;
+        }
+    });
+}
+
+function buildEmbedSrcdoc(rawHtml, uid) {
+    if (!rawHtml) return '';
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const vars = isLight
+        ? `--background:#ffffff;--foreground:#0f172a;--card:#f8fafc;--card-foreground:#0f172a;--card-border:#cbd5e1;--border:#cbd5e1;--primary:#2563eb;--primary-foreground:#ffffff;--secondary:#e2e8f0;--secondary-foreground:#0f172a;--muted:#f1f5f9;--muted-foreground:#475569;--accent:#dbeafe;--accent-foreground:#1e40af;--destructive:#dc2626;--destructive-foreground:#ffffff;`
+        : `--background:#0b1220;--foreground:#e2e8f0;--card:#1e293b;--card-foreground:#e2e8f0;--card-border:#334155;--border:#334155;--primary:#2563eb;--primary-foreground:#ffffff;--secondary:#1e293b;--secondary-foreground:#e2e8f0;--muted:#1e293b;--muted-foreground:#94a3b8;--accent:#334155;--accent-foreground:#f8fafc;--destructive:#dc2626;--destructive-foreground:#ffffff;`;
+
+    const fallbackStyle = `<style data-schooldb-fallback>:root{${vars}}html,body{margin:0;padding:0;height:auto!important;min-height:0!important;overflow-x:hidden;box-sizing:border-box;}body{padding:8px 10px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--foreground);}button{cursor:pointer;border:1px solid rgba(100,116,139,0.45);transition:filter .15s,background .15s,border-color .15s;}button:hover{filter:brightness(0.94);}</style>`;
+
+    const resizeScript = `<script data-schooldb-autoresize>(function(){var uid="${uid}";var lastH=0;function calc(){var b=document.body;if(!b)return 0;var rt=b.getBoundingClientRect().top;var maxB=0;for(var i=0;i<b.children.length;i++){var el=b.children[i];if(el.tagName==="SCRIPT"||el.tagName==="STYLE")continue;var r=el.getBoundingClientRect();if(r.height===0&&r.width===0)continue;var bot=r.bottom-rt;if(bot>maxB)maxB=bot;}var pb=parseFloat(getComputedStyle(b).paddingBottom)||0;var h=maxB>40?(maxB+pb+4):b.scrollHeight;return Math.ceil(h);}function send(){var h=calc();if(h>40&&Math.abs(h-lastH)>2){lastH=h;try{window.parent.postMessage({type:"schooldb-embed-resize",uid:uid,height:h},"*");}catch(e){}}}window.addEventListener("load",function(){send();setTimeout(send,120);setTimeout(send,400);setTimeout(send,900);});if(typeof ResizeObserver!=="undefined"){try{new ResizeObserver(send).observe(document.body);}catch(e){}}if(document.readyState!=="loading"){send();setTimeout(send,100);setTimeout(send,350);}})();<\/script>`;
+
+    let out = String(rawHtml);
+    if (/<head[^>]*>/i.test(out)) {
+        out = out.replace(/<head([^>]*)>/i, `<head$1>${fallbackStyle}`);
+    } else if (/<html[^>]*>/i.test(out)) {
+        out = out.replace(/<html([^>]*)>/i, `<html$1><head>${fallbackStyle}</head>`);
+    } else {
+        out = fallbackStyle + out;
+    }
+
+    if (/<\/body>/i.test(out)) {
+        out = out.replace(/<\/body>/i, `${resizeScript}</body>`);
+    } else {
+        out = out + resizeScript;
+    }
+    return out;
+}
+
+function refreshAllEmbedThemes() {
+    document.querySelectorAll('.block-wrapper[data-type="embed"] .block-content').forEach(contentEl => {
+        const iframe = contentEl.querySelector('.embed-iframe');
+        const previewWrap = contentEl.querySelector('.embed-preview-wrapper');
+        if (!iframe || !previewWrap) return;
+        const uid = previewWrap.getAttribute('data-embed-uid') || '';
+        try {
+            const d = JSON.parse(contentEl.dataset.embedData || '{}');
+            if (d.html) iframe.srcdoc = buildEmbedSrcdoc(d.html, uid);
+        } catch (e) {}
+    });
+}
+
 function renderEmbedBlock(contentEl, initialContent = '') {
     contentEl.contentEditable = false;
     contentEl.setAttribute('data-type', 'embed');
     const wrapper = contentEl.closest('.block-wrapper');
+    const uid = 'emb_' + Math.random().toString(36).slice(2, 10);
 
-    let data = { title: 'Sơ đồ tương tác', html: '', height: 420 };
+    let data = {
+        title: 'Sơ đồ tương tác',
+        html: '',
+        height: 'auto',
+        width: '100%',
+        align: 'center',
+        frameStyle: 'standard'
+    };
     if (initialContent) {
         if (typeof initialContent === 'object' && initialContent !== null) {
             data = Object.assign(data, initialContent);
@@ -9881,10 +9765,17 @@ function renderEmbedBlock(contentEl, initialContent = '') {
             }
         }
     }
-    if (!data.height || typeof data.height !== 'number') data.height = 420;
-    data.height = Math.max(160, Math.min(1200, data.height));
+
+    if (data.height !== 'auto') {
+        const parsedH = parseInt(data.height, 10);
+        data.height = (!isNaN(parsedH) && parsedH > 0) ? Math.max(160, Math.min(1200, parsedH)) : 'auto';
+    }
+    if (!data.width) data.width = '100%';
+    if (!['left', 'center', 'right'].includes(data.align)) data.align = 'center';
+    if (!['standard', 'shadow', 'rounded', 'clean'].includes(data.frameStyle)) data.frameStyle = 'standard';
 
     contentEl.dataset.embedData = JSON.stringify(data);
+    contentEl.setAttribute('data-align', data.align);
 
     function formatHtmlSize(len) {
         if (!len) return '0 B';
@@ -9894,69 +9785,17 @@ function renderEmbedBlock(contentEl, initialContent = '') {
 
     const htmlLen = data.html ? data.html.length : 0;
     const sizeBadge = formatHtmlSize(htmlLen);
+    const heightLabel = data.height === 'auto' ? 'Auto' : `${data.height}px`;
+    const initialPxHeight = data.height === 'auto' ? (data.html ? 360 : 210) : data.height;
+    const widthVal = data.width;
 
-    contentEl.innerHTML = `
-        <div class="embed-block-container" contenteditable="false">
-            <div class="embed-toolbar" contenteditable="false">
-                <div class="embed-toolbar-left">
-                    <i class="ri-code-s-slash-line embed-icon" title="Khối HTML Interactive Widget"></i>
-                    <span class="embed-title" contenteditable="true" spellcheck="false" title="Nhấp để sửa tên sơ đồ">${escapeHtml(data.title || 'Sơ đồ tương tác')}</span>
-                    <span class="embed-size-badge" title="Dung lượng mã HTML">${sizeBadge}</span>
-                </div>
-                <div class="embed-toolbar-right">
-                    <input type="file" accept=".html,.htm,.svg" class="embed-file-input" style="display: none;">
-                    <button type="button" class="embed-btn" data-action="import" title="Nhập file .html từ máy tính"><i class="ri-upload-2-line"></i> Nạp file</button>
-                    <button type="button" class="embed-btn" data-action="edit" title="Chỉnh sửa mã HTML / CSS / JS"><i class="ri-edit-line"></i> Sửa code</button>
-                    <button type="button" class="embed-btn" data-action="height" title="Chỉnh chiều cao"><i class="ri-ruler-line"></i> <span class="embed-h-val">${data.height}px</span></button>
-                    <button type="button" class="embed-btn" data-action="fullscreen" title="Phóng to toàn màn hình"><i class="ri-fullscreen-line"></i></button>
-                    <button type="button" class="embed-btn danger" data-action="delete" title="Xóa block sơ đồ"><i class="ri-delete-bin-line"></i></button>
-                </div>
-            </div>
-            <div class="embed-editor-panel" style="display: none;">
-                <div class="embed-editor-header">
-                    <span><i class="ri-html5-line"></i> Chỉnh sửa mã nguồn HTML tương tác</span>
-                    <button type="button" class="embed-close-btn" data-action="close-editor" title="Đóng">&times;</button>
-                </div>
-                <div class="embed-editor-fields">
-                    <div class="embed-field-row">
-                        <label>Tên sơ đồ:</label>
-                        <input type="text" class="embed-input-title" placeholder="Tên mô tả sơ đồ..." value="${escapeHtml(data.title || '')}">
-                    </div>
-                    <div class="embed-field-row">
-                        <label>Chiều cao (px):</label>
-                        <input type="number" class="embed-input-height" min="160" max="1200" step="20" value="${data.height}">
-                    </div>
-                </div>
-                <div class="embed-editor-code-wrap">
-                    <div class="embed-editor-code-header">
-                        <span>Mã HTML / SVG / JS (Standalone):</span>
-                        <span class="embed-code-counter">${sizeBadge} / 100 KB</span>
-                    </div>
-                    <textarea class="embed-code-textarea" placeholder="Dán mã HTML độc lập vào đây (hỗ trợ đầy đủ SVG, CSS, JS)..." rows="9">${escapeHtml(data.html || '')}</textarea>
-                </div>
-                <div class="embed-editor-actions">
-                    <span class="embed-tip">Mẹo: Nhấn Ctrl+Enter để Lưu & Chạy</span>
-                    <div class="embed-action-btns">
-                        <button type="button" class="embed-act-btn secondary" data-action="cancel-edit">Hủy</button>
-                        <button type="button" class="embed-act-btn primary" data-action="save-edit"><i class="ri-play-line"></i> Lưu & Chạy</button>
-                    </div>
-                </div>
-            </div>
-            <div class="embed-preview-wrapper" style="height: ${data.height}px;">
-                <div class="embed-dropzone" style="display: ${data.html ? 'none' : 'flex'};">
-                    <i class="ri-html5-line embed-drop-icon"></i>
-                    <div class="embed-drop-text">Kéo thả file <b>.html</b> vào đây hoặc bấm nút dưới để chèn sơ đồ tương tác</div>
-                    <div class="embed-drop-actions">
-                        <button type="button" class="embed-drop-btn primary" data-action="import"><i class="ri-file-upload-line"></i> Nạp file .html</button>
-                        <button type="button" class="embed-drop-btn" data-action="edit"><i class="ri-code-line"></i> Nhập mã trực tiếp</button>
-                    </div>
-                </div>
-                <iframe class="embed-iframe" sandbox="allow-scripts allow-modals" style="width: 100%; height: 100%; border: none; display: ${data.html ? 'block' : 'none'}; border-radius: 6px; background: transparent;"></iframe>
-            </div>
-        </div>
-    `.trim();
+    contentEl.innerHTML = `<div class="embed-block-container align-${data.align}" contenteditable="false"><div class="embed-media-wrapper frame-${data.frameStyle}" data-frame="${data.frameStyle}" style="width: ${widthVal};"><div class="embed-resize-handle handle-left" title="Kéo để chỉnh chiều rộng"></div><div class="embed-resize-handle handle-right" title="Kéo để chỉnh chiều rộng"></div><div class="embed-resize-badge" style="display: none;">${widthVal}</div><div class="embed-inner-frame"><div class="embed-toolbar" contenteditable="false"><div class="embed-toolbar-left"><i class="ri-code-s-slash-line embed-icon" title="Khối HTML Interactive Widget"></i><span class="embed-title" contenteditable="true" spellcheck="false" title="Nhấp để sửa tên sơ đồ">${escapeHtml(data.title || 'Sơ đồ tương tác')}</span><span class="embed-size-badge" title="Dung lượng mã HTML">${sizeBadge}</span></div><div class="embed-toolbar-right"><input type="file" accept=".html,.htm,.svg" class="embed-file-input" style="display: none;"><button type="button" class="embed-btn ${widthVal === '50%' ? 'active' : ''}" data-action="resize-50" title="50% chiều rộng">50%</button><button type="button" class="embed-btn ${widthVal === '75%' ? 'active' : ''}" data-action="resize-75" title="75% chiều rộng">75%</button><button type="button" class="embed-btn ${widthVal === '100%' ? 'active' : ''}" data-action="resize-100" title="100% chiều rộng">100%</button><span class="embed-tb-divider"></span><button type="button" class="embed-btn ${data.align === 'left' ? 'active' : ''}" data-action="align-left" title="Căn trái"><i class="ri-align-left"></i></button><button type="button" class="embed-btn ${data.align === 'center' ? 'active' : ''}" data-action="align-center" title="Căn giữa"><i class="ri-align-center"></i></button><button type="button" class="embed-btn ${data.align === 'right' ? 'active' : ''}" data-action="align-right" title="Căn phải"><i class="ri-align-right"></i></button><button type="button" class="embed-btn" data-action="toggle-frame" title="Đổi khung: Chuẩn / Bóng đổ / Bo tròn / Không viền"><i class="ri-artboard-line"></i></button><span class="embed-tb-divider"></span><button type="button" class="embed-btn" data-action="import" title="Nhập file .html từ máy tính"><i class="ri-upload-2-line"></i> Nạp file</button><button type="button" class="embed-btn" data-action="edit" title="Chỉnh sửa mã HTML / CSS / JS"><i class="ri-edit-line"></i> Sửa</button><button type="button" class="embed-btn" data-action="height" title="Chỉnh chiều cao (Auto / Cố định)"><i class="ri-ruler-line"></i> <span class="embed-h-val">${heightLabel}</span></button><button type="button" class="embed-btn" data-action="fullscreen" title="Phóng to toàn màn hình"><i class="ri-fullscreen-line"></i></button><button type="button" class="embed-btn danger" data-action="delete" title="Xóa block sơ đồ"><i class="ri-delete-bin-line"></i></button></div></div><div class="embed-editor-panel" style="display: none;"><div class="embed-editor-header"><span><i class="ri-html5-line"></i> Chỉnh sửa mã nguồn HTML tương tác</span><button type="button" class="embed-close-btn" data-action="close-editor" title="Đóng">&times;</button></div><div class="embed-editor-fields"><div class="embed-field-row"><label>Tên sơ đồ:</label><input type="text" class="embed-input-title" placeholder="Tên mô tả sơ đồ..." value="${escapeHtml(data.title || '')}"></div><div class="embed-field-row"><label>Chiều cao:</label><input type="text" class="embed-input-height" placeholder="auto hoặc số px" value="${data.height}"></div></div><div class="embed-editor-code-wrap"><div class="embed-editor-code-header"><span>Mã HTML / SVG / JS (Standalone):</span><span class="embed-code-counter">${sizeBadge} / 100 KB</span></div><textarea class="embed-code-textarea" placeholder="Dán mã HTML độc lập vào đây (hỗ trợ đầy đủ SVG, CSS, JS)..." rows="9">${escapeHtml(data.html || '')}</textarea></div><div class="embed-editor-actions"><span class="embed-tip">Mẹo: Nhấn Ctrl+Enter để Lưu &amp; Chạy (gõ "auto" vào chiều cao để tự co khít)</span><div class="embed-action-btns"><button type="button" class="embed-act-btn secondary" data-action="cancel-edit">Hủy</button><button type="button" class="embed-act-btn primary" data-action="save-edit"><i class="ri-play-line"></i> Lưu &amp; Chạy</button></div></div></div><div class="embed-preview-wrapper" data-embed-uid="${uid}" data-height-mode="${data.height === 'auto' ? 'auto' : 'fixed'}" style="height: ${initialPxHeight}px;"><div class="embed-dropzone" style="display: ${data.html ? 'none' : 'flex'};"><i class="ri-html5-line embed-drop-icon"></i><div class="embed-drop-text">Kéo thả file <b>.html</b> vào đây hoặc bấm nút dưới để chèn sơ đồ tương tác</div><div class="embed-drop-actions"><button type="button" class="embed-drop-btn primary" data-action="import"><i class="ri-file-upload-line"></i> Nạp file .html</button><button type="button" class="embed-drop-btn" data-action="edit"><i class="ri-code-line"></i> Nhập mã trực tiếp</button></div></div><iframe class="embed-iframe" sandbox="allow-scripts allow-modals" style="display: ${data.html ? 'block' : 'none'};"></iframe></div></div></div></div>`;
 
     const container = contentEl.querySelector('.embed-block-container');
+    const mediaWrap = contentEl.querySelector('.embed-media-wrapper');
+    const resizeBadge = contentEl.querySelector('.embed-resize-badge');
+    const leftHandle = contentEl.querySelector('.handle-left');
+    const rightHandle = contentEl.querySelector('.handle-right');
     const iframe = contentEl.querySelector('.embed-iframe');
     const dropzone = contentEl.querySelector('.embed-dropzone');
     const previewWrap = contentEl.querySelector('.embed-preview-wrapper');
@@ -9971,6 +9810,10 @@ function renderEmbedBlock(contentEl, initialContent = '') {
     const inputHeight = contentEl.querySelector('.embed-input-height');
     const fsBtn = contentEl.querySelector('[data-action="fullscreen"]');
 
+    function persistData() {
+        contentEl.dataset.embedData = JSON.stringify(data);
+    }
+
     function applyHtmlContent(newHtml, newTitle, newHeight, saveToHistory = true) {
         if (newHtml && newHtml.length > 100 * 1024) {
             showToast('⚠️ Dung lượng file HTML vượt quá 100KB (' + (newHtml.length / 1024).toFixed(1) + 'KB). Vui lòng tối ưu mã để đảm bảo đồng bộ Cloud!', 6000);
@@ -9981,24 +9824,32 @@ function renderEmbedBlock(contentEl, initialContent = '') {
 
         data.html = newHtml || '';
         if (newTitle) data.title = newTitle;
-        if (newHeight && typeof newHeight === 'number') data.height = Math.max(160, Math.min(1200, newHeight));
+        if (newHeight === 'auto') {
+            data.height = 'auto';
+        } else if (newHeight !== undefined && newHeight !== null && newHeight !== '') {
+            const p = parseInt(newHeight, 10);
+            if (!isNaN(p) && p > 0) data.height = Math.max(160, Math.min(1200, p));
+        }
 
-        contentEl.dataset.embedData = JSON.stringify(data);
+        persistData();
 
         const sz = formatHtmlSize(data.html.length);
         if (sizeBadgeEl) sizeBadgeEl.textContent = sz;
         if (codeCounter) codeCounter.textContent = sz + ' / 100 KB';
         if (titleEl) titleEl.textContent = data.title;
         if (inputTitle) inputTitle.value = data.title;
-        if (hValEl) hValEl.textContent = data.height + 'px';
+        if (hValEl) hValEl.textContent = data.height === 'auto' ? 'Auto' : `${data.height}px`;
         if (inputHeight) inputHeight.value = data.height;
-        if (previewWrap) previewWrap.style.height = data.height + 'px';
+        if (previewWrap) {
+            previewWrap.setAttribute('data-height-mode', data.height === 'auto' ? 'auto' : 'fixed');
+            previewWrap.style.height = (data.height === 'auto' ? (data.html ? 360 : 210) : data.height) + 'px';
+        }
 
         if (data.html) {
             if (dropzone) dropzone.style.display = 'none';
             if (iframe) {
                 iframe.style.display = 'block';
-                iframe.srcdoc = data.html;
+                iframe.srcdoc = buildEmbedSrcdoc(data.html, uid);
             }
         } else {
             if (dropzone) dropzone.style.display = 'flex';
@@ -10017,7 +9868,79 @@ function renderEmbedBlock(contentEl, initialContent = '') {
 
     // Load initial iframe content
     if (data.html && iframe) {
-        iframe.srcdoc = data.html;
+        iframe.srcdoc = buildEmbedSrcdoc(data.html, uid);
+    }
+
+    // Interactive Drag-to-Resize on Left & Right handles (Image Block parity)
+    const setupEmbedResizeHandle = (handle, isLeft) => {
+        if (!handle || !mediaWrap || !container) return;
+        const startResize = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            EditorHistory.recordBeforeAction();
+            handle.classList.add('is-resizing');
+            if (iframe) iframe.style.pointerEvents = 'none';
+            if (resizeBadge) {
+                resizeBadge.textContent = mediaWrap.style.width || '100%';
+                resizeBadge.style.display = 'block';
+            }
+
+            const startX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+            const containerWidth = container.offsetWidth || 800;
+            const startMediaWidth = mediaWrap.offsetWidth;
+
+            const onMove = (moveEvt) => {
+                const clientX = moveEvt.type.startsWith('touch') ? moveEvt.touches[0].clientX : moveEvt.clientX;
+                const deltaX = clientX - startX;
+                const change = isLeft ? -deltaX * 2 : deltaX * 2;
+                const newPx = startMediaWidth + (data.align === 'center' ? change : (isLeft ? -deltaX : deltaX));
+                let newPercent = Math.round((newPx / containerWidth) * 100);
+                if (newPercent < 30) newPercent = 30;
+                if (newPercent > 100) newPercent = 100;
+
+                data.width = `${newPercent}%`;
+                mediaWrap.style.width = data.width;
+                if (resizeBadge) {
+                    resizeBadge.textContent = data.width;
+                    resizeBadge.style.display = 'block';
+                }
+                contentEl.querySelectorAll('[data-action^="resize-"]').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-action') === `resize-${newPercent}`);
+                });
+            };
+
+            const onEnd = () => {
+                handle.classList.remove('is-resizing');
+                if (iframe) iframe.style.pointerEvents = '';
+                if (resizeBadge) resizeBadge.style.display = 'none';
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onEnd);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onEnd);
+                persistData();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+            };
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchmove', onMove);
+            document.addEventListener('touchend', onEnd);
+        };
+
+        handle.addEventListener('mousedown', startResize);
+        handle.addEventListener('touchstart', startResize, { passive: false });
+    };
+
+    setupEmbedResizeHandle(leftHandle, true);
+    setupEmbedResizeHandle(rightHandle, false);
+
+    // Click container (outside toolbar/editor/handles) selects block like Image Block
+    if (container) {
+        container.addEventListener('click', (e) => {
+            if (e.target.closest('.embed-toolbar') || e.target.closest('.embed-editor-panel') || e.target.closest('.embed-resize-handle') || e.target.closest('.embed-drop-actions')) return;
+            if (wrapper) selectSingleBlock(wrapper);
+        });
     }
 
     // Editable title
@@ -10033,7 +9956,7 @@ function renderEmbedBlock(contentEl, initialContent = '') {
             if (val && val !== data.title) {
                 EditorHistory.recordBeforeAction();
                 data.title = val;
-                contentEl.dataset.embedData = JSON.stringify(data);
+                persistData();
                 if (inputTitle) inputTitle.value = val;
                 EditorHistory.record(true);
                 triggerSave();
@@ -10041,30 +9964,37 @@ function renderEmbedBlock(contentEl, initialContent = '') {
         });
     }
 
+    function handleImportedFile(file) {
+        if (!file) return;
+        if (!file.name.match(/\.(html|htm|svg)$/i)) {
+            showToast('⚠️ Vui lòng chọn file có định dạng .html, .htm hoặc .svg', 4000);
+            return;
+        }
+        if (file.size > 100 * 1024) {
+            showToast('⚠️ File ' + file.name + ' lớn hơn 100KB (' + Math.round(file.size / 1024) + 'KB). Vui lòng chọn file dưới 100KB để đồng bộ Cloud!', 6000);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+            const text = evt.target.result;
+            let autoTitle = data.title;
+            if (!autoTitle || autoTitle === 'Sơ đồ tương tác' || autoTitle === 'Sơ đồ tương tác HTML') {
+                const titleMatch = text.match(/<title[^>]*>([^<]+)<\/title>/i);
+                autoTitle = titleMatch ? titleMatch[1].trim() : file.name.replace(/\.[^/.]+$/, '');
+            }
+            applyHtmlContent(text, autoTitle, data.height, true);
+            if (textarea) textarea.value = text;
+            showToast('🎉 Đã nạp thành công: ' + autoTitle);
+        };
+        reader.readAsText(file);
+    }
+
     // File input handler
     if (fileInput) {
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            if (file.size > 100 * 1024) {
-                showToast('⚠️ File ' + file.name + ' lớn hơn 100KB (' + Math.round(file.size / 1024) + 'KB). Vui lòng chọn file dưới 100KB để đồng bộ Cloud!', 6000);
-                fileInput.value = '';
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (evt) => {
-                const text = evt.target.result;
-                let autoTitle = data.title;
-                if (!autoTitle || autoTitle === 'Sơ đồ tương tác' || autoTitle === 'Sơ đồ tương tác HTML') {
-                    const titleMatch = text.match(/<title[^>]*>([^<]+)<\/title>/i);
-                    autoTitle = titleMatch ? titleMatch[1].trim() : file.name.replace(/\.[^/.]+$/, '');
-                }
-                applyHtmlContent(text, autoTitle, data.height, true);
-                if (textarea) textarea.value = text;
-                showToast('🎉 Đã nạp thành công: ' + autoTitle);
-                fileInput.value = '';
-            };
-            reader.readAsText(file);
+            handleImportedFile(file);
+            fileInput.value = '';
         });
     }
 
@@ -10072,7 +10002,55 @@ function renderEmbedBlock(contentEl, initialContent = '') {
     contentEl.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
+        e.stopPropagation();
         const action = btn.getAttribute('data-action');
+
+        if (action === 'resize-50' || action === 'resize-75' || action === 'resize-100') {
+            const pct = action.replace('resize-', '') + '%';
+            EditorHistory.recordBeforeAction();
+            data.width = pct;
+            if (mediaWrap) mediaWrap.style.width = pct;
+            contentEl.querySelectorAll('[data-action^="resize-"]').forEach(b => b.classList.toggle('active', b === btn));
+            persistData();
+            EditorHistory.record(true);
+            triggerSave();
+            return;
+        }
+
+        if (action === 'align-left' || action === 'align-center' || action === 'align-right') {
+            const alignVal = action.replace('align-', '');
+            EditorHistory.recordBeforeAction();
+            data.align = alignVal;
+            if (container) {
+                container.classList.remove('align-left', 'align-center', 'align-right');
+                container.classList.add(`align-${alignVal}`);
+            }
+            contentEl.setAttribute('data-align', alignVal);
+            contentEl.querySelectorAll('[data-action^="align-"]').forEach(b => b.classList.toggle('active', b === btn));
+            persistData();
+            EditorHistory.record(true);
+            triggerSave();
+            return;
+        }
+
+        if (action === 'toggle-frame') {
+            EditorHistory.recordBeforeAction();
+            const frameStyles = ['standard', 'shadow', 'rounded', 'clean'];
+            const curFrame = data.frameStyle || 'standard';
+            const newFrame = frameStyles[(frameStyles.indexOf(curFrame) + 1) % frameStyles.length];
+            data.frameStyle = newFrame;
+            if (mediaWrap) {
+                frameStyles.forEach(f => mediaWrap.classList.remove(`frame-${f}`));
+                mediaWrap.classList.add(`frame-${newFrame}`);
+                mediaWrap.setAttribute('data-frame', newFrame);
+            }
+            persistData();
+            EditorHistory.record(true);
+            triggerSave();
+            const frameLabels = { standard: 'Chuẩn (Viền nhẹ)', shadow: 'Bóng đổ nổi', rounded: 'Bo tròn lớn', clean: 'Không viền' };
+            showToast(`🖼️ Khung: ${frameLabels[newFrame]}`);
+            return;
+        }
 
         if (action === 'import') {
             if (fileInput) fileInput.click();
@@ -10103,7 +10081,8 @@ function renderEmbedBlock(contentEl, initialContent = '') {
         if (action === 'save-edit') {
             const newHtml = textarea ? textarea.value : '';
             const newTitle = inputTitle ? inputTitle.value.trim() : data.title;
-            const newH = inputHeight ? parseInt(inputHeight.value, 10) : data.height;
+            const rawH = inputHeight ? inputHeight.value.trim().toLowerCase() : String(data.height);
+            const newH = (rawH === 'auto' || rawH === '') ? 'auto' : parseInt(rawH, 10);
             if (applyHtmlContent(newHtml, newTitle, newH, true)) {
                 if (editorPanel) editorPanel.style.display = 'none';
                 showToast('✅ Đã lưu và cập nhật sơ đồ tương tác!');
@@ -10112,10 +10091,11 @@ function renderEmbedBlock(contentEl, initialContent = '') {
         }
 
         if (action === 'height') {
-            const heights = [320, 420, 560, 720];
+            const heights = ['auto', 360, 480, 640];
             const curIdx = heights.indexOf(data.height);
             const nextH = heights[(curIdx + 1) % heights.length];
             applyHtmlContent(data.html, data.title, nextH, true);
+            showToast(nextH === 'auto' ? '📐 Chiều cao: Tự động co khít nội dung' : `📐 Chiều cao cố định: ${nextH}px`);
             return;
         }
 
@@ -10147,6 +10127,7 @@ function renderEmbedBlock(contentEl, initialContent = '') {
             if (confirm(`Bạn có chắc muốn xóa sơ đồ "${data.title || 'này'}" không?`)) {
                 EditorHistory.recordBeforeAction();
                 if (wrapper) wrapper.remove();
+                clearBlockSelection();
                 EditorHistory.record(true);
                 triggerSave();
             }
@@ -10164,7 +10145,8 @@ function renderEmbedBlock(contentEl, initialContent = '') {
                 e.preventDefault();
                 const newHtml = textarea.value;
                 const newTitle = inputTitle ? inputTitle.value.trim() : data.title;
-                const newH = inputHeight ? parseInt(inputHeight.value, 10) : data.height;
+                const rawH = inputHeight ? inputHeight.value.trim().toLowerCase() : String(data.height);
+                const newH = (rawH === 'auto' || rawH === '') ? 'auto' : parseInt(rawH, 10);
                 if (applyHtmlContent(newHtml, newTitle, newH, true)) {
                     if (editorPanel) editorPanel.style.display = 'none';
                     showToast('✅ Đã lưu và cập nhật sơ đồ tương tác!');
@@ -10195,28 +10177,7 @@ function renderEmbedBlock(contentEl, initialContent = '') {
             container.classList.remove('drag-over');
             const files = e.dataTransfer && e.dataTransfer.files;
             if (files && files.length > 0) {
-                const file = files[0];
-                if (!file.name.match(/\.(html|htm|svg)$/i)) {
-                    showToast('⚠️ Vui lòng thả file có định dạng .html, .htm hoặc .svg', 4000);
-                    return;
-                }
-                if (file.size > 100 * 1024) {
-                    showToast('⚠️ File ' + file.name + ' lớn hơn 100KB (' + Math.round(file.size / 1024) + 'KB). Vui lòng chọn file dưới 100KB để đồng bộ Cloud!', 6000);
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (evt) => {
-                    const text = evt.target.result;
-                    let autoTitle = data.title;
-                    if (!autoTitle || autoTitle === 'Sơ đồ tương tác' || autoTitle === 'Sơ đồ tương tác HTML') {
-                        const titleMatch = text.match(/<title[^>]*>([^<]+)<\/title>/i);
-                        autoTitle = titleMatch ? titleMatch[1].trim() : file.name.replace(/\.[^/.]+$/, '');
-                    }
-                    applyHtmlContent(text, autoTitle, data.height, true);
-                    if (textarea) textarea.value = text;
-                    showToast('🎉 Đã nạp thành công: ' + autoTitle);
-                };
-                reader.readAsText(file);
+                handleImportedFile(files[0]);
             }
         });
     }

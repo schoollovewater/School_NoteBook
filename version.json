@@ -1,5 +1,5 @@
 {
-  "version": "4.9.0",
+  "version": "4.9.1",
   "updatedAt": "2026-11-28",
-  "notes": "Hỗ trợ khối HTML Interactive Widget (embed), chạy trực tiếp sơ đồ tương tác SVG/JS/HTML trong ghi chú"
+  "notes": "Tối ưu giao diện khối Embed HTML: khung viền & resize giống ảnh, nút bấm tương phản cao Light/Dark, tự động co khít chiều cao"
 }

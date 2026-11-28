@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.0**  
+> *Phiên bản hiện tại:* **v4.9.1**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,15 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.0 (Hiện tại)
+### 🚀 Phiên bản v4.9.1 (Hiện tại)
+* **Tối Ưu Hóa Giao Diện, Khung Hình & Độ Tương Phản Cho Khối HTML Tương Tác (`embed`)**:
+  - **Triệt tiêu hoàn toàn khoảng trắng thừa**: Đặt `white-space: normal !important` cho `.block-wrapper[data-type="embed"] .block-content` và loại bỏ ký tự xuống dòng thừa trong template DOM, giúp khối sơ đồ dính gọn ngay sát thanh tiêu đề như khối Hình ảnh.
+  - **Sửa triệt để lỗi nút trắng / mất màu trong iframe (`can_termination_visual.html`...)**: Bổ sung trình tạo `buildEmbedSrcdoc()` tiêm hệ thống CSS variables fallback chuẩn cho cả Light Mode và Dark Mode (`--primary`, `--secondary`, `--card-border`, `--foreground`...), tự động làm mới ngay khi chuyển đổi giao diện Sáng/Tối.
+  - **Tự động co giãn chiều cao thông minh (`Auto-height`)**: Tích hợp `ResizeObserver` & `postMessage` từ trong iframe ra editor cha để khung tự co khít chính xác theo chiều cao thực tế của sơ đồ (vẫn hỗ trợ chuyển sang chiều cao cố định `360px / 480px / 640px`).
+  - **Đồng bộ trải nghiệm Khung hình & Resize giống Image Block**: Bổ sung tay nắm kéo chỉnh độ rộng ở 2 cạnh (`30%–100%`), các nút chọn nhanh `50% / 75% / 100%`, căn lề Trái / Giữa / Phải và 4 kiểu khung viền (`Chuẩn / Bóng đổ / Bo tròn / Không viền`).
+  - **Đồng bộ số hiệu phiên bản v4.9.1 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.1`.
+
+### 🚀 Phiên bản v4.9.0
 * **Nâng Cấp Block Editor: Bổ Sung Khối HTML Tương Tác Trực Tiếp (`embed` - HTML Interactive Widget)**:
   - Cho phép import, chỉnh sửa và chạy trực tiếp các widget/sơ đồ tương tác phức hợp viết bằng HTML, SVG và JavaScript (ví dụ: mô phỏng điện trở mạng CAN 120Ω/60Ω, sơ đồ đấu nối chân Arduino/STM32, đồ thị toán học, bảng mạch động...) ngay bên trong ghi chú mà không bị mất bất kỳ nút bấm, hiệu ứng chuyển động hay logic xử lý nào.
   - **Lệnh Slash Menu nhanh**: Gõ `/embed` hoặc `/html` ("Sơ đồ HTML tương tác") để tạo khối mới tức thì.
@@ -429,4 +437,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.0).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.1).*
