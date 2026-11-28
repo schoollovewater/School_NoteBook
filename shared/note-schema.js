@@ -25,7 +25,7 @@
     }
 
     function block(type, content, indent) {
-        const safeContent = (type === 'image' || type === 'math' || type === 'table') ? String(content || '') : escapeHtml(content);
+        const safeContent = (type === 'image' || type === 'math' || type === 'table' || type === 'embed') ? String(content || '') : escapeHtml(content);
         return { id: generateId(), type: type, content: safeContent, indent: indent || 0 };
     }
 
@@ -194,7 +194,7 @@
     }
 
     return {
-        VERSION: '4.3.0',
+        VERSION: '4.9.0',
         DEFAULT_USER: DEFAULT_USER,
         USERS: USERS,
         getUserStorageKeys: getUserStorageKeys,
@@ -208,6 +208,7 @@
         CHANNEL: 'schooldb',
         generateId: generateId,
         escapeHtml: escapeHtml,
+        block: block,
         textToBlocks: textToBlocks,
         normalizeTags: normalizeTags,
         makePage: makePage,

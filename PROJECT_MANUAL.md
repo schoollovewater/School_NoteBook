@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.8.0**  
+> *Phiên bản hiện tại:* **v4.9.0**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -89,7 +89,8 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Tối ưu chạm di động: Kích hoạt độ trễ `delay: 220ms` (`delayOnTouchOnly: true`) để cuộn trang trên màn hình cảm ứng mượt mà không bị kéo nhầm.
 
 ### 4.2. Menu lệnh gạch chéo (Slash Commands `/`)
-* Gõ `/` để mở menu gợi ý kiểu khối (`h1`, `h2`, `h3`, `todo`, `bullet`, `number`, `quote`, `code`, `callout`...).
+* Gõ `/` để mở menu gợi ý kiểu khối (`h1`, `h2`, `h3`, `todo`, `bullet`, `number`, `quote`, `code`, `callout`, `math`, `table`, `image`, `embed`...).
+* **Khối HTML Tương Tác (`embed` / `html`)**: Nhúng sơ đồ tương tác HTML/SVG/JavaScript chạy trực tiếp trong iframe độc lập an toàn.
 * Trên màn hình di động, menu gạch chéo tự chuyển thành dạng Bottom Sheet trượt từ dưới lên dễ chọn bằng ngón cái.
 
 ### 4.3. Kho Từ Vựng & Thẻ nhớ 3D Flashcard
@@ -252,7 +253,34 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.8.0 (Hiện tại)
+### 🚀 Phiên bản v4.9.0 (Hiện tại)
+* **Nâng Cấp Block Editor: Bổ Sung Khối HTML Tương Tác Trực Tiếp (`embed` - HTML Interactive Widget)**:
+  - Cho phép import, chỉnh sửa và chạy trực tiếp các widget/sơ đồ tương tác phức hợp viết bằng HTML, SVG và JavaScript (ví dụ: mô phỏng điện trở mạng CAN 120Ω/60Ω, sơ đồ đấu nối chân Arduino/STM32, đồ thị toán học, bảng mạch động...) ngay bên trong ghi chú mà không bị mất bất kỳ nút bấm, hiệu ứng chuyển động hay logic xử lý nào.
+  - **Lệnh Slash Menu nhanh**: Gõ `/embed` hoặc `/html` ("Sơ đồ HTML tương tác") để tạo khối mới tức thì.
+  - **Môi trường cách ly an toàn (Sandbox Iframe)**:
+    - Nội dung được nạp vào `<iframe sandbox="allow-scripts allow-modals" srcdoc="...">`.
+    - Bảo đảm an toàn tuyệt đối, triệt tiêu nguy cơ xung đột mã CSS/JavaScript với ứng dụng chính, đồng thời cho phép mã nội bộ trong widget chạy đầy đủ logic tương tác.
+  - **Thanh công cụ điều khiển thông minh tích hợp**:
+    - **Tiêu đề sơ đồ**: Cho phép đặt tên sơ đồ trực tiếp ngay trên thanh header của khối.
+    - **Nạp file `.html` tiện lợi**: Hỗ trợ nút chọn file `.html` từ máy tính hoặc thao tác kéo - thả (Drag & Drop) file trực tiếp vào vùng làm việc của khối.
+    - **Trình chỉnh sửa mã nguồn (Code Editor Panel)**: Bấm "Sửa code" mở rộng bảng soạn thảo raw HTML có đánh dấu dòng, đếm ký tự/dung lượng và hỗ trợ phím tắt `Ctrl + Enter` (hoặc `Cmd + Enter`) để áp dụng thay đổi tức thì.
+    - **Tùy chỉnh chiều cao linh hoạt**: Nút chỉnh chiều cao nhanh theo chu kỳ (320px $\rightarrow$ 480px $\rightarrow$ 640px $\rightarrow$ 800px).
+    - **Chế độ Toàn màn hình (Fullscreen)**: Xem và thao tác sơ đồ ở chế độ phóng to toàn màn hình không bị vướng bận.
+    - **Xóa khối an toàn**: Nút xóa khối có hộp thoại xác nhận.
+  - **Cơ chế kiểm soát dung lượng & Đồng bộ Cloud vững chắc**:
+    - Giới hạn dung lượng an toàn (< 100KB/block) kèm cảnh báo trực quan, ngăn chặn nguy cơ làm tràn bộ nhớ `localStorage` (thường 5MB) và tuyệt đối không vượt ngưỡng 1MB/document của Firebase Cloud Firestore.
+    - Cập nhật schema trong `shared/note-schema.js`: Block type `embed` được miễn trừ `escapeHtml` (lưu trữ dưới dạng chuỗi JSON `{ title, html, height }` tương tự `image`, `math`, `table`), đồng bộ mượt mà hai chiều giữa LocalStorage và Firestore.
+  - **Đồng bộ giao diện & Tương thích hệ sinh thái**:
+    - Hoạt động mượt mà trên Sổ tay School (`/school`), Sổ tay Water (`/water`) và tương thích hiển thị trên Mini Note (`/mini`).
+  - **Đồng Bộ Số Hiệu Phiên Bản v4.9.0 Cho Toàn Bộ Hệ Sinh Thái**:
+    - Universe Portal (`/`): `v4.9.0`
+    - Sổ tay School (`/school`): `v4.9.0`
+    - Sổ tay Water (`/water`): `v4.9.0`
+    - Mini Note hỏa tốc (`/mini`): `v4.9.0`
+    - School Vocab Pocket (`/school/vocab`): `v4.9.0`
+    - Service Worker Cache: `schooldb-v4.9.0`
+
+### 🚀 Phiên bản v4.8.0
 * **Tối ưu Hóa Toàn Diện Cài Đặt PWA Độc Lập Cho Cả Sổ Tay NoteBook & School Vocab Trên Điện Thoại (Pixel / Android / iOS)**:
   - **Sửa Lỗi Đường Dẫn Tuyệt Đối Cho PWA Manifest & Service Worker trên Subroutes**:
     - Khi truy cập subroutes như `/school` hoặc `/school/vocab`, các liên kết tương đối như `manifest.json`, `icons/icon-192.png`, `sw.js` bị Vercel rewrite thành `/school/manifest.json` và `/school/vocab/sw.js` dẫn tới lỗi 404 khiến trình duyệt Chrome không hiện prompt cài đặt PWA (WebAPK).
@@ -401,4 +429,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.8.0).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.0).*
