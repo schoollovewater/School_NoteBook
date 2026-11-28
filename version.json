@@ -1,5 +1,5 @@
 {
-  "version": "4.9.1",
+  "version": "4.9.2",
   "updatedAt": "2026-11-28",
-  "notes": "Tối ưu giao diện khối Embed HTML: khung viền & resize giống ảnh, nút bấm tương phản cao Light/Dark, tự động co khít chiều cao"
+  "notes": "Thu gọn khung công thức toán (Math Block), xóa khoảng trắng thừa, thêm chỉnh cỡ chữ A-/A+, độ rộng, căn lề, khung viền & kéo resize"
 }

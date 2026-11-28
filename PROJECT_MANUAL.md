@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.1**  
+> *Phiên bản hiện tại:* **v4.9.2**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,17 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.1 (Hiện tại)
+### 🚀 Phiên bản v4.9.2 (Hiện tại)
+* **Nâng Cấp & Tối Ưu Hóa Khối Công Thức Toán Học (`math` Block — LaTeX / KaTeX)**:
+  - **Thu gọn mặc định ôm khít công thức**: Đặt `white-space: normal !important` cho `.block-wrapper[data-type="math"] .block-content` và nén DOM template, loại bỏ hoàn toàn khoảng trắng phình to ở trên/dưới công thức; mặc định khung co gọn vừa vặn (`fit-content`).
+  - **Thanh công cụ điều chỉnh trực quan giống khối Hình ảnh**:
+    - Tăng/giảm cỡ chữ công thức `A-` / `A+` (75% $\rightarrow$ 160%).
+    - Tùy chỉnh độ rộng nhanh: `Vừa` (`fit-content`), `50%`, `75%`, `100%` hoặc kéo tay nắm hai cạnh trái/phải (`25% – 100%`).
+    - Căn lề Trái / Giữa / Phải và 4 kiểu khung viền (`Gọn nhẹ` / `Bóng đổ` / `Viền rõ` / `Không nền`).
+    - Tương thích ngược 100% với toàn bộ công thức cũ (chỉ lưu dạng JSON khi có thay đổi thuộc tính, giữ nguyên chuỗi LaTeX thuần nếu dùng mặc định).
+  - **Đồng bộ số hiệu phiên bản v4.9.2 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.2`.
+
+### 🚀 Phiên bản v4.9.1
 * **Tối Ưu Hóa Giao Diện, Khung Hình & Độ Tương Phản Cho Khối HTML Tương Tác (`embed`)**:
   - **Triệt tiêu hoàn toàn khoảng trắng thừa**: Đặt `white-space: normal !important` cho `.block-wrapper[data-type="embed"] .block-content` và loại bỏ ký tự xuống dòng thừa trong template DOM, giúp khối sơ đồ dính gọn ngay sát thanh tiêu đề như khối Hình ảnh.
   - **Sửa triệt để lỗi nút trắng / mất màu trong iframe (`can_termination_visual.html`...)**: Bổ sung trình tạo `buildEmbedSrcdoc()` tiêm hệ thống CSS variables fallback chuẩn cho cả Light Mode và Dark Mode (`--primary`, `--secondary`, `--card-border`, `--foreground`...), tự động làm mới ngay khi chuyển đổi giao diện Sáng/Tối.
@@ -437,4 +447,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.1).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.2).*

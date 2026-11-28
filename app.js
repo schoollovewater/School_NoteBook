@@ -3057,10 +3057,24 @@ function serializeBlocks() {
         // Lưu trữ khối công thức toán học (Math / LaTeX)
         if (type === 'math') {
             const latex = contentEl.dataset.latex || '';
+            let meta = {};
+            try {
+                meta = contentEl.dataset.mathMeta ? JSON.parse(contentEl.dataset.mathMeta) : {};
+            } catch (e) {}
+            const isDefault = (!meta.scale || meta.scale === 1) &&
+                (!meta.width || meta.width === 'fit-content') &&
+                (!meta.align || meta.align === 'center') &&
+                (!meta.frameStyle || meta.frameStyle === 'standard');
             blocks.push({
                 id: wrapper.getAttribute('data-id'),
                 type: 'math',
-                content: latex,
+                content: isDefault ? latex : JSON.stringify({
+                    latex: latex,
+                    scale: meta.scale || 1,
+                    width: meta.width || 'fit-content',
+                    align: meta.align || 'center',
+                    frameStyle: meta.frameStyle || 'standard'
+                }),
                 indent: parseInt(wrapper.getAttribute('data-indent') || '0', 10)
             });
             return;
@@ -9473,59 +9487,65 @@ function sanitizeLatexForKatex(latex) {
 function renderMathBlock(contentEl, initialFormula = '') {
     contentEl.contentEditable = false;
     contentEl.setAttribute('data-type', 'math');
-    
-    let formula = (typeof initialFormula === 'string' ? initialFormula : '').trim();
+
+    let formula = '';
+    let meta = { scale: 1, width: 'fit-content', align: 'center', frameStyle: 'standard' };
+
+    if (typeof initialFormula === 'object' && initialFormula !== null) {
+        formula = String(initialFormula.latex || '');
+        if (typeof initialFormula.scale === 'number') meta.scale = Math.max(0.7, Math.min(2, initialFormula.scale));
+        if (initialFormula.width) meta.width = initialFormula.width;
+        if (['left', 'center', 'right'].includes(initialFormula.align)) meta.align = initialFormula.align;
+        if (['standard', 'shadow', 'bordered', 'clean'].includes(initialFormula.frameStyle)) meta.frameStyle = initialFormula.frameStyle;
+    } else if (typeof initialFormula === 'string') {
+        const rawTrim = initialFormula.trim();
+        if (rawTrim.startsWith('{') && rawTrim.endsWith('}')) {
+            try {
+                const parsed = JSON.parse(rawTrim);
+                if (parsed && typeof parsed === 'object' && 'latex' in parsed) {
+                    formula = String(parsed.latex || '');
+                    if (typeof parsed.scale === 'number') meta.scale = Math.max(0.7, Math.min(2, parsed.scale));
+                    if (parsed.width) meta.width = parsed.width;
+                    if (['left', 'center', 'right'].includes(parsed.align)) meta.align = parsed.align;
+                    if (['standard', 'shadow', 'bordered', 'clean'].includes(parsed.frameStyle)) meta.frameStyle = parsed.frameStyle;
+                } else {
+                    formula = rawTrim;
+                }
+            } catch (e) {
+                formula = rawTrim;
+            }
+        } else {
+            formula = rawTrim;
+        }
+    }
+
     // Clean outer delimiters
     formula = formula.replace(/^\\\[\s*/, '').replace(/\s*\\\]$/, '')
                      .replace(/^\$\$\s*/, '').replace(/\s*\$\$$/, '');
     contentEl.dataset.latex = formula;
+    contentEl.dataset.mathMeta = JSON.stringify(meta);
+    contentEl.setAttribute('data-align', meta.align);
 
-    contentEl.innerHTML = `
-        <div class="math-block-container" contenteditable="false">
-            <div class="math-render-area" title="Nhấp hoặc bấm Sửa để chỉnh sửa công thức"></div>
-            <div class="math-toolbar" contenteditable="false">
-                <button type="button" class="math-btn" data-action="edit" title="Chỉnh sửa công thức (LaTeX)"><i class="ri-edit-line"></i> Sửa</button>
-                <button type="button" class="math-btn" data-action="copy" title="Sao chép mã LaTeX"><i class="ri-file-copy-line"></i> Copy TeX</button>
-                <button type="button" class="math-btn danger" data-action="delete" title="Xóa khối công thức"><i class="ri-delete-bin-line"></i></button>
-            </div>
-            <div class="math-editor-panel" style="display: none;">
-                <div class="math-editor-header">
-                    <span><i class="ri-functions"></i> Công thức toán học (LaTeX / KaTeX)</span>
-                    <button type="button" class="math-close-btn" data-action="close" title="Đóng">&times;</button>
-                </div>
-                <div class="math-quick-symbols">
-                    <button type="button" class="math-sym-btn" data-latex="\\frac{a}{b}" title="Phân số">a/b</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\sqrt{x}" title="Căn bậc 2">√x</button>
-                    <button type="button" class="math-sym-btn" data-latex="^{2}" title="Số mũ">x²</button>
-                    <button type="button" class="math-sym-btn" data-latex="_{1}" title="Chỉ số dưới">x₁</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\neq" title="Khác (≠)">≠</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\implies" title="Suy ra (⟹)">⟹</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\times" title="Nhân (×)">×</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\pm" title="Cộng trừ (±)">±</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\text{chữ}" title="Chữ tiếng Việt / Text">\\text{chữ}</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\begin{array}{rll}& 0000\\ 0101b & (\\text{Lỗi A}) \\\\\\ & 0000\\ 1000b & (\\text{Mask 0x08}) \\\\\\ \\hline = & 0000\\ 0000b \\implies \\mathbf{0} & (\\text{Kết quả})\\end{array}" title="Phép tính AND bit / Ma trận">Bảng tính dọc</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\hline" title="Gạch ngang">\\hline</button>
-                    <button type="button" class="math-sym-btn" data-latex="\\mathbf{0}" title="In đậm">\\mathbf{0}</button>
-                </div>
-                <textarea class="math-latex-input" placeholder="Nhập công thức LaTeX (ví dụ: \\text{Điều kiện khớp} = (A \\& B) \\neq 0)..." rows="3"></textarea>
-                <div class="math-preview-label">Xem trước trực tiếp:</div>
-                <div class="math-preview-box"></div>
-                <div class="math-editor-actions">
-                    <span class="math-tip">Mẹo: Nhấn Ctrl+Enter để lưu nhanh</span>
-                    <div class="math-action-btns">
-                        <button type="button" class="math-act-btn secondary" data-action="cancel">Hủy</button>
-                        <button type="button" class="math-act-btn primary" data-action="save">Hoàn tất</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `.trim();
+    const isFit = (meta.width === 'fit-content' || meta.width === 'auto');
+    const scalePct = Math.round(meta.scale * 100);
 
+    contentEl.innerHTML = `<div class="math-block-container align-${meta.align}" contenteditable="false"><div class="math-media-wrapper frame-${meta.frameStyle} ${isFit ? 'is-fit' : ''}" data-frame="${meta.frameStyle}" style="width: ${meta.width};"><div class="math-resize-handle handle-left" title="Kéo để chỉnh chiều rộng khung"></div><div class="math-resize-handle handle-right" title="Kéo để chỉnh chiều rộng khung"></div><div class="math-resize-badge" style="display: none;">${meta.width}</div><div class="math-inner-frame"><div class="math-render-area" title="Nhấp hoặc bấm Sửa để chỉnh sửa công thức" style="font-size: ${meta.scale}em;"></div></div><div class="math-toolbar" contenteditable="false"><button type="button" class="math-btn" data-action="scale-down" title="Thu nhỏ cỡ chữ công thức">A-</button><span class="math-scale-val" title="Tỷ lệ cỡ chữ công thức">${scalePct}%</span><button type="button" class="math-btn" data-action="scale-up" title="Phóng to cỡ chữ công thức">A+</button><span class="math-tb-divider"></span><button type="button" class="math-btn ${isFit ? 'active' : ''}" data-action="resize-fit" title="Ôm khít công thức">Vừa</button><button type="button" class="math-btn ${meta.width === '50%' ? 'active' : ''}" data-action="resize-50" title="50% chiều rộng">50%</button><button type="button" class="math-btn ${meta.width === '75%' ? 'active' : ''}" data-action="resize-75" title="75% chiều rộng">75%</button><button type="button" class="math-btn ${meta.width === '100%' ? 'active' : ''}" data-action="resize-100" title="100% chiều rộng">100%</button><span class="math-tb-divider"></span><button type="button" class="math-btn ${meta.align === 'left' ? 'active' : ''}" data-action="align-left" title="Căn trái"><i class="ri-align-left"></i></button><button type="button" class="math-btn ${meta.align === 'center' ? 'active' : ''}" data-action="align-center" title="Căn giữa"><i class="ri-align-center"></i></button><button type="button" class="math-btn ${meta.align === 'right' ? 'active' : ''}" data-action="align-right" title="Căn phải"><i class="ri-align-right"></i></button><button type="button" class="math-btn" data-action="toggle-frame" title="Đổi kiểu khung: Gọn nhẹ / Bóng đổ / Viền rõ / Không nền"><i class="ri-artboard-line"></i></button><span class="math-tb-divider"></span><button type="button" class="math-btn" data-action="edit" title="Chỉnh sửa công thức (LaTeX)"><i class="ri-edit-line"></i> Sửa</button><button type="button" class="math-btn" data-action="copy" title="Sao chép mã LaTeX"><i class="ri-file-copy-line"></i></button><button type="button" class="math-btn danger" data-action="delete" title="Xóa khối công thức"><i class="ri-delete-bin-line"></i></button></div></div><div class="math-editor-panel" style="display: none;"><div class="math-editor-header"><span><i class="ri-functions"></i> Công thức toán học (LaTeX / KaTeX)</span><button type="button" class="math-close-btn" data-action="close" title="Đóng">&times;</button></div><div class="math-quick-symbols"><button type="button" class="math-sym-btn" data-latex="\\frac{a}{b}" title="Phân số">a/b</button><button type="button" class="math-sym-btn" data-latex="\\sqrt{x}" title="Căn bậc 2">√x</button><button type="button" class="math-sym-btn" data-latex="^{2}" title="Số mũ">x²</button><button type="button" class="math-sym-btn" data-latex="_{1}" title="Chỉ số dưới">x₁</button><button type="button" class="math-sym-btn" data-latex="\\neq" title="Khác (≠)">≠</button><button type="button" class="math-sym-btn" data-latex="\\implies" title="Suy ra (⟹)">⟹</button><button type="button" class="math-sym-btn" data-latex="\\times" title="Nhân (×)">×</button><button type="button" class="math-sym-btn" data-latex="\\pm" title="Cộng trừ (±)">±</button><button type="button" class="math-sym-btn" data-latex="\\text{chữ}" title="Chữ tiếng Việt / Text">\\text{chữ}</button><button type="button" class="math-sym-btn" data-latex="\\begin{array}{rll}& 0000\\ 0101b & (\\text{Lỗi A}) \\\\\\ & 0000\\ 1000b & (\\text{Mask 0x08}) \\\\\\ \\hline = & 0000\\ 0000b \\implies \\mathbf{0} & (\\text{Kết quả})\\end{array}" title="Phép tính AND bit / Ma trận">Bảng tính dọc</button><button type="button" class="math-sym-btn" data-latex="\\hline" title="Gạch ngang">\\hline</button><button type="button" class="math-sym-btn" data-latex="\\mathbf{0}" title="In đậm">\\mathbf{0}</button></div><textarea class="math-latex-input" placeholder="Nhập công thức LaTeX (ví dụ: \\text{Điều kiện khớp} = (A \\& B) \\neq 0)..." rows="3"></textarea><div class="math-preview-label">Xem trước trực tiếp:</div><div class="math-preview-box"></div><div class="math-editor-actions"><span class="math-tip">Mẹo: Nhấn Ctrl+Enter để lưu nhanh</span><div class="math-action-btns"><button type="button" class="math-act-btn secondary" data-action="cancel">Hủy</button><button type="button" class="math-act-btn primary" data-action="save">Hoàn tất</button></div></div></div></div>`;
+
+    const container = contentEl.querySelector('.math-block-container');
+    const mediaWrap = contentEl.querySelector('.math-media-wrapper');
+    const resizeBadge = contentEl.querySelector('.math-resize-badge');
+    const leftHandle = contentEl.querySelector('.handle-left');
+    const rightHandle = contentEl.querySelector('.handle-right');
     const renderArea = contentEl.querySelector('.math-render-area');
+    const scaleValEl = contentEl.querySelector('.math-scale-val');
     const editorPanel = contentEl.querySelector('.math-editor-panel');
     const textarea = contentEl.querySelector('.math-latex-input');
     const previewBox = contentEl.querySelector('.math-preview-box');
     const wrapper = contentEl.closest('.block-wrapper');
+
+    function persistMeta() {
+        contentEl.dataset.mathMeta = JSON.stringify(meta);
+    }
 
     function renderDisplayFormula(rawTex) {
         const tex = sanitizeLatexForKatex(rawTex);
@@ -9593,6 +9613,69 @@ function renderMathBlock(contentEl, initialFormula = '') {
         EditorHistory.updateLastSnapshot();
     }
 
+    // Drag-to-Resize on Left & Right handles
+    const setupMathResizeHandle = (handle, isLeft) => {
+        if (!handle || !mediaWrap || !container) return;
+        const startResize = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            EditorHistory.recordBeforeAction();
+            handle.classList.add('is-resizing');
+            if (resizeBadge) {
+                resizeBadge.textContent = meta.width === 'fit-content' ? 'Vừa' : meta.width;
+                resizeBadge.style.display = 'block';
+            }
+
+            const startX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+            const containerWidth = container.offsetWidth || 800;
+            const startMediaWidth = mediaWrap.offsetWidth;
+
+            const onMove = (moveEvt) => {
+                const clientX = moveEvt.type.startsWith('touch') ? moveEvt.touches[0].clientX : moveEvt.clientX;
+                const deltaX = clientX - startX;
+                const change = isLeft ? -deltaX * 2 : deltaX * 2;
+                const newPx = startMediaWidth + (meta.align === 'center' ? change : (isLeft ? -deltaX : deltaX));
+                let newPercent = Math.round((newPx / containerWidth) * 100);
+                if (newPercent < 25) newPercent = 25;
+                if (newPercent > 100) newPercent = 100;
+
+                meta.width = `${newPercent}%`;
+                mediaWrap.style.width = meta.width;
+                mediaWrap.classList.remove('is-fit');
+                if (resizeBadge) {
+                    resizeBadge.textContent = meta.width;
+                    resizeBadge.style.display = 'block';
+                }
+                contentEl.querySelectorAll('[data-action^="resize-"]').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-action') === `resize-${newPercent}`);
+                });
+            };
+
+            const onEnd = () => {
+                handle.classList.remove('is-resizing');
+                if (resizeBadge) resizeBadge.style.display = 'none';
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onEnd);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onEnd);
+                persistMeta();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+            };
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchmove', onMove);
+            document.addEventListener('touchend', onEnd);
+        };
+
+        handle.addEventListener('mousedown', startResize);
+        handle.addEventListener('touchstart', startResize, { passive: false });
+    };
+
+    setupMathResizeHandle(leftHandle, true);
+    setupMathResizeHandle(rightHandle, false);
+
     // Initial render
     renderDisplayFormula(formula);
 
@@ -9602,29 +9685,95 @@ function renderMathBlock(contentEl, initialFormula = '') {
         openEditor();
     });
 
-    contentEl.querySelector('[data-action="edit"]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        openEditor();
-    });
+    const scaleSteps = [0.75, 0.85, 1, 1.15, 1.35, 1.6];
 
-    contentEl.querySelector('[data-action="copy"]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const curTex = contentEl.dataset.latex || '';
-        if (navigator.clipboard && curTex) {
-            navigator.clipboard.writeText(curTex).then(() => {
-                showToast('📋 Đã sao chép mã LaTeX vào clipboard!');
-            });
-        }
-    });
+    contentEl.querySelectorAll('.math-toolbar [data-action]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const action = btn.getAttribute('data-action');
 
-    contentEl.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        EditorHistory.recordBeforeAction();
-        if (wrapper) wrapper.remove();
-        updateNumberPrefixes();
-        triggerSave();
-        EditorHistory.updateLastSnapshot();
-        showToast('🗑️ Đã xóa khối công thức');
+            if (action === 'scale-down' || action === 'scale-up') {
+                EditorHistory.recordBeforeAction();
+                let curIdx = scaleSteps.reduce((bestIdx, val, idx) =>
+                    Math.abs(val - meta.scale) < Math.abs(scaleSteps[bestIdx] - meta.scale) ? idx : bestIdx, 0);
+                curIdx = action === 'scale-up' ? Math.min(scaleSteps.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
+                meta.scale = scaleSteps[curIdx];
+                if (renderArea) renderArea.style.fontSize = `${meta.scale}em`;
+                if (scaleValEl) scaleValEl.textContent = `${Math.round(meta.scale * 100)}%`;
+                persistMeta();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+                return;
+            }
+
+            if (action === 'resize-fit' || action === 'resize-50' || action === 'resize-75' || action === 'resize-100') {
+                EditorHistory.recordBeforeAction();
+                const val = action === 'resize-fit' ? 'fit-content' : action.replace('resize-', '') + '%';
+                meta.width = val;
+                mediaWrap.style.width = val;
+                mediaWrap.classList.toggle('is-fit', val === 'fit-content');
+                contentEl.querySelectorAll('[data-action^="resize-"]').forEach(b => b.classList.toggle('active', b === btn));
+                persistMeta();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+                return;
+            }
+
+            if (action === 'align-left' || action === 'align-center' || action === 'align-right') {
+                EditorHistory.recordBeforeAction();
+                const alignVal = action.replace('align-', '');
+                meta.align = alignVal;
+                container.className = `math-block-container align-${alignVal}`;
+                contentEl.setAttribute('data-align', alignVal);
+                contentEl.querySelectorAll('[data-action^="align-"]').forEach(b => b.classList.toggle('active', b === btn));
+                persistMeta();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+                return;
+            }
+
+            if (action === 'toggle-frame') {
+                EditorHistory.recordBeforeAction();
+                const frames = ['standard', 'shadow', 'bordered', 'clean'];
+                const newFrame = frames[(frames.indexOf(meta.frameStyle) + 1) % frames.length];
+                meta.frameStyle = newFrame;
+                frames.forEach(f => mediaWrap.classList.remove(`frame-${f}`));
+                mediaWrap.classList.add(`frame-${newFrame}`);
+                mediaWrap.setAttribute('data-frame', newFrame);
+                persistMeta();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+                const labels = { standard: 'Gọn nhẹ', shadow: 'Bóng đổ', bordered: 'Viền rõ', clean: 'Không nền' };
+                showToast(`📐 Khung công thức: ${labels[newFrame]}`);
+                return;
+            }
+
+            if (action === 'edit') {
+                openEditor();
+                return;
+            }
+
+            if (action === 'copy') {
+                const curTex = contentEl.dataset.latex || '';
+                if (navigator.clipboard && curTex) {
+                    navigator.clipboard.writeText(curTex).then(() => {
+                        showToast('📋 Đã sao chép mã LaTeX vào clipboard!');
+                    });
+                }
+                return;
+            }
+
+            if (action === 'delete') {
+                EditorHistory.recordBeforeAction();
+                if (wrapper) wrapper.remove();
+                clearBlockSelection();
+                updateNumberPrefixes();
+                triggerSave();
+                EditorHistory.updateLastSnapshot();
+                showToast('🗑️ Đã xóa khối công thức');
+                return;
+            }
+        });
     });
 
     contentEl.querySelector('[data-action="close"]').addEventListener('click', (e) => {

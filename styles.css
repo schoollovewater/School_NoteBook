@@ -4168,53 +4168,187 @@ body.is-dragging {
    MATH EQUATION BLOCK (KaTeX / LaTeX) - Notion Style
    ========================================================================== */
 
+.block-wrapper[data-type="math"] {
+    margin: 4px 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+}
+
+.block-wrapper[data-type="math"] .block-content,
 .block-type-math {
-    width: 100%;
-    margin: 4px 0;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    line-height: normal !important;
+    white-space: normal !important;
+    background: transparent !important;
     user-select: none;
+}
+
+.block-wrapper[data-type="math"].is-block-selected,
+.block-wrapper[data-type="math"].is-focused {
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.block-wrapper[data-type="math"].is-block-selected .math-media-wrapper,
+.block-wrapper[data-type="math"].is-focused .math-media-wrapper {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2) !important;
 }
 
 .math-block-container {
     position: relative;
     width: 100%;
-    border-radius: 8px;
-    padding: 8px 14px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid transparent;
-    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
     user-select: none;
     box-sizing: border-box;
 }
 
-.math-block-container:hover {
-    background: rgba(255, 255, 255, 0.04);
+.math-block-container.align-left { align-items: flex-start; }
+.math-block-container.align-center { align-items: center; }
+.math-block-container.align-right { align-items: flex-end; }
+
+.math-media-wrapper {
+    position: relative;
+    max-width: 100%;
+    display: inline-block;
+    border-radius: 8px;
+    transition: width 0.15s ease;
+    box-sizing: border-box;
+}
+
+.math-media-wrapper.is-fit {
+    width: fit-content;
+    min-width: 120px;
+}
+
+.math-inner-frame {
+    position: relative;
+    width: 100%;
+    border-radius: inherit;
+    padding: 6px 16px;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.math-media-wrapper.frame-standard .math-inner-frame {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid transparent;
+    border-radius: 8px;
+}
+
+:root[data-theme="light"] .math-media-wrapper.frame-standard .math-inner-frame {
+    background: rgba(15, 23, 42, 0.028);
+}
+
+.math-media-wrapper.frame-standard:hover .math-inner-frame {
+    background: rgba(255, 255, 255, 0.045);
     border-color: var(--border-color);
 }
 
-:root[data-theme="light"] .math-block-container {
-    background: rgba(0, 0, 0, 0.015);
-}
-:root[data-theme="light"] .math-block-container:hover {
-    background: rgba(0, 0, 0, 0.035);
+:root[data-theme="light"] .math-media-wrapper.frame-standard:hover .math-inner-frame {
+    background: rgba(15, 23, 42, 0.048);
     border-color: var(--border-color);
 }
 
-.is-block-selected .math-block-container {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+.math-media-wrapper.frame-shadow .math-inner-frame {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    border-radius: 10px;
+    padding: 8px 18px;
+}
+
+.math-media-wrapper.frame-bordered .math-inner-frame {
+    background: rgba(59, 130, 246, 0.04);
+    border: 1.5px solid rgba(59, 130, 246, 0.35);
+    border-radius: 8px;
+    padding: 8px 18px;
+}
+
+.math-media-wrapper.frame-clean .math-inner-frame {
+    background: transparent !important;
+    border: 1px solid transparent;
+    box-shadow: none;
+    padding: 4px 8px;
+}
+
+.math-media-wrapper.frame-clean:hover .math-inner-frame {
+    border: 1px dashed var(--border-color);
+}
+
+/* Math Resize Handles (matching Image & Embed Block) */
+.math-resize-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 32px;
+    max-height: 80%;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    cursor: ew-resize;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.15s ease, transform 0.15s ease;
+    z-index: 25;
+    touch-action: none;
+}
+
+.math-resize-handle:hover,
+.math-resize-handle.is-resizing {
+    background: var(--accent);
+    opacity: 1 !important;
+    transform: translateY(-50%) scaleY(1.12);
+}
+
+.math-resize-handle.handle-left { left: -4px; }
+.math-resize-handle.handle-right { right: -4px; }
+
+.math-media-wrapper:hover .math-resize-handle {
+    opacity: 0.72;
+}
+
+.math-resize-badge {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95);
+    color: #ffffff;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 30;
+    white-space: nowrap;
+    border: 1px solid var(--border-color);
 }
 
 /* Math Render Area */
 .math-render-area {
     width: 100%;
-    min-height: 42px;
+    min-height: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 6px 0;
+    padding: 2px 4px;
     transition: opacity 0.15s ease;
 }
 
@@ -4224,7 +4358,7 @@ body.is-dragging {
 
 .math-render-area .katex {
     color: var(--text-primary) !important;
-    font-size: 1.18em;
+    font-size: 1.08em;
 }
 
 .math-render-area .katex-display {
@@ -4244,12 +4378,12 @@ body.is-dragging {
     align-items: center;
     gap: 8px;
     color: var(--text-placeholder);
-    font-size: 14px;
+    font-size: 13.5px;
     font-style: italic;
-    padding: 8px 12px;
+    padding: 4px 8px;
 }
 .math-placeholder i {
-    font-size: 18px;
+    font-size: 17px;
     color: var(--accent);
 }
 
@@ -4277,33 +4411,54 @@ body.is-dragging {
 /* Math Floating Toolbar (Hover) */
 .math-toolbar {
     position: absolute;
-    top: -12px;
-    right: 12px;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
     display: none;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
+    width: max-content;
+    max-width: 92vw;
+    flex-wrap: wrap;
     background: var(--bg-surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: 7px;
     padding: 3px 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    z-index: 20;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    z-index: 30;
 }
 
-.math-block-container:hover .math-toolbar {
+.math-media-wrapper:hover .math-toolbar,
+.math-media-wrapper:focus-within .math-toolbar {
     display: flex;
+}
+
+.math-tb-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--border-color);
+    margin: 0 2px;
+    display: inline-block;
+}
+
+.math-scale-val {
+    font-size: 10.5px;
+    font-family: Consolas, monospace;
+    color: var(--text-secondary);
+    min-width: 34px;
+    text-align: center;
 }
 
 .math-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     background: transparent;
     border: none;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
     padding: 3px 6px;
     border-radius: 4px;
@@ -4316,6 +4471,12 @@ body.is-dragging {
     color: var(--text-primary);
 }
 
+.math-btn.active {
+    background: rgba(59, 130, 246, 0.18) !important;
+    color: var(--accent) !important;
+    font-weight: 600;
+}
+
 .math-btn.danger:hover {
     background: rgba(239, 68, 68, 0.2);
     color: #ef4444;
@@ -4323,13 +4484,16 @@ body.is-dragging {
 
 /* Math Editor Panel (Notion-style drawer/popover) */
 .math-editor-panel {
-    margin-top: 10px;
+    width: 100%;
+    max-width: 660px;
+    margin-top: 8px;
     padding: 14px;
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
     border-radius: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     animation: fadeInMathPanel 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
 }
 
 @keyframes fadeInMathPanel {
