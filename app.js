@@ -485,27 +485,11 @@ function initApp() {
     // Force Update / Clear Cache & Reload
     const forceUpdateBtn = document.getElementById('btn-force-update');
     if (forceUpdateBtn) {
-        forceUpdateBtn.addEventListener('click', async () => {
+        forceUpdateBtn.addEventListener('click', () => {
             forceUpdateBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Đang làm mới...';
-            try {
-                if ('serviceWorker' in navigator) {
-                    const regs = await navigator.serviceWorker.getRegistrations();
-                    for (let reg of regs) {
-                        await reg.unregister();
-                    }
-                }
-                if ('caches' in window) {
-                    const keys = await caches.keys();
-                    for (let key of keys) {
-                        await caches.delete(key);
-                    }
-                }
-                showToast('🔄 Đã dọn dẹp cache, đang nạp bản mới nhất...');
-                setTimeout(() => {
-                    window.location.reload(true);
-                }, 500);
-            } catch (err) {
-                console.error('Lỗi khi làm mới cache:', err);
+            if (typeof window.forceAppUpdate === 'function') {
+                window.forceAppUpdate();
+            } else {
                 window.location.reload(true);
             }
         });
@@ -2738,7 +2722,12 @@ window.showCoverPicker = showCoverPicker;
 
 const app = {
     createNewPage,
-    manualSync: () => syncAllToCloud(false),
+    manualSync: async () => {
+        await syncAllToCloud(false);
+        if (typeof window.checkForAppUpdate === 'function') {
+            window.checkForAppUpdate(false);
+        }
+    },
     installPwa: () => (typeof triggerPwaInstall === 'function' ? triggerPwaInstall() : null),
     showVocab: () => {
         elements.editorContainer.style.display = 'none';
@@ -7111,32 +7100,110 @@ const vocab = {
         vocab.renderGrid();
     },
 
+    _audioEl: null,
+    _audioToken: 0,
+    _audioFallbackTimer: null,
+
+    _getAudioEl: () => {
+        if (!vocab._audioEl) {
+            const el = new Audio();
+            el.setAttribute('playsinline', '');
+            el.playsInline = true;
+            el.preload = 'auto';
+            vocab._audioEl = el;
+        }
+        return vocab._audioEl;
+    },
+
     speakWord: (text) => {
         const targetText = text || (vocab.flashcardDeck[vocab.flashcardIndex] ? vocab.flashcardDeck[vocab.flashcardIndex].word : '');
         if (!targetText) return;
-        const cleanWord = targetText.replace(/[/\\#,+()$~%.'":*?<>{}]/g, ' ').trim();
+        const cleanWord = targetText.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleanWord) return;
 
-        // Ưu tiên 1: Stream âm thanh bản xứ trực tuyến chất lượng cao (hoạt động 100% trên điện thoại & máy tính)
-        if (navigator.onLine) {
-            try {
-                if (window.__currentVocabAudio) {
-                    window.__currentVocabAudio.pause();
-                    window.__currentVocabAudio = null;
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+
+        const token = ++vocab._audioToken;
+        if (vocab._audioFallbackTimer) {
+            clearTimeout(vocab._audioFallbackTimer);
+            vocab._audioFallbackTimer = null;
+        }
+
+        const audio = vocab._getAudioEl();
+        try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onplaying = null;
+            audio.onloadedmetadata = null;
+            audio.pause();
+        } catch (e) {}
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+
+        // Ưu tiên 1: Stream MP3 qua /api/tts (hỗ trợ HTTP 206 Range cho Safari iOS, vượt nút gạt im lặng)
+        if (navigator.onLine && location.protocol !== 'file:') {
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanWord)}`;
+            let absoluteUrl = ttsPath;
+            try { absoluteUrl = new URL(ttsPath, window.location.href).href; } catch (e) {}
+
+            let settled = false;
+            const clearTimer = () => {
+                if (vocab._audioFallbackTimer) {
+                    clearTimeout(vocab._audioFallbackTimer);
+                    vocab._audioFallbackTimer = null;
                 }
-                const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(cleanWord)}`;
-                const audio = new Audio(audioUrl);
-                audio.playbackRate = 0.95;
-                window.__currentVocabAudio = audio;
-                audio.onended = () => { window.__currentVocabAudio = null; };
+            };
+            const fallback = () => {
+                if (settled || token !== vocab._audioToken) return;
+                settled = true;
+                clearTimer();
+                try { audio.pause(); } catch (e) {}
+                vocab.speakWithWebSpeech(cleanWord);
+            };
+
+            audio.muted = false;
+            audio.volume = 1.0;
+            audio.defaultPlaybackRate = 0.95;
+            audio.playbackRate = 0.95;
+            audio.onloadedmetadata = () => {
+                if (token !== vocab._audioToken) return;
+                try { audio.playbackRate = 0.95; } catch (e) {}
+            };
+            audio.onplaying = () => {
+                if (token !== vocab._audioToken) return;
+                clearTimer();
+                try { audio.playbackRate = 0.95; } catch (e) {}
+            };
+            audio.onended = () => {
+                if (token !== vocab._audioToken) return;
+                settled = true;
+                clearTimer();
+            };
+            audio.onerror = fallback;
+
+            try {
+                if (audio.src === absoluteUrl && audio.readyState >= 2 && !audio.error) {
+                    audio.currentTime = 0;
+                } else {
+                    audio.src = ttsPath;
+                }
+                vocab._audioFallbackTimer = setTimeout(fallback, 4500);
                 const p = audio.play();
                 if (p !== undefined) {
-                    p.catch(() => {
-                        window.__currentVocabAudio = null;
-                        vocab.speakWithWebSpeech(cleanWord);
+                    p.catch((err) => {
+                        if (token !== vocab._audioToken) return;
+                        if (err && err.name === 'AbortError') return;
+                        fallback();
                     });
                 }
                 return;
-            } catch (e) {}
+            } catch (e) {
+                fallback();
+                return;
+            }
         }
 
         // Ưu tiên 2: Fallback Web Speech API khi ngoại tuyến
@@ -7146,7 +7213,12 @@ const vocab = {
     speakWithWebSpeech: (text) => {
         if ('speechSynthesis' in window) {
             try {
-                window.speechSynthesis.cancel();
+                if ('audioSession' in navigator) {
+                    try { navigator.audioSession.type = 'playback'; } catch (e) {}
+                }
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
                 window.speechSynthesis.resume();
                 window.__currentUtterance = new SpeechSynthesisUtterance(text);
                 window.__currentUtterance.lang = 'en-US';
@@ -8722,22 +8794,135 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+const SCHOOL_APP_VERSION = '4.8.2';
+let appSwRegistration = null;
+let lastAppVersionCheckAt = 0;
+
+function compareAppSemver(a, b) {
+    const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+        const diff = (pa[i] || 0) - (pb[i] || 0);
+        if (diff !== 0) return diff;
+    }
+    return 0;
+}
+
+function showAppUpdateBanner(remoteVersion, notes) {
+    const banner = document.getElementById('app-update-banner');
+    const titleEl = document.getElementById('app-update-title');
+    const subEl = document.getElementById('app-update-sub');
+    if (titleEl) {
+        titleEl.textContent = remoteVersion
+            ? `Đã có phiên bản mới v${remoteVersion}!`
+            : 'Đã có bản cập nhật mới!';
+    }
+    if (subEl) {
+        subEl.textContent = notes || 'Nhấn Cập nhật ngay để nạp phiên bản mới nhất.';
+    }
+    if (banner) {
+        banner.style.display = 'flex';
+    }
+}
+
+window.forceAppUpdate = async function forceAppUpdate() {
+    const btn = document.getElementById('btn-banner-update');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Đang cập nhật...';
+    }
+    try {
+        if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const reg of regs) {
+                await reg.unregister();
+            }
+        }
+        if ('caches' in window) {
+            const keys = await caches.keys();
+            for (const key of keys) {
+                await caches.delete(key);
+            }
+        }
+        showToast('🔄 Đã dọn dẹp cache, đang nạp bản mới nhất...');
+        setTimeout(() => {
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            window.location.replace(`${baseUrl}?v=${Date.now()}`);
+        }, 400);
+    } catch (err) {
+        console.error('Lỗi khi làm mới cache:', err);
+        window.location.reload(true);
+    }
+};
+
+window.checkForAppUpdate = async function checkForAppUpdate(silent = true) {
+    if (!navigator.onLine || location.protocol === 'file:') return { hasUpdate: false };
+    lastAppVersionCheckAt = Date.now();
+    let hasUpdate = false;
+    let remoteVersion = null;
+    let notes = '';
+
+    try {
+        if (appSwRegistration && typeof appSwRegistration.update === 'function') {
+            await appSwRegistration.update().catch(() => {});
+            if (appSwRegistration.waiting) hasUpdate = true;
+        }
+    } catch (e) {}
+
+    try {
+        const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.version && compareAppSemver(data.version, SCHOOL_APP_VERSION) > 0) {
+                hasUpdate = true;
+                remoteVersion = data.version;
+                notes = data.notes || '';
+            }
+        }
+    } catch (e) {}
+
+    if (hasUpdate) {
+        showAppUpdateBanner(remoteVersion, notes);
+        if (!silent) {
+            showToast(`🚀 Đã có bản cập nhật mới${remoteVersion ? ' v' + remoteVersion : ''}! Bấm "Cập nhật ngay" ở thanh thông báo.`);
+        }
+    }
+    return { hasUpdate, remoteVersion, notes };
+};
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((registration) => {
+            appSwRegistration = registration;
+            if (registration.waiting && navigator.serviceWorker.controller) {
+                showAppUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật ngay để áp dụng.');
+            }
             registration.addEventListener('updatefound', () => {
                 const newWorker = registration.installing;
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            showToast('🚀 Đã có phiên bản cập nhật mới! Nhấn để làm mới trang.', 8000);
+                            window.checkForAppUpdate(true).then((info) => {
+                                if (!info.hasUpdate) {
+                                    showAppUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật ngay để áp dụng.');
+                                }
+                            });
                         }
                     });
                 }
             });
         }).catch(err => console.warn('SW register failed:', err));
+
+        setTimeout(() => window.checkForAppUpdate(true), 2000);
     });
 }
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastAppVersionCheckAt > 60000) {
+        window.checkForAppUpdate(true);
+    }
+});
 
 // Mở trang theo #id (dùng cho link chia sẻ và lối tắt PWA)
 window.addEventListener('DOMContentLoaded', () => {

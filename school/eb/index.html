@@ -217,6 +217,31 @@
             color: var(--text-primary);
             border-color: var(--border-strong);
         }
+        .btn-icon-top {
+            position: relative;
+        }
+        .btn-icon-top.is-syncing i {
+            animation: spin360 0.85s linear infinite;
+            color: var(--accent);
+        }
+        .btn-icon-top .update-dot {
+            display: none;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 0 2px var(--bg-elevated);
+        }
+        .btn-icon-top.has-update .update-dot {
+            display: block;
+        }
+        @keyframes spin360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
 
         /* Navigation Mode Tabs */
         .mode-nav {
@@ -894,6 +919,63 @@
             cursor: pointer;
         }
 
+        /* Update Available Notification Banner */
+        .update-notify-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.22));
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            border-radius: 14px;
+            padding: 10px 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.16);
+        }
+        .update-notify-banner.active {
+            display: flex;
+        }
+        .update-notify-text {
+            font-size: 12px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        .update-notify-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .update-notify-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-apply-update {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-dismiss-update {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
         /* Toast Message */
         .toast {
             position: fixed;
@@ -937,6 +1019,10 @@
                     </div>
                 </div>
                 <div class="top-bar-actions">
+                    <button type="button" class="btn-icon-top" id="btn-sync-vocab" onclick="syncVocabAndCheckUpdate()" title="Đồng bộ từ vựng Cloud & kiểm tra bản cập nhật mới">
+                        <i class="ri-refresh-line"></i>
+                        <span class="update-dot" aria-hidden="true"></span>
+                    </button>
                     <button type="button" class="btn-icon-top" id="btn-open-import" onclick="openImportModal()" title="Nhập danh sách từ vựng hàng loạt kiểu Quizlet">
                         <i class="ri-file-upload-line"></i>
                     </button>
@@ -965,6 +1051,18 @@
 
         <!-- Main Content -->
         <main class="content-area">
+            <!-- Update Available Banner -->
+            <div class="update-notify-banner" id="update-notify-banner" role="status" aria-live="polite">
+                <div class="update-notify-text">
+                    🚀 <strong id="update-notify-title">Đã có bản cập nhật mới!</strong>
+                    <span class="update-notify-sub" id="update-notify-sub">Nhấn Cập nhật để nhận tính năng & sửa lỗi mới nhất.</span>
+                </div>
+                <div class="update-notify-actions">
+                    <button type="button" class="btn-apply-update" id="btn-apply-update" onclick="applyVocabUpdate()">Cập nhật</button>
+                    <button type="button" class="btn-dismiss-update" onclick="dismissVocabUpdateBanner()" title="Đóng">&times;</button>
+                </div>
+            </div>
+
             <!-- PWA Install Banner -->
             <div class="install-pwa-banner" id="pwa-install-banner">
                 <div class="install-pwa-text">
@@ -1615,23 +1713,47 @@
             showToast('🔀 Đã xáo trộn thứ tự từ vựng');
         }
 
-        // --- BULLETPROOF AUDIO SYSTEM (IOS SAFARI, ANDROID & DESKTOP) ---
+        // --- BULLETPROOF MEDIA AUDIO SYSTEM (IOS SILENT-MODE BYPASS, ANDROID & DESKTOP) ---
+        // Phát MP3 thật qua HTML5 <audio> (/api/tts hỗ trợ HTTP 206 Range) để iPhone phát qua kênh
+        // Media Playback (giống YouTube — vượt qua nút gạt im lặng) và fallback Web Speech khi offline.
+        const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const sharedAudio = new Audio();
+        sharedAudio.setAttribute('playsinline', '');
+        sharedAudio.playsInline = true;
+        sharedAudio.preload = 'auto';
+
         let currentUtterance = null;
         let audioUnlocked = false;
+        let sharedAudioBusy = false;
+        let audioPlayToken = 0;
+        let audioFallbackTimer = null;
         let cachedEnVoice = null;
 
-        // 1. Tìm và cache giọng đọc tiếng Anh tốt nhất của hệ thống (Siri/Samantha trên iOS, Google trên Chrome, Microsoft trên Edge)
+        function ensureMediaAudioSession() {
+            if ('audioSession' in navigator) {
+                try { navigator.audioSession.type = 'playback'; } catch (e) {}
+            }
+        }
+
+        // 1. Tìm giọng tiếng Anh offline an toàn (tránh chọn nhầm giọng Siri chưa tải trên iOS)
         function initSpeechVoices() {
             if (!('speechSynthesis' in window)) return;
             try {
                 const voices = window.speechSynthesis.getVoices();
-                if (voices && voices.length > 0) {
-                    cachedEnVoice = voices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && (v.name.includes('Samantha') || v.name.includes('Siri') || v.default))
-                                 || voices.find(v => v.lang.startsWith('en') && (v.name.includes('Samantha') || v.name.includes('Karen') || v.name.includes('Daniel') || v.name.includes('Siri')))
-                                 || voices.find(v => v.lang === 'en-US' || v.lang === 'en_US')
-                                 || voices.find(v => v.lang.startsWith('en'))
-                                 || null;
-                }
+                if (!voices || voices.length === 0) return;
+
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const safeVoices = isIOS
+                    ? voices.filter(v => !/siri/i.test(v.name || ''))
+                    : voices;
+
+                cachedEnVoice =
+                    safeVoices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && v.localService && /Samantha|Google US English|Daniel/i.test(v.name || '')) ||
+                    safeVoices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && v.localService) ||
+                    safeVoices.find(v => v.lang && v.lang.startsWith('en') && v.localService) ||
+                    (!isIOS ? safeVoices.find(v => v.lang === 'en-US' || v.lang === 'en_US') : null) ||
+                    null;
             } catch (e) {}
         }
         if ('speechSynthesis' in window) {
@@ -1639,40 +1761,33 @@
             window.speechSynthesis.onvoiceschanged = initSpeechVoices;
         }
 
-        // 2. Mở khóa AudioSession trên iOS Safari & Android ngay từ cú chạm đầu tiên
+        // 2. Mở khóa duy nhất 1 phần tử <audio> (sharedAudio) ngay từ cú chạm đầu tiên
+        // giúp iOS Safari cho phép phát liên tiếp cả trong Chế độ Đi Đường (setTimeout)
         function unlockMobileAudio() {
+            ensureMediaAudioSession();
             if (audioUnlocked) return;
             audioUnlocked = true;
 
-            // Bật chế độ Media Playback trên iOS 15+ để phát âm thanh qua loa
-            if ('audioSession' in navigator) {
-                try { navigator.audioSession.type = 'playback'; } catch (e) {}
-            }
-
-            // Kích hoạt AudioContext để mở cổng âm thanh trên WebKit
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) {
-                    const ctx = new AudioCtx();
-                    if (ctx.state === 'suspended') ctx.resume();
-                    const buf = ctx.createBuffer(1, 1, 22050);
-                    const src = ctx.createBufferSource();
-                    src.buffer = buf;
-                    src.connect(ctx.destination);
-                    src.start(0);
-                }
-            } catch (e) {}
-
-            // Mở khóa SpeechSynthesis bằng một câu rỗng (Primer) trên iOS Safari
-            if ('speechSynthesis' in window) {
+            if (!sharedAudioBusy && !sharedAudio.src) {
                 try {
-                    window.speechSynthesis.cancel();
-                    window.speechSynthesis.resume();
-                    const primer = new SpeechSynthesisUtterance(' ');
-                    primer.volume = 0.01;
-                    primer.rate = 1.0;
-                    window.speechSynthesis.speak(primer);
-                } catch (e) {}
+                    sharedAudio.muted = true;
+                    sharedAudio.src = SILENT_WAV_URI;
+                    const p = sharedAudio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            if (!sharedAudioBusy) {
+                                sharedAudio.pause();
+                                sharedAudio.muted = false;
+                            }
+                        }).catch(() => {
+                            sharedAudio.muted = false;
+                        });
+                    } else {
+                        sharedAudio.muted = false;
+                    }
+                } catch (e) {
+                    sharedAudio.muted = false;
+                }
             }
         }
         window.addEventListener('pointerdown', unlockMobileAudio, { once: true, passive: true });
@@ -1680,15 +1795,30 @@
         window.addEventListener('touchend', unlockMobileAudio, { once: true, passive: true });
         window.addEventListener('click', unlockMobileAudio, { once: true, passive: true });
 
-        // 3. Phát âm chuẩn: Thực thi ĐỒNG BỘ (Synchronously) trong sự kiện người dùng
-        // 100% không bị chặn bởi CORS, Referer, 404 hay quy tắc autoplay của iOS Safari
-        function playWordAudio(text, onEndCallback = null) {
-            if (!text) {
-                if (onEndCallback) onEndCallback();
-                return;
+        function stopAllAudio() {
+            audioPlayToken++;
+            sharedAudioBusy = false;
+            if (audioFallbackTimer) {
+                clearTimeout(audioFallbackTimer);
+                audioFallbackTimer = null;
             }
-            text = text.trim();
-            unlockMobileAudio();
+            try {
+                sharedAudio.onended = null;
+                sharedAudio.onerror = null;
+                sharedAudio.onplaying = null;
+                sharedAudio.onloadedmetadata = null;
+                sharedAudio.pause();
+            } catch (e) {}
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            window.__activeSpeechUtterance = null;
+            currentUtterance = null;
+        }
+
+        // 3. Fallback Web Speech API (dùng khi mất mạng hoặc chạy file:// / localhost)
+        function speakWithWebSpeech(text, onEndCallback = null, expectedToken = null) {
+            if (expectedToken !== null && expectedToken !== audioPlayToken) return;
 
             if (!('speechSynthesis' in window)) {
                 console.warn('Thiết bị không hỗ trợ SpeechSynthesis.');
@@ -1697,10 +1827,12 @@
             }
 
             try {
-                // Resume nếu bị pause ngầm trên iOS
+                ensureMediaAudioSession();
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
                 window.speechSynthesis.resume();
 
-                // Tạo đối tượng phát âm
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = 'en-US';
                 utter.rate = speechSpeed || 1.0;
@@ -1710,43 +1842,126 @@
                 if (!cachedEnVoice) initSpeechVoices();
                 if (cachedEnVoice) utter.voice = cachedEnVoice;
 
-                // Giữ tham chiếu toàn cục chống Garbage Collection trên Safari iOS
                 window.__activeSpeechUtterance = utter;
                 currentUtterance = utter;
 
-                utter.onend = () => {
+                const finish = () => {
+                    if (expectedToken !== null && expectedToken !== audioPlayToken) return;
                     window.__activeSpeechUtterance = null;
                     currentUtterance = null;
-                    if (onEndCallback) {
-                        // Thêm micro-delay 60ms cho iOS Safari giải phóng audio thread trước câu tiếp theo
-                        setTimeout(onEndCallback, 60);
-                    }
+                    if (onEndCallback) setTimeout(onEndCallback, 60);
                 };
 
+                utter.onend = finish;
                 utter.onerror = (e) => {
                     console.warn('SpeechSynthesis error:', e);
-                    window.__activeSpeechUtterance = null;
-                    currentUtterance = null;
-                    if (onEndCallback) {
-                        setTimeout(onEndCallback, 60);
-                    }
+                    finish();
                 };
 
-                // Nếu đang phát dở thì hủy trước khi phát mới
-                if (window.speechSynthesis.speaking) {
-                    window.speechSynthesis.cancel();
-                    // iOS Safari cần 25ms sau khi cancel() để không bị drop lệnh speak
-                    setTimeout(() => {
-                        window.speechSynthesis.speak(utter);
-                    }, 25);
-                } else {
-                    // Nếu đang rảnh rỗi, gọi speak() ngay lập tức ĐỒNG BỘ
-                    window.speechSynthesis.speak(utter);
-                }
+                window.speechSynthesis.speak(utter);
             } catch (err) {
-                console.error('Play audio error:', err);
+                console.error('Web Speech fallback error:', err);
                 if (onEndCallback) onEndCallback();
             }
+        }
+
+        // 4. Phát âm chuẩn: Ưu tiên MP3 Media Audio (/api/tts) → vượt nút gạt im lặng iPhone
+        function playWordAudio(text, onEndCallback = null) {
+            if (!text) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            const cleanText = text.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!cleanText) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            stopAllAudio();
+            const token = audioPlayToken;
+            ensureMediaAudioSession();
+            audioUnlocked = true;
+
+            const canUseProxyAudio = navigator.onLine && location.protocol !== 'file:';
+            if (canUseProxyAudio) {
+                const rate = speechSpeed || 1.0;
+                const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
+                let absoluteUrl = ttsPath;
+                try { absoluteUrl = new URL(ttsPath, window.location.href).href; } catch (e) {}
+
+                let settled = false;
+                const clearFallbackTimer = () => {
+                    if (audioFallbackTimer) {
+                        clearTimeout(audioFallbackTimer);
+                        audioFallbackTimer = null;
+                    }
+                };
+                const fallbackToSpeech = (reason) => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true;
+                    sharedAudioBusy = false;
+                    clearFallbackTimer();
+                    try { sharedAudio.pause(); } catch (e) {}
+                    if (reason) console.warn('Media TTS fallback:', reason);
+                    speakWithWebSpeech(cleanText, onEndCallback, token);
+                };
+
+                sharedAudioBusy = true;
+                sharedAudio.muted = false;
+                sharedAudio.volume = 1.0;
+                sharedAudio.defaultPlaybackRate = rate;
+                sharedAudio.playbackRate = rate;
+
+                sharedAudio.onloadedmetadata = () => {
+                    if (token !== audioPlayToken) return;
+                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                };
+                sharedAudio.onplaying = () => {
+                    if (token !== audioPlayToken) return;
+                    clearFallbackTimer();
+                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                };
+                sharedAudio.onended = () => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true;
+                    sharedAudioBusy = false;
+                    clearFallbackTimer();
+                    if (onEndCallback) setTimeout(onEndCallback, 60);
+                };
+                sharedAudio.onerror = () => {
+                    fallbackToSpeech('audio element error');
+                };
+
+                try {
+                    if (sharedAudio.src === absoluteUrl && sharedAudio.readyState >= 2 && !sharedAudio.error) {
+                        sharedAudio.currentTime = 0;
+                    } else {
+                        sharedAudio.src = ttsPath;
+                    }
+
+                    // Nếu mạng chập chờn quá 4.5s chưa bắt đầu phát, tự động chuyển sang giọng offline
+                    audioFallbackTimer = setTimeout(() => {
+                        fallbackToSpeech('network timeout');
+                    }, 4500);
+
+                    const playPromise = sharedAudio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch((err) => {
+                            if (token !== audioPlayToken) return;
+                            if (err && err.name === 'AbortError') return;
+                            fallbackToSpeech(err && err.message ? err.message : err);
+                        });
+                    }
+                    return;
+                } catch (err) {
+                    fallbackToSpeech(err);
+                    return;
+                }
+            }
+
+            // Ngoại tuyến (Offline) hoặc mở trực tiếp file://
+            speakWithWebSpeech(cleanText, onEndCallback, token);
         }
 
         function playCurrentAudio() {
@@ -1790,13 +2005,7 @@
                 if (icon) icon.className = 'ri-walk-line';
                 if (text) text.textContent = 'ĐI ĐƯỜNG';
                 clearTimeout(walkTimer);
-                if (currentAudioElement) {
-                    try { currentAudioElement.pause(); } catch (e) {}
-                    currentAudioElement = null;
-                }
-                if ('speechSynthesis' in window) {
-                    try { window.speechSynthesis.cancel(); } catch (e) {}
-                }
+                stopAllAudio();
                 showToast('⏸ Đã tạm dừng Chế độ Đi Đường');
             }
         }
@@ -2656,14 +2865,246 @@
             };
         }
 
-        // --- SERVICE WORKER FOR OFFLINE ---
-        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-            navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => console.warn('SW err:', err));
+        // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
+        const APP_VERSION = '4.8.2';
+        let swRegistrationRef = null;
+        let lastVersionCheckAt = 0;
+        let vocabSyncInProgress = false;
+
+        function compareSemver(a, b) {
+            const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const len = Math.max(pa.length, pb.length);
+            for (let i = 0; i < len; i++) {
+                const diff = (pa[i] || 0) - (pb[i] || 0);
+                if (diff !== 0) return diff;
+            }
+            return 0;
         }
+
+        function showVocabUpdateBanner(remoteVersion, notes) {
+            const banner = document.getElementById('update-notify-banner');
+            const titleEl = document.getElementById('update-notify-title');
+            const subEl = document.getElementById('update-notify-sub');
+            const syncBtn = document.getElementById('btn-sync-vocab');
+            if (titleEl) {
+                titleEl.textContent = remoteVersion
+                    ? `Đã có phiên bản mới v${remoteVersion}!`
+                    : 'Đã có bản cập nhật mới!';
+            }
+            if (subEl) {
+                subEl.textContent = notes || 'Nhấn Cập nhật để nạp ngay phiên bản mới nhất.';
+            }
+            if (banner) banner.classList.add('active');
+            if (syncBtn) syncBtn.classList.add('has-update');
+        }
+
+        function dismissVocabUpdateBanner() {
+            const banner = document.getElementById('update-notify-banner');
+            if (banner) banner.classList.remove('active');
+        }
+
+        async function checkForVocabUpdate(silent = true) {
+            if (!navigator.onLine || location.protocol === 'file:') return { hasUpdate: false };
+            lastVersionCheckAt = Date.now();
+            let hasUpdate = false;
+            let remoteVersion = null;
+            let notes = '';
+
+            try {
+                if (swRegistrationRef && typeof swRegistrationRef.update === 'function') {
+                    await swRegistrationRef.update().catch(() => {});
+                    if (swRegistrationRef.waiting) hasUpdate = true;
+                }
+            } catch (e) {}
+
+            try {
+                const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (res && res.ok) {
+                    const data = await res.json();
+                    if (data && data.version && compareSemver(data.version, APP_VERSION) > 0) {
+                        hasUpdate = true;
+                        remoteVersion = data.version;
+                        notes = data.notes || '';
+                    }
+                }
+            } catch (e) {}
+
+            if (hasUpdate) {
+                showVocabUpdateBanner(remoteVersion, notes);
+            } else if (!silent) {
+                const syncBtn = document.getElementById('btn-sync-vocab');
+                if (syncBtn) syncBtn.classList.remove('has-update');
+            }
+            return { hasUpdate, remoteVersion, notes };
+        }
+
+        async function applyVocabUpdate() {
+            const btn = document.getElementById('btn-apply-update');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Đang tải...';
+            }
+            showToast('🔄 Đang xóa cache cũ & cập nhật bản mới...');
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const reg of regs) {
+                        await reg.unregister();
+                    }
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    for (const key of keys) {
+                        await caches.delete(key);
+                    }
+                }
+            } catch (e) {
+                console.warn('Apply update cleanup err:', e);
+            }
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            window.location.replace(`${baseUrl}?v=${Date.now()}`);
+        }
+
+        async function syncVocabAndCheckUpdate() {
+            if (vocabSyncInProgress) return;
+            const syncBtn = document.getElementById('btn-sync-vocab');
+
+            if (!navigator.onLine) {
+                showToast('📡 Đang ngoại tuyến. Dữ liệu đã lưu trên máy.');
+                return;
+            }
+
+            vocabSyncInProgress = true;
+            if (syncBtn) syncBtn.classList.add('is-syncing');
+
+            let pulledCount = 0;
+            let pushedCount = 0;
+            let cloudError = null;
+
+            try {
+                if (db) {
+                    // 1. Kéo bản mới nhất từ server Firestore về máy
+                    let snap;
+                    try {
+                        snap = await db.collection('vocab_items').get({ source: 'server' });
+                    } catch (e) {
+                        snap = await db.collection('vocab_items').get();
+                    }
+
+                    const remoteMap = new Map();
+                    snap.docs.forEach(doc => {
+                        const data = doc.data() || {};
+                        const u = data.user ? data.user : 'school';
+                        if (u !== VOCAB_USER) return;
+                        remoteMap.set(doc.id, Object.assign({}, data, { id: doc.id, user: VOCAB_USER }));
+                    });
+
+                    // Hợp nhất dữ liệu server -> local
+                    let localChanged = false;
+                    remoteMap.forEach((remoteItem, id) => {
+                        const idx = vocabItems.findIndex(i => i.id === id);
+                        if (idx === -1) {
+                            vocabItems.unshift(remoteItem);
+                            pulledCount++;
+                            localChanged = true;
+                        } else {
+                            const localUpdated = String(vocabItems[idx].updatedAt || '');
+                            const remoteUpdated = String(remoteItem.updatedAt || '');
+                            if (remoteUpdated && remoteUpdated > localUpdated) {
+                                vocabItems[idx] = Object.assign({}, vocabItems[idx], remoteItem);
+                                pulledCount++;
+                                localChanged = true;
+                            }
+                        }
+                    });
+
+                    // 2. Đẩy từ vựng local chưa có hoặc mới hơn lên Firestore (chia batch 400)
+                    const toPush = [];
+                    vocabItems.forEach(item => {
+                        if (!item || !item.id || !item.word) return;
+                        const remote = remoteMap.get(item.id);
+                        const localUpdated = String(item.updatedAt || '');
+                        const remoteUpdated = remote ? String(remote.updatedAt || '') : '';
+                        if (!remote || (localUpdated && localUpdated > remoteUpdated)) {
+                            toPush.push(Object.assign({}, item, { user: VOCAB_USER }));
+                        }
+                    });
+
+                    for (let i = 0; i < toPush.length; i += 400) {
+                        const batch = db.batch();
+                        toPush.slice(i, i + 400).forEach(item => {
+                            batch.set(db.collection('vocab_items').doc(item.id), item, { merge: true });
+                        });
+                        await batch.commit();
+                        pushedCount += Math.min(400, toPush.length - i);
+                    }
+
+                    if (localChanged) {
+                        try {
+                            localStorage.setItem(VOCAB_KEY, JSON.stringify(vocabItems));
+                        } catch (e) {}
+                        filterDeck();
+                        renderStats();
+                    }
+                }
+            } catch (err) {
+                console.warn('Manual vocab sync error:', err);
+                cloudError = err;
+            }
+
+            // 3. Kiểm tra bản cập nhật ứng dụng mới nhất
+            const updateInfo = await checkForVocabUpdate(false);
+
+            vocabSyncInProgress = false;
+            if (syncBtn) syncBtn.classList.remove('is-syncing');
+
+            if (updateInfo.hasUpdate) {
+                const verLabel = updateInfo.remoteVersion ? ` v${updateInfo.remoteVersion}` : '';
+                showToast(`🚀 Đã đồng bộ • Có bản mới${verLabel}, bấm Cập nhật ở trên!`);
+            } else if (cloudError) {
+                showToast('⚠️ Lỗi đồng bộ Cloud, vui lòng thử lại');
+            } else {
+                const detail = (pulledCount > 0 || pushedCount > 0)
+                    ? ` (↓${pulledCount} • ↑${pushedCount})`
+                    : '';
+                showToast(`✅ Đã đồng bộ ${vocabItems.length} từ${detail} • v${APP_VERSION}`);
+            }
+        }
+
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
+                swRegistrationRef = reg;
+                if (reg.waiting && navigator.serviceWorker.controller) {
+                    showVocabUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật để áp dụng.');
+                }
+                reg.addEventListener('updatefound', () => {
+                    const newWorker = reg.installing;
+                    if (newWorker) {
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                checkForVocabUpdate(true).then((info) => {
+                                    if (!info.hasUpdate) {
+                                        showVocabUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật để áp dụng.');
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            }).catch(err => console.warn('SW err:', err));
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && Date.now() - lastVersionCheckAt > 60000) {
+                checkForVocabUpdate(true);
+            }
+        });
 
         // --- INITIALIZE ---
         window.addEventListener('DOMContentLoaded', () => {
             loadVocab();
+            setTimeout(() => checkForVocabUpdate(true), 1500);
         });
     </script>
 </body>

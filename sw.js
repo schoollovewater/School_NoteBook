@@ -67,8 +67,17 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
 
-    // Không can thiệp vào Firestore API (Firestore SDK tự quản lý IndexedDB offline)
-    if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('firebaseio.com')) {
+    // Không can thiệp vào API serverless (/api/tts...), kiểm tra phiên bản (/version.json),
+    // Range requests (audio/video iOS Safari), Firestore API hoặc dịch vụ bên ngoài
+    if (url.pathname.startsWith('/api/') ||
+        url.pathname === '/version.json' ||
+        request.headers.has('range') ||
+        request.destination === 'audio' ||
+        request.destination === 'video' ||
+        url.hostname.includes('translate.google') ||
+        url.hostname.includes('generativelanguage.googleapis.com') ||
+        url.hostname.includes('firestore.googleapis.com') ||
+        url.hostname.includes('firebaseio.com')) {
         return;
     }
 
