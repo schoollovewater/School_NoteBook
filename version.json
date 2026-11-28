@@ -1,5 +1,5 @@
 {
-  "version": "4.9.2",
+  "version": "4.9.3",
   "updatedAt": "2026-11-28",
-  "notes": "Thu gọn khung công thức toán (Math Block), xóa khoảng trắng thừa, thêm chỉnh cỡ chữ A-/A+, độ rộng, căn lề, khung viền & kéo resize"
+  "notes": "Tự động render công thức toán nội dòng ($...$) bằng KaTeX và chuyển mã inline (`...`) lồng trong chữ in đậm/tiêu đề khi dán từ Antigravity"
 }

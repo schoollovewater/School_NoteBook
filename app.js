@@ -4172,13 +4172,66 @@ function extractCleanInlineHtml(html) {
 
 function formatInlineMarkdown(text) {
     if (!text) return '';
-    const escaped = escapeHtml(text);
-    return escaped.replace(/`([^`]+)`|\*\*([^*]+)\*\*/g, (full, codeBody, boldBody) => {
-        if (codeBody !== undefined) {
-            return `<code class="inline-code tech-pill-amber">${codeBody}</code>`;
-        }
-        return `<strong>${boldBody}</strong>`;
+    let working = String(text);
+
+    // 1. Tách & bảo vệ inline code `...` trước (kể cả nằm trong **bold** hoặc tiêu đề)
+    const codeTokens = [];
+    working = working.replace(/`([^`\n]+)`/g, (full, codeBody) => {
+        const idx = codeTokens.length;
+        codeTokens.push(`<code class="inline-code tech-pill-amber">${escapeHtml(codeBody)}</code>`);
+        return `\u0000ICODE${idx}\u0000`;
     });
+
+    // 2. Tách & render inline math \(...\) và $...$ bằng KaTeX
+    const mathTokens = [];
+    const renderInlineTex = (rawTex) => {
+        const tex = typeof sanitizeLatexForKatex === 'function'
+            ? sanitizeLatexForKatex(rawTex)
+            : String(rawTex || '').trim();
+        let innerHtml = '';
+        let renderedByKatex = false;
+        if (typeof window !== 'undefined' && typeof window.katex !== 'undefined') {
+            try {
+                innerHtml = window.katex.renderToString(tex, {
+                    displayMode: false,
+                    throwOnError: false,
+                    trust: true
+                });
+                renderedByKatex = true;
+            } catch (e) {
+                innerHtml = escapeHtml(tex);
+            }
+        } else {
+            innerHtml = escapeHtml(tex);
+        }
+        const idx = mathTokens.length;
+        const cls = renderedByKatex ? 'inline-math' : 'inline-math inline-math-fallback';
+        mathTokens.push(`<span class="${cls}" contenteditable="false" data-latex="${escapeHtml(tex)}">${innerHtml}</span>`);
+        return `\u0000IMATH${idx}\u0000`;
+    };
+
+    working = working.replace(/\\\(([^\n]+?)\\\)/g, (full, innerTex) => {
+        const t = innerTex.trim();
+        return t ? renderInlineTex(t) : full;
+    });
+
+    working = working.replace(/(^|[^\\$])\$(?!\$)((?:\\\$|[^$\n])+?)\$/g, (full, prefix, innerTex) => {
+        if (!innerTex || /^\s|\s$/.test(innerTex)) return full;
+        if (/^[\d.,\s]+$/.test(innerTex)) return full;
+        return prefix + renderInlineTex(innerTex);
+    });
+
+    // 3. Escape HTML phần văn bản thường
+    let out = escapeHtml(working);
+
+    // 4. Chuyển **in đậm** (giữ nguyên các placeholder ICODE/IMATH bên trong)
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+    // 5. Khôi phục toàn bộ inline math & inline code
+    out = out.replace(/\u0000IMATH(\d+)\u0000/g, (_, idx) => mathTokens[Number(idx)] || '');
+    out = out.replace(/\u0000ICODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || '');
+
+    return out;
 }
 
 function decodeHtmlEntities(str) {
@@ -5154,7 +5207,7 @@ function preprocessClipboardHtml(html) {
                                   tex.includes('\\begin{') || tex.includes('\\\\') || tex.length > 50;
                 const span = doc.createElement('span');
                 span.setAttribute('data-clip-raw', '1');
-                span.textContent = isDisplay ? `\n\n$$${tex}$$\n\n` : ` $${tex}$ `;
+                span.textContent = isDisplay ? `\n\n$$${tex}$$\n\n` : `$${tex}$`;
                 mathEl.replaceWith(span);
             }
         });
@@ -5623,7 +5676,7 @@ function handleBlockPaste(e) {
     const htmlHasSpecialNodes = /<(?:pre|code|math|ul|ol|li|strong|b)\b|katex|mwe-math-element|data-latex/i.test(html);
     if (html && (htmlHasSpecialNodes || !text.includes('\n'))) {
         const preprocessedFromHtml = preprocessClipboardHtml(html);
-        if (preprocessedFromHtml && (preprocessedFromHtml.includes('$$') || preprocessedFromHtml.includes('`') || preprocessedFromHtml.includes('\n'))) {
+        if (preprocessedFromHtml && (preprocessedFromHtml.includes('$$') || preprocessedFromHtml.includes('$') || preprocessedFromHtml.includes('`') || preprocessedFromHtml.includes('**') || preprocessedFromHtml.includes('\n'))) {
             text = preprocessedFromHtml;
         }
     }
@@ -5778,7 +5831,21 @@ function handleBlockPaste(e) {
         return;
     }
 
-    // 6. Nếu chỉ là 1 khối text hoặc đoạn văn bản đơn giản: giữ nguyên chèn tự nhiên
+    // 6. Nếu chỉ là 1 khối text hoặc đoạn văn bản đơn giản: ưu tiên render markdown inline (`code`, **bold**, $math$) trước khi chèn HTML thô
+    const hasInlineMarkdown = /`[^`\n]+`|\*\*[^*]+\*\*|\\\([^\n]+?\\\)|(^|[^\\$])\$(?!\$)([^$\n]+?)\$/.test(text);
+    if (hasInlineMarkdown) {
+        const formattedInline = formatInlineMarkdown(text);
+        if (formattedInline) {
+            e.preventDefault();
+            EditorHistory.recordBeforeAction();
+            document.execCommand('insertHTML', false, formattedInline);
+            checkMarkdownShortcuts(target);
+            triggerSave();
+            EditorHistory.updateLastSnapshot();
+            return;
+        }
+    }
+
     const cleanInlineHtml = extractCleanInlineHtml(html);
     if (cleanInlineHtml && (cleanInlineHtml.includes('<') || cleanInlineHtml.includes('style='))) {
         e.preventDefault();

@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.2**  
+> *Phiên bản hiện tại:* **v4.9.3**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,14 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.2 (Hiện tại)
+### 🚀 Phiên bản v4.9.3 (Hiện tại)
+* **Sửa Lỗi Dán Công Thức Toán Nội Dòng (`$...$`) & Inline Code Lồng Trong Chữ Đậm/Tiêu Đề Khi Copy Từ Antigravity / AI Chat**:
+  - **Tách token thông minh trong `formatInlineMarkdown()`**: Xử lý theo thứ tự bảo vệ `` `...` `` trước, tiếp theo là toán nội dòng `\(...\)` và `$...$`, rồi mới đến `**in đậm**`, triệt tiêu hoàn toàn tình trạng `**...**` nuốt mất ký hiệu backtick hoặc công thức toán bên trong (ví dụ: `**3. Công thức xả điện tích $RC$ (Bit `1`)**` hay `**Đủ 2 trở (`60 Ω`)**`).
+  - **Tự động render KaTeX cho công thức nội dòng (`$...$`)**: Tự nhận diện `$R_1 = 120\ \Omega$`, `$C_{\text{bus}}$`, `$\Delta V_0 \approx 2\text{V}$`... để render mượt thành `<span class="inline-math">` thẳng hàng với chữ, đồng thời bỏ qua các con số tiền tệ như `$100`.
+  - **Sửa dán 1 dòng & loại bỏ khoảng trắng kép**: Giữ nguyên khoảng cách tự nhiên quanh công thức khi trích xuất từ DOM HTML của Antigravity và ưu tiên render inline markdown ngay cả khi dán đơn lẻ 1 dòng.
+  - **Đồng bộ số hiệu phiên bản v4.9.3 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.3`.
+
+### 🚀 Phiên bản v4.9.2
 * **Nâng Cấp & Tối Ưu Hóa Khối Công Thức Toán Học (`math` Block — LaTeX / KaTeX)**:
   - **Thu gọn mặc định ôm khít công thức**: Đặt `white-space: normal !important` cho `.block-wrapper[data-type="math"] .block-content` và nén DOM template, loại bỏ hoàn toàn khoảng trắng phình to ở trên/dưới công thức; mặc định khung co gọn vừa vặn (`fit-content`).
   - **Thanh công cụ điều chỉnh trực quan giống khối Hình ảnh**:
@@ -447,4 +454,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.2).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.3).*
