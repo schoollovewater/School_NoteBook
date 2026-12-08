@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.5**  
+> *Phiên bản hiện tại:* **v4.9.6**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,12 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.5 (Hiện tại)
+### 🚀 Phiên bản v4.9.6 (Hiện tại)
+* **Nâng Cấp School Vocab Pocket (`/school/vocab` & `/school/eb`): Tách Riêng Kho Cá Nhân & Lộ Trình IELTS 6.5 + HIL**:
+  - **Phân tách 2 mục rõ ràng**: Tách biệt hoàn toàn giữa **Kho của tôi** và **Lộ trình IELTS 6.5 + HIL** (80 từ vựng theo Tuần 1–4, hỗ trợ lọc theo từng tuần và phiên học nhanh 5 phút).
+  - **Đồng bộ số hiệu phiên bản v4.9.6 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.6`.
+
+### 🚀 Phiên bản v4.9.5
 * **Sửa Triệt Để Lỗi Lặp Chữ Công Thức & Mất Nội Dung Xung Quanh Khi Dán Đoạn Dài Có Kèm Bảng Từ Antigravity**:
   - **Xóa sạch bản chữ lặp `katex-html` / `aria-hidden="true"` (`findMathReplaceTarget`)**: Triệt tiêu hoàn toàn tình trạng công thức toán trong ô bảng hoặc văn bản bị lặp thêm 1 bản chữ thường ngay bên cạnh (như `R_T = ∞RT=∞`) kể cả khi clipboard Chrome gỡ mất class `.katex` gốc; đồng thời chuyển `katex.renderToString(..., { output: 'html' })` để DOM siêu gọn.
   - **Giữ nguyên toàn bộ khối xung quanh khi dán đoạn dài có chứa Bảng (`@@SCHOOLDB_TABLE_JSON:...@@`)**: Thay vì trả về duy nhất khối `table` và làm rụng hết đoạn văn/tiêu đề/danh sách xung quanh, `preprocessClipboardHtml` chuyển từng `<table>` thành token bảng ngay đúng vị trí trong luồng tài liệu, giúp dán trọn vẹn nhiều đoạn văn + tiêu đề + bảng + code cùng lúc đúng thứ tự.
@@ -467,4 +472,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.5).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.6).*

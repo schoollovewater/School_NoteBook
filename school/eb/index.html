@@ -28,8 +28,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.5"></script>
-    <script src="shared/ai-service.js?v=4.9.5"></script>
+    <script src="shared/note-schema.js?v=4.9.6"></script>
+    <script src="shared/ai-service.js?v=4.9.6"></script>
 
     <style>
         :root {
@@ -998,6 +998,82 @@
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
+
+        /* Deck Switcher (2 Mục Tách Biệt: Kho của tôi vs IELTS 6.5 + HIL) */
+        .deck-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 0 14px 8px;
+        }
+        .deck-switch-btn {
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .deck-switch-btn.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(16, 185, 129, 0.18));
+            color: var(--text-primary);
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.18);
+        }
+        .deck-switch-btn.active[data-deck="ielts"] {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.18));
+            border-color: var(--success);
+        }
+
+        /* IELTS Filter & 5-Min Quick Session Bar */
+        .ielts-filter-bar {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .ielts-filter-bar.active {
+            display: flex;
+        }
+        .btn-quick-5m {
+            margin-left: auto;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn-quick-5m:active {
+            transform: scale(0.96);
+        }
+        .back-note-box {
+            display: none;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #fcd34d;
+            line-height: 1.4;
+        }
+        :root[data-theme="light"] .back-note-box {
+            color: #b45309;
+        }
     </style>
 </head>
 <body>
@@ -1013,7 +1089,7 @@
                     </a>
                     <div class="brand-title">
                         <h1>
-                            School Vocab <span class="brand-badge">v4.9.5</span>
+                            School Vocab <span class="brand-badge">v4.9.6</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
@@ -1033,6 +1109,16 @@
                         <i class="ri-add-line"></i>
                     </button>
                 </div>
+            </div>
+
+            <!-- 2 Mục Tách Biệt: Kho của tôi vs Lộ trình IELTS + HIL -->
+            <div class="deck-switcher" role="tablist" aria-label="Chọn kho từ vựng">
+                <button type="button" class="deck-switch-btn active" id="deck-btn-personal" data-deck="personal" onclick="switchVocabSection('personal')">
+                    📚 Kho của tôi
+                </button>
+                <button type="button" class="deck-switch-btn" id="deck-btn-ielts" data-deck="ielts" onclick="switchVocabSection('ielts')">
+                    🎯 IELTS 6.5 + HIL
+                </button>
             </div>
 
             <!-- Navigation Tabs -->
@@ -1088,6 +1174,25 @@
                     <option value="TOEIC">🎯 Tiếng Anh TOEIC</option>
                     <option value="Other">📝 Từ vựng khác</option>
                 </select>
+            </div>
+
+            <!-- IELTS 6.5 + HIL Filter & 5-Min Session -->
+            <div class="ielts-filter-bar" id="ielts-filter-bar">
+                <select class="tag-pill-select" id="ielts-week-select" onchange="onIeltsFilterChange()">
+                    <option value="all">📅 Tất cả Tuần 1–4 (80 từ)</option>
+                    <option value="1">Tuần 1 (20 từ)</option>
+                    <option value="2">Tuần 2 (20 từ)</option>
+                    <option value="3">Tuần 3 (20 từ)</option>
+                    <option value="4">Tuần 4 (20 từ)</option>
+                </select>
+                <select class="tag-pill-select" id="ielts-domain-select" onchange="onIeltsFilterChange()">
+                    <option value="all">70% IELTS + 30% HIL</option>
+                    <option value="ielts">🎯 IELTS 6.5 (70%)</option>
+                    <option value="hil">🔧 Automotive / HIL (30%)</option>
+                </select>
+                <button type="button" class="btn-quick-5m" onclick="startQuick5MinSession()" title="Chọn nhanh 10 từ (7 IELTS + 3 HIL) ưu tiên từ cần ôn">
+                    ⚡ Học 5 phút (10 từ)
+                </button>
             </div>
 
             <!-- Walk Mode Active Banner -->
@@ -1171,6 +1276,9 @@
                                     <div class="back-example-listen" onclick="event.stopPropagation(); playExampleAudio()">
                                         <i class="ri-volume-up-line"></i> Nghe đọc câu ví dụ
                                     </div>
+                                </div>
+                                <div class="back-note-box" id="fc-back-note-box">
+                                    <strong>💡 Lưu ý:</strong> <span id="fc-back-note"></span>
                                 </div>
                             </div>
 
@@ -1400,14 +1508,26 @@
         const VOCAB_USER = 'school';
         const STORAGE_KEY = 'schooldb_school_vocab_items';
         const LEGACY_KEY = 'schooldb_vocab_items';
+        const IELTS_STORAGE_KEY = 'schooldb_ielts_vocab_v1';
+        const SECTION_PREF_KEY = 'schooldb_vocab_active_section';
+        const IELTS_SEED_DATA = [{"id": "ielts_w1_1", "word": "commute", "fullform": "", "pos": "verb/noun", "phonetic": "/kəˈmjuːt/", "meaning": "đi làm hàng ngày (quãng đường đi làm)", "example": "Remote work helps employees save significant commuting time.", "note": "Thay cho cụm sai \"time to transports\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_2", "word": "productive", "fullform": "", "pos": "adj", "phonetic": "/prəˈdʌktɪv/", "meaning": "năng suất, hiệu quả", "example": "Working in a quiet office can be more productive for team discussions.", "note": "Trái nghĩa là unproductive (không dùng inproductive).", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_3", "word": "drawback", "fullform": "", "pos": "noun", "phonetic": "/ˈdrɔːbæk/", "meaning": "nhược điểm, hạn chế", "example": "One major drawback of working from home is unstable internet.", "note": "Từ đồng nghĩa band 6.5+: disadvantage, limitation.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_4", "word": "face-to-face", "fullform": "", "pos": "adj/adv", "phonetic": "/ˌfeɪs tə ˈfeɪs/", "meaning": "trực tiếp (mặt đối mặt)", "example": "Colleagues can discuss urgent issues face-to-face at the office.", "note": "Thay cho \"agenda direct\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_5", "word": "exhausted", "fullform": "", "pos": "adj", "phonetic": "/ɪɡˈzɔːstɪd/", "meaning": "kiệt sức, rất mệt", "example": "I am often exhausted after a busy day at the lab.", "note": "Thay cho \"very tired\" để nâng điểm Speaking.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_6", "word": "unwind", "fullform": "", "pos": "verb", "phonetic": "/ˌʌnˈwaɪnd/", "meaning": "thư giãn, xả hơi sau giờ làm", "example": "I like to unwind by playing games or walking around the block.", "note": "Tự nhiên hơn việc lặp lại \"relaxing\" nhiều lần.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_7", "word": "comparable", "fullform": "", "pos": "adj", "phonetic": "/ˈkɒmpərəbl/", "meaning": "tương đương, có thể so sánh với", "example": "Tire-wear pollution from EVs remains comparable to petrol cars.", "note": "Hay gặp trong câu bẫy Reading True/False/Not Given.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_8", "word": "renewable", "fullform": "", "pos": "adj", "phonetic": "/rɪˈnjuːəbl/", "meaning": "có thể tái tạo (năng lượng)", "example": "Charging EVs with renewable electricity cuts emissions sharply.", "note": "Collocation: renewable energy / sources.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_9", "word": "emissions", "fullform": "", "pos": "noun", "phonetic": "/ɪˈmɪʃnz/", "meaning": "khí thải", "example": "Electric vehicles eliminate tailpipe emissions in cities.", "note": "Thường đi với reduce / cut / curb emissions.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_10", "word": "hands-on", "fullform": "", "pos": "adj", "phonetic": "/ˌhændz ˈɒn/", "meaning": "thực hành trực tiếp (tay chạm việc)", "example": "Certain engineering tasks require hands-on work with hardware.", "note": "Rất hay dùng khi nói về bench test / lab.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_11", "word": "summarize", "fullform": "", "pos": "verb", "phonetic": "/ˈsʌməraɪz/", "meaning": "tóm tắt, tổng hợp lại", "example": "After testing finishes, I summarize the results in a report.", "note": "Chú ý chính tả: 1 chữ m, không phải \"sumary\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_12", "word": "generate", "fullform": "", "pos": "verb", "phonetic": "/ˈdʒenəreɪt/", "meaning": "tạo ra, xuất ra (báo cáo/dữ liệu)", "example": "The script automatically generates a test report for review.", "note": "Không viết tắt thành \"gen\" trong văn viết.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_13", "word": "clarify", "fullform": "", "pos": "verb", "phonetic": "/ˈklærəfaɪ/", "meaning": "làm rõ thông tin", "example": "I contacted the PM to clarify the test requirements.", "note": "Rất hữu ích trong email & họp với PM.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_14", "word": "deliverable", "fullform": "", "pos": "noun", "phonetic": "/dɪˈlɪvərəbl/", "meaning": "sản phẩm/đầu mục bàn giao", "example": "The main deliverable for Friday is the ECU reliability report.", "note": "Từ chuẩn môi trường dự án phần mềm.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_15", "word": "reliability", "fullform": "", "pos": "noun", "phonetic": "/rɪˌlaɪəˈbɪləti/", "meaning": "độ tin cậy, tính ổn định hệ thống", "example": "We run stress tests to verify ECU reliability under load.", "note": "Tính từ: reliable.", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_16", "word": "simulation", "fullform": "", "pos": "noun", "phonetic": "/ˌsɪmjuˈleɪʃn/", "meaning": "sự mô phỏng", "example": "HIL simulation lets us test ECUs without a physical vehicle.", "note": "Động từ: simulate.", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_17", "word": "bench test", "fullform": "", "pos": "noun", "phonetic": "/bentʃ test/", "meaning": "bài kiểm thử trên bàn/giá thử", "example": "I set up a bench test to validate signal communication.", "note": "Nên nói \"set up a test bench\" hoặc \"run a bench test\".", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_18", "word": "reproduce", "fullform": "", "pos": "verb", "phonetic": "/ˌriːprəˈdjuːs/", "meaning": "tái hiện lại (lỗi/bug)", "example": "I tried to reproduce the bug reported by the customer.", "note": "Chuẩn hơn cụm \"replay bug\".", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_19", "word": "automotive", "fullform": "", "pos": "adj", "phonetic": "/ˌɔːtəˈməʊtɪv/", "meaning": "thuộc ngành công nghiệp ô tô", "example": "I work as an automotive QC software engineer.", "note": "Chú ý chính tả: auto-motive (không phải automative).", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_20", "word": "hardware", "fullform": "", "pos": "noun", "phonetic": "/ˈhɑːdweə(r)/", "meaning": "phần cứng, thiết bị vật lý", "example": "Our job involves testing physical hardware, not just software.", "note": "Danh từ không đếm được (không thêm -s).", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_21", "word": "resistance", "fullform": "", "pos": "noun", "phonetic": "/rɪˈzɪstəns/", "meaning": "sự kháng cự, tính kháng (thuốc/lực cản)", "example": "Antimicrobial resistance is a growing global health concern.", "note": "Từ chủ đề bài Reading Matching Headings Tuần 2.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_22", "word": "controversial", "fullform": "", "pos": "adj", "phonetic": "/ˌkɒntrəˈvɜːʃl/", "meaning": "gây tranh cãi", "example": "Whether remote work boosts output remains a controversial topic.", "note": "Dùng tốt cho mở bài Writing Task 2.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_23", "word": "allocate", "fullform": "", "pos": "verb", "phonetic": "/ˈæləkeɪt/", "meaning": "phân bổ (thời gian, ngân sách)", "example": "You should allocate 40 minutes to Writing Task 2.", "note": "Collocation: allocate time/resources to something.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_24", "word": "consistent", "fullform": "", "pos": "adj", "phonetic": "/kənˈsɪstənt/", "meaning": "kiên trì, đều đặn, nhất quán", "example": "Consistent daily practice beats cramming before the exam.", "note": "Danh từ: consistency.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_25", "word": "crucial", "fullform": "", "pos": "adj", "phonetic": "/ˈkruːʃl/", "meaning": "cực kỳ quan trọng, then chốt", "example": "Clear communication is crucial when working in international teams.", "note": "Nâng cấp cho từ \"very important\".", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_26", "word": "subsequently", "fullform": "", "pos": "adv", "phonetic": "/ˈsʌbsɪkwəntli/", "meaning": "sau đó, tiếp theo đó", "example": "The issue was logged and subsequently fixed by the dev team.", "note": "Từ nối mạch lạc band 7.0.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_27", "word": "implement", "fullform": "", "pos": "verb", "phonetic": "/ˈɪmplɪment/", "meaning": "triển khai, áp dụng", "example": "The company implemented new quality standards last year.", "note": "Rất hay gặp trong Reading & Writing.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_28", "word": "adequate", "fullform": "", "pos": "adj", "phonetic": "/ˈædɪkwət/", "meaning": "đầy đủ, tương xứng", "example": "Ensure there is adequate time for regression testing.", "note": "Trái nghĩa: inadequate.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_29", "word": "inevitable", "fullform": "", "pos": "adj", "phonetic": "/ɪnˈevɪtəbl/", "meaning": "không thể tránh khỏi", "example": "Minor software defects are almost inevitable in complex systems.", "note": "Trạng từ: inevitably.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_30", "word": "perspective", "fullform": "", "pos": "noun", "phonetic": "/pəˈspektɪv/", "meaning": "góc nhìn, quan điểm", "example": "From a QA perspective, edge cases must be tested thoroughly.", "note": "Mở đầu câu Speaking Part 3 cực hay.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_31", "word": "collaborate", "fullform": "", "pos": "verb", "phonetic": "/kəˈlæbəreɪt/", "meaning": "phối hợp, cộng tác", "example": "Testers collaborate closely with developers to resolve bugs.", "note": "Đi với giới từ with.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_32", "word": "priority", "fullform": "", "pos": "noun", "phonetic": "/praɪˈɒrəti/", "meaning": "sự ưu tiên", "example": "Safety-critical bugs always take top priority.", "note": "Collocation: top priority / set priorities.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_33", "word": "obstacle", "fullform": "", "pos": "noun", "phonetic": "/ˈɒbstəkl/", "meaning": "trở ngại, rào cản", "example": "Lack of time is the biggest obstacle for full-time workers.", "note": "Hay dùng với overcome an obstacle.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_34", "word": "efficient", "fullform": "", "pos": "adj", "phonetic": "/ɪˈfɪʃnt/", "meaning": "hiệu quả (tiết kiệm thời gian/công sức)", "example": "Automated test scripts make validation much more efficient.", "note": "Phân biệt với effective (đạt kết quả).", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_35", "word": "transmission", "fullform": "", "pos": "noun", "phonetic": "/trænzˈmɪʃn/", "meaning": "sự truyền dữ liệu / hộp số", "example": "CAN guarantees reliable data transmission between ECUs.", "note": "Từ vựng cốt lõi trong Vector CAN Module.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_36", "word": "latency", "fullform": "", "pos": "noun", "phonetic": "/ˈleɪtənsi/", "meaning": "độ trễ tín hiệu", "example": "Real-time HIL testing requires extremely low signal latency.", "note": "Quan trọng khi mô tả hiệu năng mạng CAN.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_37", "word": "diagnostic", "fullform": "", "pos": "adj/noun", "phonetic": "/ˌdaɪəɡˈnɒstɪk/", "meaning": "chẩn đoán lỗi (xe/ECU)", "example": "We check diagnostic trouble codes (DTCs) after each run.", "note": "Số nhiều diagnostics: hệ thống chẩn đoán.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_38", "word": "threshold", "fullform": "", "pos": "noun", "phonetic": "/ˈθreʃhəʊld/", "meaning": "ngưỡng giới hạn", "example": "An error is triggered if voltage exceeds the safety threshold.", "note": "Dùng được cho cả Writing Task 1 & kỹ thuật.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_39", "word": "architecture", "fullform": "", "pos": "noun", "phonetic": "/ˈɑːkɪtektʃə(r)/", "meaning": "kiến trúc hệ thống", "example": "Modern vehicles rely on a zonal E/E architecture.", "note": "Phát âm /ˈɑːkɪtektʃə/, không đọc âm /tʃ/ thành /k/.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_40", "word": "interface", "fullform": "", "pos": "noun/verb", "phonetic": "/ˈɪntəfeɪs/", "meaning": "giao diện kết nối / kết nối với", "example": "The test bench interfaces with the ECU via CANoe.", "note": "Hay dùng khi giải thích sơ đồ HIL.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_41", "word": "deprivation", "fullform": "", "pos": "noun", "phonetic": "/ˌdeprɪˈveɪʃn/", "meaning": "sự thiếu hụt (ngủ, dinh dưỡng)", "example": "Chronic sleep deprivation negatively affects concentration.", "note": "Gặp trong bài Reading Importance of Sleep Tuần 3.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_42", "word": "cognitive", "fullform": "", "pos": "adj", "phonetic": "/ˈkɒɡnətɪv/", "meaning": "thuộc nhận thức, tư duy", "example": "Lack of rest impairs cognitive performance at work.", "note": "Collocation: cognitive function / ability.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_43", "word": "fluctuate", "fullform": "", "pos": "verb", "phonetic": "/ˈflʌktʃueɪt/", "meaning": "dao động lên xuống", "example": "Electricity demand tends to fluctuate throughout the day.", "note": "Từ tủ cho Writing Task 1 miêu tả biểu đồ.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_44", "word": "significant", "fullform": "", "pos": "adj", "phonetic": "/sɪɡˈnɪfɪkənt/", "meaning": "đáng kể, rõ rệt", "example": "There was a significant increase in EV adoption after 2022.", "note": "Trạng từ: significantly.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_45", "word": "predominantly", "fullform": "", "pos": "adv", "phonetic": "/prɪˈdɒmɪnəntli/", "meaning": "chủ yếu, phần lớn", "example": "The software is predominantly written in C and Python.", "note": "Nâng cấp cho từ \"mainly\".", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_46", "word": "integrate", "fullform": "", "pos": "verb", "phonetic": "/ˈɪntɪɡreɪt/", "meaning": "tích hợp, lồng ghép", "example": "We integrate automated checks into the daily build pipeline.", "note": "Danh từ: integration.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_47", "word": "mitigate", "fullform": "", "pos": "verb", "phonetic": "/ˈmɪtɪɡeɪt/", "meaning": "giảm thiểu (rủi ro, tác hại)", "example": "Early simulation helps mitigate costly hardware failures.", "note": "Collocation: mitigate risk / impact.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_48", "word": "evaluate", "fullform": "", "pos": "verb", "phonetic": "/ɪˈvæljueɪt/", "meaning": "đánh giá", "example": "Engineers evaluate system behavior under extreme conditions.", "note": "Rất hay dùng trong câu bị động Tuần 3.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_49", "word": "demonstrate", "fullform": "", "pos": "verb", "phonetic": "/ˈdemənstreɪt/", "meaning": "chứng minh, thể hiện rõ", "example": "The test logs demonstrate that the issue has been resolved.", "note": "Thay cho \"show\" trong Writing.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_50", "word": "maintain", "fullform": "", "pos": "verb", "phonetic": "/meɪnˈteɪn/", "meaning": "duy trì, bảo trì", "example": "It is essential to maintain a steady study routine.", "note": "Danh từ: maintenance (chú ý phát âm /ˈmeɪntənəns/).", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_51", "word": "feasible", "fullform": "", "pos": "adj", "phonetic": "/ˈfiːzəbl/", "meaning": "khả thi", "example": "Studying 40 minutes a day is feasible for busy engineers.", "note": "Danh từ: feasibility.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_52", "word": "attribute to", "fullform": "", "pos": "verb", "phonetic": "/əˈtrɪbjuːt tuː/", "meaning": "quy cho, cho là do nguyên nhân", "example": "The delay was attributed to a missing sensor signal.", "note": "Hay dùng ở dạng bị động: be attributed to.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_53", "word": "component", "fullform": "", "pos": "noun", "phonetic": "/kəmˈpəʊnənt/", "meaning": "linh kiện, thành phần", "example": "Every safety component must pass validation before release.", "note": "Dùng cho cả kỹ thuật & IELTS Writing.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_54", "word": "comprehensive", "fullform": "", "pos": "adj", "phonetic": "/ˌkɒmprɪˈhensɪv/", "meaning": "toàn diện, đầy đủ chi tiết", "example": "The team delivered a comprehensive test summary.", "note": "Không nhầm với comprehensible (dễ hiểu).", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_55", "word": "fault injection", "fullform": "", "pos": "noun", "phonetic": "/fɔːlt ɪnˈdʒekʃn/", "meaning": "bơm lỗi / giả lập lỗi chủ động", "example": "Fault injection tests how the ECU reacts to broken wires.", "note": "Thuật ngữ đắt giá khi phỏng vấn HIL.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_56", "word": "calibration", "fullform": "", "pos": "noun", "phonetic": "/ˌkælɪˈbreɪʃn/", "meaning": "sự hiệu chỉnh thông số", "example": "Sensor calibration is verified during bench testing.", "note": "Động từ: calibrate.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_57", "word": "deviation", "fullform": "", "pos": "noun", "phonetic": "/ˌdiːviˈeɪʃn/", "meaning": "độ lệch so với chuẩn", "example": "Any deviation from the specification is logged as a defect.", "note": "Động từ: deviate from.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_58", "word": "traceability", "fullform": "", "pos": "noun", "phonetic": "/ˌtreɪsəˈbɪləti/", "meaning": "khả năng truy xuất nguồn gốc", "example": "Requirement traceability ensures every feature has test cases.", "note": "Từ khóa cốt lõi trong ASPICE & ISO 26262.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_59", "word": "regression", "fullform": "", "pos": "noun", "phonetic": "/rɪˈɡreʃn/", "meaning": "kiểm thử hồi quy (test lại sau sửa)", "example": "We run regression tests after every firmware update.", "note": "Collocation: regression suite / testing.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_60", "word": "verification", "fullform": "", "pos": "noun", "phonetic": "/ˌverɪfɪˈkeɪʃn/", "meaning": "sự kiểm tra xác minh đúng spec", "example": "Verification confirms the software meets technical requirements.", "note": "Phân biệt với validation (đáp ứng nhu cầu thực tế).", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_61", "word": "nevertheless", "fullform": "", "pos": "adv", "phonetic": "/ˌnevəðəˈles/", "meaning": "tuy nhiên, dẫu vậy", "example": "EVs have heavy batteries; nevertheless, lifetime emissions are lower.", "note": "Dùng thay \"but\" ở đầu câu văn viết.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_62", "word": "consequently", "fullform": "", "pos": "adv", "phonetic": "/ˈkɒnsɪkwəntli/", "meaning": "do đó, kết quả là", "example": "Internet speeds dropped; consequently, the remote meeting stalled.", "note": "Từ nối chỉ kết quả band 7.0.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_63", "word": "moreover", "fullform": "", "pos": "adv", "phonetic": "/mɔːrˈəʊvə(r)/", "meaning": "hơn nữa, thêm vào đó", "example": "Moreover, on-site work reduces unexpected network disruptions.", "note": "Đặt đầu câu, theo sau bằng dấu phẩy.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_64", "word": "whereas", "fullform": "", "pos": "conj", "phonetic": "/ˌweərˈæz/", "meaning": "trong khi đó (đối lập)", "example": "Reading requires scanning, whereas Writing demands clear structure.", "note": "Rất mạnh để ghép câu phức đối chiếu.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_65", "word": "tendency", "fullform": "", "pos": "noun", "phonetic": "/ˈtendənsi/", "meaning": "xu hướng, khuynh hướng", "example": "There is a growing tendency for engineers to work in global teams.", "note": "Cấu trúc: have a tendency to V.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_66", "word": "substantial", "fullform": "", "pos": "adj", "phonetic": "/səbˈstænʃl/", "meaning": "lớn, đáng kể", "example": "Automated HIL rigs save a substantial amount of vehicle road-test cost.", "note": "Đồng nghĩa với significant, considerable.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_67", "word": "enhance", "fullform": "", "pos": "verb", "phonetic": "/ɪnˈhɑːns/", "meaning": "nâng cao, cải thiện", "example": "Daily flashcards steadily enhance vocabulary retention.", "note": "Thay cho \"make better / improve\".", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_68", "word": "acquire", "fullform": "", "pos": "verb", "phonetic": "/əˈkwaɪə(r)/", "meaning": "tiếp thu, đạt được (kỹ năng)", "example": "It takes consistent effort to acquire fluency in a second language.", "note": "Collocation: acquire knowledge / skills.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_69", "word": "disruption", "fullform": "", "pos": "noun", "phonetic": "/dɪsˈrʌpʃn/", "meaning": "sự gián đoạn", "example": "Working on-site avoids internet disruption during critical tests.", "note": "Thay cho \"false from internet\".", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_70", "word": "sustainable", "fullform": "", "pos": "adj", "phonetic": "/səˈsteɪnəbl/", "meaning": "bền vững, duy trì được lâu dài", "example": "A 40-minute daily plan is sustainable over two years.", "note": "Danh từ: sustainability.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_71", "word": "proficiency", "fullform": "", "pos": "noun", "phonetic": "/prəˈfɪʃnsi/", "meaning": "sự thành thạo, trình độ cao", "example": "English proficiency opens doors to international automotive roles.", "note": "Tính từ: proficient in.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_72", "word": "criteria", "fullform": "", "pos": "noun (pl)", "phonetic": "/kraɪˈtɪəriə/", "meaning": "các tiêu chí đánh giá", "example": "IELTS Writing is graded against four official criteria.", "note": "Số ít là criterion (không thêm -s vào criteria).", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_73", "word": "highlight", "fullform": "", "pos": "verb", "phonetic": "/ˈhaɪlaɪt/", "meaning": "làm nổi bật, nhấn mạnh", "example": "The chart highlights a sharp rise in urban electric transport.", "note": "Động từ đắt giá cho Writing Task 1.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_74", "word": "transition", "fullform": "", "pos": "noun/verb", "phonetic": "/trænˈzɪʃn/", "meaning": "sự chuyển đổi, bước chuyển", "example": "The automotive industry is undergoing a transition toward SDVs.", "note": "Collocation: smooth transition.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_75", "word": "root cause", "fullform": "", "pos": "noun", "phonetic": "/ruːt kɔːz/", "meaning": "nguyên nhân gốc rễ (của lỗi)", "example": "We analyzed the CAN logs to identify the root cause of the timeout.", "note": "Cụm hay dùng: root cause analysis (RCA).", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_76", "word": "escalate", "fullform": "", "pos": "verb", "phonetic": "/ˈeskəleɪt/", "meaning": "báo cáo vượt cấp / đẩy mức độ khẩn", "example": "If the blocker persists, escalate it to the system architect.", "note": "Rất phổ biến khi làm việc với PM nước ngoài.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_77", "word": "throughput", "fullform": "", "pos": "noun", "phonetic": "/ˈθruːpʊt/", "meaning": "thông lượng xử lý dữ liệu", "example": "High bus load can reduce overall network throughput.", "note": "Từ chuyên môn CAN/Ethernet.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_78", "word": "redundancy", "fullform": "", "pos": "noun", "phonetic": "/rɪˈdʌndənsi/", "meaning": "cơ chế dự phòng an toàn", "example": "Autonomous driving ECUs require power and signal redundancy.", "note": "Khác nghĩa \"dư thừa\" thông thường.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_79", "word": "firmware", "fullform": "", "pos": "noun", "phonetic": "/ˈfɜːmweə(r)/", "meaning": "phần mềm nhúng trên vi điều khiển", "example": "Before running the bench test, flash the latest ECU firmware.", "note": "Động từ đi kèm: flash firmware.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_80", "word": "bottleneck", "fullform": "", "pos": "noun", "phonetic": "/ˈbɒtlnek/", "meaning": "điểm nghẽn cổ chai", "example": "Manual report generation became a bottleneck in our workflow.", "note": "Dùng được cho cả phỏng vấn kỹ thuật & IELTS.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}];
 
-        let vocabItems = [];
+        let activeSection = 'personal'; // 'personal' | 'ielts'
+        let vocabItems = [];       // Kho của tôi (tự thêm)
+        let ieltsItems = [];       // Lộ trình IELTS 6.5 + HIL (tách biệt)
         let activeDeck = [];
         let currentIndex = 0;
         let isCardFlipped = false;
         let currentMode = 'flashcard'; // flashcard | quiz | list
         let activeTag = 'all';
+        let ieltsWeekFilter = 'all';
+        let ieltsDomainFilter = 'all';
+        let quick5MinIds = null;
         let searchQuery = '';
+
+        function getCurrentCollection() {
+            return activeSection === 'ielts' ? ieltsItems : vocabItems;
+        }
         let speechSpeed = 1.0;
         let walkModeActive = false;
         let walkTimer = null;
@@ -1485,9 +1605,87 @@
                 saveVocab();
             }
 
+            loadIeltsVocab();
+
+            // Khôi phục mục đang chọn hoặc đọc từ URL (?deck=ielts / #ielts)
+            const urlParams = new URLSearchParams(window.location.search);
+            const hashVal = (window.location.hash || '').toLowerCase();
+            if (urlParams.get('deck') === 'ielts' || hashVal === '#ielts') {
+                activeSection = 'ielts';
+            } else {
+                const savedSec = localStorage.getItem(SECTION_PREF_KEY);
+                if (savedSec === 'ielts' || savedSec === 'personal') {
+                    activeSection = savedSec;
+                }
+            }
+            updateSectionUI();
+
             filterDeck();
             renderStats();
             listenFirebase();
+        }
+
+        function loadIeltsVocab() {
+            let stored = localStorage.getItem(IELTS_STORAGE_KEY);
+            let parsed = null;
+            if (stored) {
+                try { parsed = JSON.parse(stored); } catch (e) {}
+            }
+            const statusMap = new Map();
+            if (Array.isArray(parsed)) {
+                parsed.forEach(item => {
+                    if (item && item.id) statusMap.set(item.id, item);
+                });
+            }
+            ieltsItems = IELTS_SEED_DATA.map(seed => {
+                const saved = statusMap.get(seed.id);
+                return saved ? Object.assign({}, seed, { status: saved.status || 'learning', updatedAt: saved.updatedAt || 0 }) : Object.assign({}, seed);
+            });
+            try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) {}
+        }
+
+        function saveIeltsVocab(itemToSync = null) {
+            try {
+                localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems));
+            } catch (e) {}
+            renderStats();
+            if (db && itemToSync && itemToSync.id) {
+                const payload = Object.assign({}, itemToSync, { user: VOCAB_USER, updatedAt: Date.now() });
+                db.collection('ielts_vocab_items').doc(itemToSync.id).set(payload, { merge: true }).catch(() => {});
+            }
+        }
+
+        function updateSectionUI() {
+            const isIelts = activeSection === 'ielts';
+            const btnP = document.getElementById('deck-btn-personal');
+            const btnI = document.getElementById('deck-btn-ielts');
+            if (btnP) btnP.classList.toggle('active', !isIelts);
+            if (btnI) btnI.classList.toggle('active', isIelts);
+
+            const tagSelect = document.getElementById('tag-filter-select');
+            const ieltsBar = document.getElementById('ielts-filter-bar');
+            const btnAdd = document.getElementById('btn-open-add');
+            const btnImport = document.getElementById('btn-open-import');
+
+            if (tagSelect) tagSelect.style.display = isIelts ? 'none' : 'inline-block';
+            if (ieltsBar) ieltsBar.classList.toggle('active', isIelts);
+            if (btnAdd) btnAdd.style.display = isIelts ? 'none' : 'flex';
+            if (btnImport) btnImport.style.display = isIelts ? 'none' : 'flex';
+        }
+
+        function switchVocabSection(section) {
+            if (section !== 'personal' && section !== 'ielts') return;
+            if (activeSection === section) return;
+            stopWalkMode();
+            activeSection = section;
+            quick5MinIds = null;
+            currentIndex = 0;
+            try { localStorage.setItem(SECTION_PREF_KEY, section); } catch (e) {}
+            updateSectionUI();
+            filterDeck();
+            renderStats();
+            if (currentMode === 'quiz') startQuiz();
+            showToast(section === 'ielts' ? '🎯 Đã chuyển sang Lộ trình IELTS 6.5 + HIL' : '📚 Đã chuyển sang Kho từ của tôi');
         }
 
         function saveVocab(itemToSync = null) {
@@ -1536,18 +1734,54 @@
                         changed = true;
                     }
                 });
-                if (changed) {
+                if (changed && activeSection === 'personal') {
                     filterDeck();
                     renderStats();
                 }
             }, err => console.warn('Vocab sync error:', err));
+
+            // Đồng bộ riêng tiến độ bộ IELTS 6.5 + HIL (tách biệt khỏi vocab_items)
+            db.collection('ielts_vocab_items').onSnapshot(snapshot => {
+                let changed = false;
+                snapshot.docs.forEach(doc => {
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
+                    const data = doc.data() || {};
+                    if ((data.user || 'school') !== VOCAB_USER) return;
+                    const idx = ieltsItems.findIndex(i => i.id === doc.id);
+                    if (idx !== -1 && data.status && data.status !== ieltsItems[idx].status) {
+                        ieltsItems[idx].status = data.status;
+                        ieltsItems[idx].updatedAt = data.updatedAt || ieltsItems[idx].updatedAt;
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) {}
+                    if (activeSection === 'ielts') {
+                        filterDeck();
+                        renderStats();
+                    }
+                }
+            }, err => console.warn('IELTS sync error:', err));
         }
 
         // --- FILTERING & DECK ---
         function filterDeck() {
-            let filtered = vocabItems;
-            if (activeTag !== 'all') {
-                filtered = filtered.filter(i => i.tag === activeTag);
+            let filtered = getCurrentCollection();
+            if (activeSection === 'ielts') {
+                if (quick5MinIds) {
+                    filtered = filtered.filter(i => quick5MinIds.has(i.id));
+                } else {
+                    if (ieltsWeekFilter !== 'all') {
+                        filtered = filtered.filter(i => String(i.week) === String(ieltsWeekFilter));
+                    }
+                    if (ieltsDomainFilter !== 'all') {
+                        filtered = filtered.filter(i => i.domain === ieltsDomainFilter);
+                    }
+                }
+            } else {
+                if (activeTag !== 'all') {
+                    filtered = filtered.filter(i => i.tag === activeTag);
+                }
             }
             if (searchQuery.trim()) {
                 const q = searchQuery.toLowerCase().trim();
@@ -1570,9 +1804,39 @@
             filterDeck();
         }
 
+        function onIeltsFilterChange() {
+            quick5MinIds = null;
+            const wSel = document.getElementById('ielts-week-select');
+            const dSel = document.getElementById('ielts-domain-select');
+            ieltsWeekFilter = wSel ? wSel.value : 'all';
+            ieltsDomainFilter = dSel ? dSel.value : 'all';
+            currentIndex = 0;
+            filterDeck();
+        }
+
+        function startQuick5MinSession() {
+            let pool = ieltsItems;
+            if (ieltsWeekFilter !== 'all') {
+                pool = pool.filter(i => String(i.week) === String(ieltsWeekFilter));
+            }
+            const pickByDomain = (dom, count) => {
+                const domPool = pool.filter(i => i.domain === dom);
+                const learning = domPool.filter(i => i.status !== 'mastered').sort(() => Math.random() - 0.5);
+                const mastered = domPool.filter(i => i.status === 'mastered').sort(() => Math.random() - 0.5);
+                return [...learning, ...mastered].slice(0, count);
+            };
+            const picked = [...pickByDomain('ielts', 7), ...pickByDomain('hil', 3)].sort(() => Math.random() - 0.5);
+            quick5MinIds = new Set(picked.map(i => i.id));
+            currentIndex = 0;
+            setMode('flashcard');
+            filterDeck();
+            showToast(`⚡ Phiên học nhanh 5 phút: ${picked.length} từ (70% IELTS • 30% HIL)`);
+        }
+
         function renderStats() {
-            const total = vocabItems.length;
-            const mastered = vocabItems.filter(i => i.status === 'mastered').length;
+            const items = getCurrentCollection();
+            const total = items.length;
+            const mastered = items.filter(i => i.status === 'mastered').length;
             const learning = total - mastered;
 
             const tEl = document.getElementById('stat-total');
@@ -1610,6 +1874,8 @@
                 'TechAdvanced': '🔧 Kỹ thuật sâu',
                 'TechCommon': '💻 Kỹ thuật chung',
                 'TOEIC': '🎯 Tiếng Anh TOEIC',
+                'IELTS_65': item.week ? `🎯 IELTS 6.5 • Tuần ${item.week}` : '🎯 IELTS 6.5',
+                'HIL_AUTO': item.week ? `🔧 HIL / Auto • Tuần ${item.week}` : '🔧 Automotive / HIL',
                 'Other': '📝 Khác'
             };
             const tagText = tagLabels[item.tag] || item.tag || 'Khác';
@@ -1658,6 +1924,16 @@
 
             document.getElementById('fc-back-meaning').textContent = item.meaning || '';
             document.getElementById('fc-back-example').textContent = item.example || '';
+            const backNoteBox = document.getElementById('fc-back-note-box');
+            const backNoteEl = document.getElementById('fc-back-note');
+            if (backNoteBox && backNoteEl) {
+                if (item.note) {
+                    backNoteBox.style.display = 'block';
+                    backNoteEl.textContent = item.note;
+                } else {
+                    backNoteBox.style.display = 'none';
+                }
+            }
             const statusBack = document.getElementById('fc-back-status');
             if (statusBack) {
                 statusBack.className = 'card-status-indicator ' + (item.status === 'mastered' ? 'status-mastered' : 'status-learning');
@@ -1690,7 +1966,8 @@
             if (activeDeck.length === 0) return;
             const item = activeDeck[currentIndex];
             item.status = isMastered ? 'mastered' : 'learning';
-            saveVocab(item);
+            if (activeSection === 'ielts') saveIeltsVocab(item);
+            else saveVocab(item);
 
             // Haptic vibration feedback
             if ('vibrate' in navigator) navigator.vibrate(25);
@@ -2145,7 +2422,8 @@
 
         function loadNextQuiz() {
             quizIsAnswering = false;
-            if (vocabItems.length === 0) {
+            const quizSource = activeDeck.length >= 4 ? activeDeck : getCurrentCollection();
+            if (quizSource.length === 0) {
                 const container = document.getElementById('quiz-options-container');
                 if (container) {
                     container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:14px;">Chưa có từ vựng nào để làm Quiz.</div>';
@@ -2159,8 +2437,8 @@
             if (streakEl) streakEl.textContent = `${quizStreak}`;
 
             // Chọn 1 câu hỏi ngẫu nhiên
-            const qIdx = Math.floor(Math.random() * vocabItems.length);
-            currentQuizItem = vocabItems[qIdx];
+            const qIdx = Math.floor(Math.random() * quizSource.length);
+            currentQuizItem = quizSource[qIdx];
 
             const wordEl = document.getElementById('quiz-word');
             const ipaEl = document.getElementById('quiz-ipa');
@@ -2177,7 +2455,7 @@
             }
 
             // Tạo 3 phương án sai ngẫu nhiên
-            let pool = vocabItems.filter(i => i.id !== currentQuizItem.id);
+            let pool = quizSource.filter(i => i.id !== currentQuizItem.id);
             for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -2866,7 +3144,7 @@
         }
 
         // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
-        const APP_VERSION = '4.8.2';
+        const APP_VERSION = '4.9.6';
         let swRegistrationRef = null;
         let lastVersionCheckAt = 0;
         let vocabSyncInProgress = false;
@@ -3042,7 +3320,7 @@
 
                     if (localChanged) {
                         try {
-                            localStorage.setItem(VOCAB_KEY, JSON.stringify(vocabItems));
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabItems));
                         } catch (e) {}
                         filterDeck();
                         renderStats();
