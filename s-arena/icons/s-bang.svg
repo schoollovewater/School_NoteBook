@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="geometricPrecision">
+  <defs>
+    <clipPath id="hex-clip-bang">
+      <polygon points="256,36 446,146 446,366 256,476 66,366 66,146" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#hex-clip-bang)">
+    <polygon points="256,36 446,146 446,366 256,476 66,366 66,146" fill="#111317" />
+    <polygon points="66,146 210,256 66,366" fill="#D91E2A" />
+    <polygon points="446,146 302,256 446,366" fill="#D91E2A" />
+    <!-- Framing Hexagonal "S" -->
+    <path d="M 256 36 L 446 146 L 446 196 L 368 240 L 256 176 L 166 228 L 256 280 L 200 312 L 66 234 L 66 146 Z" fill="#F8FAFC" stroke="#111317" stroke-width="14" stroke-linejoin="miter" />
+    <path d="M 256 476 L 66 366 L 66 316 L 144 272 L 256 336 L 346 284 L 256 232 L 312 200 L 446 278 L 446 366 Z" fill="#F8FAFC" stroke="#111317" stroke-width="14" stroke-linejoin="miter" />
+    <!-- 6-Pointed Western Sheriff Badge -->
+    <g stroke="#111317" stroke-width="10" stroke-linejoin="miter">
+      <polygon points="256,162 280,214 337,209 304,256 337,303 280,298 256,350 232,298 175,303 208,256 175,209 232,214" fill="#F8FAFC" />
+      <circle cx="256" cy="158" r="14" fill="#F8FAFC" />
+      <circle cx="341" cy="207" r="14" fill="#F8FAFC" />
+      <circle cx="341" cy="305" r="14" fill="#F8FAFC" />
+      <circle cx="256" cy="354" r="14" fill="#F8FAFC" />
+      <circle cx="171" cy="305" r="14" fill="#F8FAFC" />
+      <circle cx="171" cy="207" r="14" fill="#F8FAFC" />
+      <circle cx="256" cy="256" r="24" fill="#D91E2A" />
+    </g>
+  </g>
+</svg>
