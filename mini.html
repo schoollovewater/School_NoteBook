@@ -15,7 +15,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="icon" type="image/png" href="/s-labs/s-pad/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/s-labs/s-pad/favicon.svg">
     <link rel="apple-touch-icon" href="/s-labs/s-pad/apple-touch-icon.png">
 
@@ -27,7 +27,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.7"></script>
+    <script src="shared/note-schema.js?v=4.9.8"></script>
 
     <style>
         :root[data-theme="dark"] {
@@ -604,7 +604,7 @@
     <header class="header">
         <div class="header-left">
             <a href="/" onclick="if (location.protocol === 'file:') { location.href='index.html'; return false; }" class="brand-badge" title="Về Trang tổng Universe">
-                <img src="/s-labs/s-pad/s-pad.svg" width="20" height="20" alt="S-Pad" style="vertical-align:middle;">
+                <img src="/s-labs/s-pad/icon-192.png" width="24" height="24" alt="S-Pad" style="border-radius:6px;vertical-align:middle;">
                 <span id="mini-brand-name">S-Pad</span>
             </a>
             <div class="branch-switcher" id="branch-switcher" title="Chuyển không gian lưu (SCHOOL / WATER)">
@@ -615,7 +615,7 @@
                     💧 WATER
                 </button>
             </div>
-            <span class="mini-version-badge" title="Phiên bản Mini Note">v4.9.7</span>
+            <span class="mini-version-badge" title="Phiên bản Mini Note">v4.9.8</span>
             <span class="network-status" id="net-status">
                 <i class="ri-wifi-line"></i> <span id="net-text">Online</span>
             </span>
@@ -791,9 +791,9 @@
 
             const brandName = document.getElementById('mini-brand-name');
             if (brandName) {
-                brandName.textContent = currentBranch === 'water' ? 'Water Mini Note' : 'School Mini Note';
+                brandName.textContent = currentBranch === 'water' ? 'S-Pad (Water)' : 'S-Pad';
             }
-            document.title = currentBranch === 'water' ? 'Water Mini Note 💧 — Ghi Chú Hỏa Tốc' : 'School Mini Note 🏫 — Ghi Chú Hỏa Tốc';
+            document.title = currentBranch === 'water' ? 'S-Pad (Water) 💧 — Ghi Chú Hỏa Tốc' : 'S-Pad — Ghi Chú Hỏa Tốc';
         }
 
         function switchBranch(newBranch) {

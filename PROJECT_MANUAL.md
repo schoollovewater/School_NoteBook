@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.7**  
+> *Phiên bản hiện tại:* **v4.9.8**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,13 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.7 (Hiện tại)
+### 🚀 Phiên bản v4.9.8 (Hiện tại)
+* **Áp Dụng Bộ Logo Chính Thức & Sửa Triệt Để Ghi Đè Tên/Avatar Trong Runtime JS**:
+  - Xuất đầy đủ bộ PNG (`favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) từ 3 ảnh thiết kế chính thức của **S-Note**, **S-Pad** và **S-Vocab** (xử lý sạch watermark góc dưới-phải và đồng bộ về `icon.jpg`, `icons/icon-192.png`, `icons/icon-512.png`).
+  - Loại bỏ toàn bộ đoạn JS cũ tự ghi đè lại `icon.jpg` và tên cũ (`School NoteBook`, `Mini Note`, `School Vocab`) trong `app.js`, `mini.html`, `vocab.html`, `app.html` và `index.html`.
+  - **Đồng bộ số hiệu phiên bản v4.9.8 cho toàn bộ hệ sinh thái**: Portal S-LABS, S-Note, S-Pad, S-Vocab, `version.json` và Service Worker Cache `schooldb-v4.9.8`.
+
+### 🚀 Phiên bản v4.9.7
 * **Chuẩn Hóa Hệ Sinh Thái S-LABS (`S-Note`, `S-Pad`, `S-Vocab`) & Bộ Icon Vector Mới**:
   - **Đổi tên & đồng bộ nhận diện 3 Web App độc lập**:
     - **S-Note** (từ *School NoteBook*, `/school`, `/water`): Cập nhật tiêu đề, avatar, `favicon.svg`, `manifest.json` và PWA icons (`s-labs/s-note/`).
@@ -482,4 +488,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.7).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.8).*

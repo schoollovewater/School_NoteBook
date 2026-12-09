@@ -17,7 +17,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="icon" type="image/png" href="/s-labs/s-vocab/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/s-labs/s-vocab/favicon.svg">
     <link rel="apple-touch-icon" href="/s-labs/s-vocab/apple-touch-icon.png">
 
@@ -29,8 +29,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.7"></script>
-    <script src="shared/ai-service.js?v=4.9.7"></script>
+    <script src="shared/note-schema.js?v=4.9.8"></script>
+    <script src="shared/ai-service.js?v=4.9.8"></script>
 
     <style>
         :root {
@@ -1085,12 +1085,13 @@
         <header class="app-header-sticky">
             <div class="top-bar">
                 <div class="top-bar-left">
-                    <a href="/school" class="btn-back-hub" title="Về Sổ tay School">
+                    <a href="/school" class="btn-back-hub" title="Về S-Note">
                         <i class="ri-arrow-left-s-line"></i>
                     </a>
+                    <img src="/s-labs/s-vocab/icon-192.png" alt="S-Vocab" style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
                     <div class="brand-title">
                         <h1>
-                            S-Vocab <span class="brand-badge">v4.9.7</span>
+                            S-Vocab <span class="brand-badge">v4.9.8</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
@@ -1153,7 +1154,7 @@
             <!-- PWA Install Banner -->
             <div class="install-pwa-banner" id="pwa-install-banner">
                 <div class="install-pwa-text">
-                    📲 Cài đặt <strong>School Vocab</strong> vào điện thoại để học mọi lúc mọi nơi!
+                    📲 Cài đặt <strong>S-Vocab</strong> vào điện thoại để học mọi lúc mọi nơi!
                 </div>
                 <button type="button" class="btn-install-pwa" id="btn-pwa-install">Cài Ngay</button>
             </div>
@@ -3136,7 +3137,7 @@
                 deferredPrompt.prompt();
                 deferredPrompt.userChoice.then((choice) => {
                     if (choice.outcome === 'accepted') {
-                        showToast('🎉 Đã thêm School Vocab vào điện thoại!');
+                        showToast('🎉 Đã thêm S-Vocab vào điện thoại!');
                     }
                     deferredPrompt = null;
                     if (pwaBanner) pwaBanner.classList.remove('active');
@@ -3145,7 +3146,7 @@
         }
 
         // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
-        const APP_VERSION = '4.9.7';
+        const APP_VERSION = '4.9.8';
         let swRegistrationRef = null;
         let lastVersionCheckAt = 0;
         let vocabSyncInProgress = false;

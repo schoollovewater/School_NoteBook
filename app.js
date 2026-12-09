@@ -325,18 +325,20 @@ function updateWorkspaceProfileUI() {
             avatarEl.style.background = 'linear-gradient(135deg, #0ea5e9, #0284c7)';
             avatarEl.style.borderRadius = '8px';
         } else {
-            avatarEl.innerHTML = '<img src="icon.jpg" alt="Workspace" id="current-workspace-avatar-img">';
+            avatarEl.innerHTML = '<img src="/s-labs/s-note/icon-192.png" alt="S-Note" id="current-workspace-avatar-img" style="border-radius:8px;">';
             avatarEl.style.background = 'none';
         }
     }
 
     if (nameEl) {
         const wsKey = getWorkspaceStorageKey(user);
-        nameEl.textContent = localStorage.getItem(wsKey) || (isWater ? 'Water NoteBook' : 'School NoteBook');
+        const savedName = localStorage.getItem(wsKey);
+        const defaultName = isWater ? 'S-Note (Water)' : 'S-Note';
+        nameEl.textContent = (!savedName || savedName === 'School NoteBook' || savedName === 'Water NoteBook') ? defaultName : savedName;
     }
 
     if (typeof document !== 'undefined') {
-        document.title = isWater ? 'Water NoteBook 💧 — Sổ tay & Từ vựng' : 'School NoteBook 🏫 — Sổ tay & Từ vựng';
+        document.title = isWater ? 'S-Note (Water) 💧 — Sổ tay & Từ vựng' : 'S-Note — Sổ tay học tập & Flashcard';
     }
 
     if (checkSchool) checkSchool.style.display = isWater ? 'none' : 'inline-block';
@@ -457,8 +459,9 @@ function initApp() {
     document.getElementById('settings-btn').addEventListener('click', () => {
         document.getElementById('settings-modal').style.display = 'flex';
         const wsKey = getWorkspaceStorageKey();
-        const fallbackName = (appState.currentUser === 'water') ? 'Water NoteBook' : 'School NoteBook';
-        document.getElementById('setting-workspace-name').value = localStorage.getItem(wsKey) || fallbackName;
+        const fallbackName = (appState.currentUser === 'water') ? 'S-Note (Water)' : 'S-Note';
+        const storedWs = localStorage.getItem(wsKey);
+        document.getElementById('setting-workspace-name').value = (!storedWs || storedWs === 'School NoteBook' || storedWs === 'Water NoteBook') ? fallbackName : storedWs;
         const settingVer = document.getElementById('setting-app-version');
         if (settingVer) settingVer.textContent = APP_VERSION;
         const keyInput = document.getElementById('setting-gemini-api-key');
@@ -478,7 +481,7 @@ function initApp() {
             localStorage.setItem('schooldb_workspace', newName);
         }
         const wsNameEl = document.querySelector('.workspace-name');
-        if (wsNameEl) wsNameEl.textContent = newName || (appState.currentUser === 'water' ? 'Water NoteBook' : 'School NoteBook');
+        if (wsNameEl) wsNameEl.textContent = newName || (appState.currentUser === 'water' ? 'S-Note (Water)' : 'S-Note');
         updatePageTitle(elements.pageTitleInput.value);
     });
 
@@ -976,8 +979,9 @@ function loadPages() {
 
     const wsEl = document.querySelector('.workspace-name');
     if (wsEl) {
-        const wsName = localStorage.getItem(getWorkspaceStorageKey(user)) || (user === 'water' ? 'Water NoteBook' : 'School NoteBook');
-        wsEl.textContent = wsName;
+        const savedWs = localStorage.getItem(getWorkspaceStorageKey(user));
+        const defaultWs = user === 'water' ? 'S-Note (Water)' : 'S-Note';
+        wsEl.textContent = (!savedWs || savedWs === 'School NoteBook' || savedWs === 'Water NoteBook') ? defaultWs : savedWs;
     }
     
     // Realtime sync from cloud + cross-tab sync (Mini Note on same device)
@@ -2142,7 +2146,7 @@ function openPage(id) {
     const banner = document.getElementById('inbox-banner');
     if (banner) {
         banner.style.display = page.inbox ? 'flex' : 'none';
-        const srcLabel = { mini: 'Mini Note', cli: 'CLI', share: 'chia sẻ' }[page.source] || 'ghi nhanh';
+        const srcLabel = { mini: 'S-Pad', cli: 'CLI', share: 'chia sẻ' }[page.source] || 'ghi nhanh';
         const label = banner.querySelector('.inbox-banner-text');
         if (label) {
             const tags = (page.tags || []).map(t => `<span class="inbox-tag">#${escapeHtml(t)}</span>`).join(' ');
@@ -8997,7 +9001,7 @@ function triggerPwaInstall() {
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then((choice) => {
         if (choice.outcome === 'accepted') {
-            showToast('🎉 Đã cài đặt School NoteBook vào máy!');
+            showToast('🎉 Đã cài đặt S-Note vào máy!');
         }
         deferredPrompt = null;
         const banner = document.getElementById('pwa-install-banner');
@@ -9013,7 +9017,7 @@ window.addEventListener('appinstalled', () => {
     if (banner) banner.style.display = 'none';
     const sidebarItem = document.getElementById('sidebar-pwa-install-item');
     if (sidebarItem) sidebarItem.style.display = 'none';
-    showToast('✨ Ứng dụng School NoteBook đã được cài đặt thành công!');
+    showToast('✨ Ứng dụng S-Note đã được cài đặt thành công!');
 });
 
 document.addEventListener('DOMContentLoaded', () => {

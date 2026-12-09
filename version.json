@@ -1,5 +1,5 @@
 {
-  "version": "4.9.7",
+  "version": "4.9.8",
   "updatedAt": "2026-12-09",
-  "notes": "Chuẩn hóa nhận diện hệ sinh thái S-LABS (S-Note, S-Pad, S-Vocab) với bộ icon SVG/PNG và manifest PWA mới"
+  "notes": "Áp dụng bộ logo chính thức S-LABS (S-Note, S-Pad, S-Vocab) và sửa toàn bộ tên/avatar ghi đè trong JS/HTML"
 }

@@ -17,7 +17,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="icon" type="image/png" href="/s-labs/s-note/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/s-labs/s-note/favicon.svg">
     <link rel="apple-touch-icon" href="/s-labs/s-note/apple-touch-icon.png">
     
@@ -30,7 +30,7 @@
     <!-- KaTeX CSS for Math Equations (LaTeX) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     
-    <link rel="stylesheet" href="styles.css?v=4.9.7">
+    <link rel="stylesheet" href="styles.css?v=4.9.8">
 </head>
 <body>
     <div class="app-background">
@@ -46,13 +46,13 @@
             <div class="sidebar-header" style="position: relative;">
                 <div class="workspace-profile" id="workspace-profile-btn" title="Chuyển đổi Không gian (SCHOOL / WATER)" style="cursor: pointer;">
                     <div class="workspace-avatar" id="current-workspace-avatar">
-                        <img src="/s-labs/s-note/s-note.svg" alt="S-Note" id="current-workspace-avatar-img">
+                        <img src="/s-labs/s-note/icon-192.png" alt="S-Note" id="current-workspace-avatar-img" style="border-radius:8px;">
                     </div>
                     <div class="workspace-info">
                         <span class="workspace-name" id="current-workspace-name">S-Note</span>
                         <div class="workspace-meta">
                             <span class="workspace-plan" id="current-workspace-badge">🏫 SCHOOL</span>
-                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.9.7</span>
+                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.9.8</span>
                         </div>
                     </div>
                     <i class="ri-expand-up-down-line text-muted"></i>
@@ -96,10 +96,10 @@
                     <i class="ri-add-circle-line"></i> New page
                 </button>
                 <button class="sidebar-btn sidebar-btn-mini" id="open-mini-btn" onclick="app.openMiniNote()">
-                    <i class="ri-flashlight-line"></i> Ghi nhanh (Mini Note)
+                    <i class="ri-flashlight-line"></i> Mở S-Pad (Ghi nhanh)
                 </button>
                 <button class="sidebar-btn" id="open-vocab-eb-btn" onclick="window.open((location.protocol === 'file:' ? 'vocab.html' : '/school/vocab'), '_blank')" style="color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25);">
-                    <i class="ri-headphone-line"></i> School Vocab (Từ vựng) 🎧
+                    <i class="ri-headphone-line"></i> S-Vocab (Từ vựng) 🎧
                 </button>
             </div>
 
@@ -175,7 +175,7 @@
                     </button>
                     <div class="breadcrumb" id="breadcrumb">
                         <!-- Breadcrumb -->
-                        <span class="breadcrumb-item">School NoteBook</span>
+                        <span class="breadcrumb-item">S-Note</span>
                     </div>
                 </div>
                 <div class="topbar-right">
@@ -219,7 +219,7 @@
             <div class="install-pwa-banner" id="pwa-install-banner" style="display: none; margin: 10px 16px 0 16px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.15)); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 12px; padding: 10px 14px; align-items: center; justify-content: space-between; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                 <div style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 16px;">📲</span>
-                    <span>Cài đặt <strong>School NoteBook</strong> vào điện thoại để mở nhanh & offline!</span>
+                    <span>Cài đặt <strong>S-Note</strong> vào điện thoại để mở nhanh & offline!</span>
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center;">
                     <button type="button" id="btn-pwa-install" style="background: var(--accent, #3b82f6); color: white; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">Cài Ngay</button>
@@ -288,7 +288,7 @@
 
                         <div class="vocab-header-actions">
                             <a href="/school/vocab" target="_blank" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; border-color: rgba(59, 130, 246, 0.4); color: #60a5fa;" title="Mở nhánh ứng dụng bỏ túi School Vocab cho điện thoại">
-                                <i class="ri-smartphone-line"></i> School Vocab Mobile 🎧
+                                <i class="ri-smartphone-line"></i> S-Vocab Mobile 🎧
                             </a>
                             <button class="btn btn-secondary btn-import-vocab" onclick="vocab.openImportModal()" title="Nhập danh sách từ vựng hàng loạt kiểu Quizlet, Excel, Word...">
                                 <i class="ri-file-upload-line"></i> Nhập hàng loạt (Quizlet)
@@ -811,7 +811,7 @@
             </div>
             <div class="settings-group">
                 <label>Tên không gian (Workspace Name)</label>
-                <input type="text" id="setting-workspace-name" value="School NoteBook">
+                <input type="text" id="setting-workspace-name" value="S-Note">
             </div>
 
             <div class="settings-group">
@@ -848,7 +848,7 @@
                 <div class="version-info-box">
                     <div class="version-info-row">
                         <span>Phiên bản đang chạy:</span>
-                        <strong class="version-number-tag" id="setting-app-version">v4.9.7</strong>
+                        <strong class="version-number-tag" id="setting-app-version">v4.9.8</strong>
                     </div>
                     <div class="version-info-row">
                         <span>Trạng thái:</span>
@@ -1381,8 +1381,8 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.7"></script>
-    <script src="shared/ai-service.js?v=4.9.7"></script>
-    <script src="app.js?v=4.9.7"></script>
+    <script src="shared/note-schema.js?v=4.9.8"></script>
+    <script src="shared/ai-service.js?v=4.9.8"></script>
+    <script src="app.js?v=4.9.8"></script>
 </body>
 </html>
