@@ -8,7 +8,7 @@
             document.write('<base href="/">');
         }
     </script>
-    <title>Mini Note — Ghi chép hỏa tốc</title>
+    <title>S-Pad — Ghi chép hỏa tốc</title>
     <meta name="description" content="Trình ghi chú nhanh đồng bộ tức thì với School NoteBook.">
     <link rel="manifest" href="/manifest-mini.json">
     <meta name="theme-color" content="#0f172a">
@@ -16,7 +16,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
-    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="/s-labs/s-pad/favicon.svg">
+    <link rel="apple-touch-icon" href="/s-labs/s-pad/apple-touch-icon.png">
 
     <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -603,8 +604,8 @@
     <header class="header">
         <div class="header-left">
             <a href="/" onclick="if (location.protocol === 'file:') { location.href='index.html'; return false; }" class="brand-badge" title="Về Trang tổng Universe">
-                <i class="ri-flashlight-fill"></i>
-                <span id="mini-brand-name">School Mini Note</span>
+                <img src="/s-labs/s-pad/s-pad.svg" width="20" height="20" alt="S-Pad" style="vertical-align:middle;">
+                <span id="mini-brand-name">S-Pad</span>
             </a>
             <div class="branch-switcher" id="branch-switcher" title="Chuyển không gian lưu (SCHOOL / WATER)">
                 <button type="button" class="branch-pill active" id="branch-pill-school" onclick="switchBranch('school')">

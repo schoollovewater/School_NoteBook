@@ -1,6 +1,6 @@
 {
-  "name": "School Vocab — Tiếng Anh Bỏ Túi",
-  "short_name": "School Vocab",
+  "name": "S-Vocab — Tiếng Anh Bỏ Túi",
+  "short_name": "S-Vocab",
   "description": "Nhánh từ vựng tiếng Anh bỏ túi của School: lật thẻ 3D, chế độ đi đường rảnh tay tự động đọc, quiz phản xạ, chạy offline 100%.",
   "id": "/school/vocab",
   "start_url": "/school/vocab",
@@ -11,13 +11,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/s-labs/s-vocab/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/s-labs/s-vocab/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

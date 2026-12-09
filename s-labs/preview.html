@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S-LABS — Brand Identity & Icon System</title>
+  <link rel="icon" type="image/svg+xml" href="s-note/favicon.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: #0b0d10;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { color: #10B981; font-size: 13px; margin-bottom: 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #14171d;
+      border: 1px solid #262b36;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .card h2 { margin: 0; font-size: 16px; color: #f8fafc; }
+    .card p { margin: 0; font-size: 12px; color: #94a3b8; text-align: center; }
+    .sizes {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 10px;
+      border-top: 1px solid #262b36;
+      width: 100%;
+      justify-content: center;
+    }
+    .sizes span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>S-LABS — Brand Identity &amp; Icon System</h1>
+  <div class="sub">SCHOOL UNIVERSE • Xanh ngọc #10B981 • Trắng #F8FAFC • Nền cắt #111317</div>
+  <div class="grid">
+    <div class="card">
+      <img src="s-note/s-note.svg" width="96" height="96" alt="S-Note" />
+      <h2>S-Note</h2>
+      <p>Main study notebook, structured knowledge base &amp; flashcards</p>
+      <div class="sizes">
+        <span><img src="s-note/s-note.svg" width="48" height="48" alt="" />48px</span>
+        <span><img src="s-note/s-note.svg" width="24" height="24" alt="" />24px</span>
+        <span><img src="s-note/icon-192.png" width="32" height="32" alt="" />PWA</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="s-pad/s-pad.svg" width="96" height="96" alt="S-Pad" />
+      <h2>S-Pad</h2>
+      <p>Lightweight quick-note &amp; scratchpad web app</p>
+      <div class="sizes">
+        <span><img src="s-pad/s-pad.svg" width="48" height="48" alt="" />48px</span>
+        <span><img src="s-pad/s-pad.svg" width="24" height="24" alt="" />24px</span>
+        <span><img src="s-pad/icon-192.png" width="32" height="32" alt="" />PWA</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="s-vocab/s-vocab.svg" width="96" height="96" alt="S-Vocab" />
+      <h2>S-Vocab</h2>
+      <p>English vocabulary &amp; IELTS/TOEIC learning web app</p>
+      <div class="sizes">
+        <span><img src="s-vocab/s-vocab.svg" width="48" height="48" alt="" />48px</span>
+        <span><img src="s-vocab/s-vocab.svg" width="24" height="24" alt="" />24px</span>
+        <span><img src="s-vocab/icon-192.png" width="32" height="32" alt="" />PWA</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
-  "name": "School NoteBook — Sổ tay học tập & Flashcard",
-  "short_name": "School NoteBook",
+  "name": "S-Note — Sổ tay học tập & Flashcard",
+  "short_name": "S-Note",
   "description": "Sổ tay ghi chép học tập kiểu Notion kèm Kho từ vựng và Flashcard 3D.",
   "id": "/school",
   "start_url": "/school",
@@ -11,22 +11,16 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/s-labs/s-note/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/s-labs/s-note/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/icon.jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
-      "purpose": "any"
     }
   ],
   "shortcuts": [
