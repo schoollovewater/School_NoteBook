@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.6**  
+> *Phiên bản hiện tại:* **v4.9.7**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,17 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.6 (Hiện tại)
+### 🚀 Phiên bản v4.9.7 (Hiện tại)
+* **Chuẩn Hóa Hệ Sinh Thái S-LABS (`S-Note`, `S-Pad`, `S-Vocab`) & Bộ Icon Vector Mới**:
+  - **Đổi tên & đồng bộ nhận diện 3 Web App độc lập**:
+    - **S-Note** (từ *School NoteBook*, `/school`, `/water`): Cập nhật tiêu đề, avatar, `favicon.svg`, `manifest.json` và PWA icons (`s-labs/s-note/`).
+    - **S-Pad** (từ *Mini Note*, `/mini`): Cập nhật tiêu đề, avatar, `favicon.svg`, `manifest-mini.json` và PWA icons (`s-labs/s-pad/`).
+    - **S-Vocab** (từ *School Vocab*, `/school/vocab`, `/school/eb`): Cập nhật tiêu đề, `favicon.svg`, `manifest-vocab.json` và PWA icons (`s-labs/s-vocab/`).
+    - **Cổng Portal S-LABS** (`/`): Cập nhật nhận diện **S-LABS** và liên kết các nhánh.
+  - **Bộ Icon Vector 2D & PWA Safe-Zone (`s-labs/`)**: Hoàn thiện React components (`SLabsIcons.jsx`), SVG lục giác 512x512 nền trong suốt và PNG 180/192/512 nền `#111317` vùng an toàn 68% cho iOS/Android.
+  - **Đồng bộ số hiệu phiên bản v4.9.7 cho toàn bộ hệ sinh thái**: Portal, S-Note, S-Pad, S-Vocab, `version.json` và Service Worker Cache `schooldb-v4.9.7`.
+
+### 🚀 Phiên bản v4.9.6
 * **Nâng Cấp School Vocab Pocket (`/school/vocab` & `/school/eb`): Tách Riêng Kho Cá Nhân & Lộ Trình IELTS 6.5 + HIL**:
   - **Phân tách 2 mục rõ ràng**: Tách biệt hoàn toàn giữa **Kho của tôi** và **Lộ trình IELTS 6.5 + HIL** (80 từ vựng theo Tuần 1–4, hỗ trợ lọc theo từng tuần và phiên học nhanh 5 phút).
   - **Đồng bộ số hiệu phiên bản v4.9.6 cho toàn bộ hệ sinh thái**: Portal, School (`/school`), Water (`/water`), Mini Note (`/mini`), School Vocab (`/school/vocab`), `version.json` và Service Worker Cache `schooldb-v4.9.6`.
@@ -472,4 +482,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.6).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.7).*

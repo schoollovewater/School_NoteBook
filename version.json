@@ -1,5 +1,5 @@
 {
-  "version": "4.9.6",
-  "updatedAt": "2026-12-08",
-  "notes": "Tách riêng 2 mục Kho của tôi và Lộ trình IELTS 6.5 + HIL (80 từ Tuần 1-4, lọc tuần, phiên học nhanh 5 phút) trên /school/vocab"
+  "version": "4.9.7",
+  "updatedAt": "2026-12-09",
+  "notes": "Chuẩn hóa nhận diện hệ sinh thái S-LABS (S-Note, S-Pad, S-Vocab) với bộ icon SVG/PNG và manifest PWA mới"
 }
