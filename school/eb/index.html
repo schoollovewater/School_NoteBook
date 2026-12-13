@@ -29,8 +29,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.8"></script>
-    <script src="shared/ai-service.js?v=4.9.8"></script>
+    <script src="shared/note-schema.js?v=4.9.9"></script>
+    <script src="shared/ai-service.js?v=4.9.9"></script>
 
     <style>
         :root {
@@ -1091,7 +1091,7 @@
                     <img src="/s-labs/s-vocab/icon-192.png" alt="S-Vocab" style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
                     <div class="brand-title">
                         <h1>
-                            S-Vocab <span class="brand-badge">v4.9.8</span>
+                            S-Vocab <span class="brand-badge">v4.9.9</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
@@ -1945,6 +1945,11 @@
             if (progressEl) {
                 progressEl.textContent = `${currentIndex + 1} / ${activeDeck.length}`;
             }
+
+            // Tải trước âm thanh thẻ hiện tại + 2 thẻ kế tiếp để bấm loa phát ngay 0ms delay
+            if (typeof prefetchAroundCurrentCard === 'function') {
+                prefetchAroundCurrentCard();
+            }
         }
 
         function playCurrentFullformAudio() {
@@ -1992,14 +1997,22 @@
             showToast('🔀 Đã xáo trộn thứ tự từ vựng');
         }
 
-        // --- BULLETPROOF MEDIA AUDIO SYSTEM (IOS SILENT-MODE BYPASS, ANDROID & DESKTOP) ---
-        // Phát MP3 thật qua HTML5 <audio> (/api/tts hỗ trợ HTTP 206 Range) để iPhone phát qua kênh
-        // Media Playback (giống YouTube — vượt qua nút gạt im lặng) và fallback Web Speech khi offline.
+        // --- INSTANT ZERO-DELAY MEDIA AUDIO SYSTEM (PREFETCH + BLOB/CACHE + IOS SILENT-MODE BYPASS) ---
+        // 1) Prefetch thẻ hiện tại + 2 thẻ kế tiếp vào RAM (blob:) & Cache Storage (school-tts-cache-v1)
+        //    → bấm loa phát tức thì (~15ms), bỏ qua hoàn toàn độ trễ mạng & Range probe của iOS Safari.
+        // 2) Phát MP3 thật qua HTML5 <audio> → iPhone chạy kênh Media Playback (vượt nút gạt im lặng).
+        // 3) Fallback sang Web Speech API khi mất mạng và chưa có trong cache.
         const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const TTS_DISK_CACHE_NAME = 'school-tts-cache-v1';
+        const MAX_RAM_AUDIO_CACHE = 120;
+
         const sharedAudio = new Audio();
         sharedAudio.setAttribute('playsinline', '');
         sharedAudio.playsInline = true;
         sharedAudio.preload = 'auto';
+
+        const audioBlobCache = new Map();   // cleanText.toLowerCase() -> blobUrl
+        const audioInFlight = new Map();    // cleanText.toLowerCase() -> Promise<blobUrl|null>
 
         let currentUtterance = null;
         let audioUnlocked = false;
@@ -2007,6 +2020,114 @@
         let audioPlayToken = 0;
         let audioFallbackTimer = null;
         let cachedEnVoice = null;
+
+        function normalizeTtsText(text) {
+            return String(text || '').replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function setRamBlobCache(key, blobUrl) {
+            if (audioBlobCache.has(key)) {
+                const old = audioBlobCache.get(key);
+                if (old !== blobUrl) {
+                    try { URL.revokeObjectURL(old); } catch (e) {}
+                }
+                audioBlobCache.delete(key);
+            } else if (audioBlobCache.size >= MAX_RAM_AUDIO_CACHE) {
+                const oldestKey = audioBlobCache.keys().next().value;
+                if (oldestKey !== undefined) {
+                    const oldUrl = audioBlobCache.get(oldestKey);
+                    audioBlobCache.delete(oldestKey);
+                    if (oldUrl && sharedAudio.src !== oldUrl) {
+                        try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+                    }
+                }
+            }
+            audioBlobCache.set(key, blobUrl);
+        }
+
+        function getRamBlobCache(key) {
+            if (!audioBlobCache.has(key)) return null;
+            const url = audioBlobCache.get(key);
+            audioBlobCache.delete(key);
+            audioBlobCache.set(key, url);
+            return url;
+        }
+
+        function prefetchAudio(rawText) {
+            const cleanText = normalizeTtsText(rawText);
+            if (!cleanText || location.protocol === 'file:') return Promise.resolve(null);
+
+            const key = cleanText.toLowerCase();
+            const existing = getRamBlobCache(key);
+            if (existing) return Promise.resolve(existing);
+            if (audioInFlight.has(key)) return audioInFlight.get(key);
+
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
+            const task = (async () => {
+                try {
+                    // 1. Kiểm tra Cache Storage trên máy trước (tức thì ~2ms, chạy cả khi offline!)
+                    let diskCache = null;
+                    if ('caches' in window) {
+                        try {
+                            diskCache = await caches.open(TTS_DISK_CACHE_NAME);
+                            const cachedRes = await diskCache.match(ttsPath);
+                            if (cachedRes && cachedRes.ok) {
+                                const blob = await cachedRes.blob();
+                                if (blob && blob.size > 64) {
+                                    const blobUrl = URL.createObjectURL(blob);
+                                    setRamBlobCache(key, blobUrl);
+                                    return blobUrl;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    // 2. Chưa có trên máy -> tải từ /api/tts khi online
+                    if (!navigator.onLine) return null;
+                    const res = await fetch(ttsPath, { credentials: 'same-origin' });
+                    if (!res || !res.ok) return null;
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (!ct.includes('audio') && !ct.includes('mpeg') && !ct.includes('octet-stream')) return null;
+
+                    if (diskCache) {
+                        try { diskCache.put(ttsPath, res.clone()).catch(() => {}); } catch (e) {}
+                    }
+
+                    const blob = await res.blob();
+                    if (!blob || blob.size <= 64) return null;
+
+                    const blobUrl = URL.createObjectURL(blob);
+                    setRamBlobCache(key, blobUrl);
+                    return blobUrl;
+                } catch (e) {
+                    return null;
+                } finally {
+                    audioInFlight.delete(key);
+                }
+            })();
+
+            audioInFlight.set(key, task);
+            return task;
+        }
+
+        function prefetchAroundCurrentCard() {
+            if (!activeDeck || activeDeck.length === 0) return;
+            const cur = activeDeck[currentIndex];
+            if (cur) {
+                if (cur.word) prefetchAudio(cur.word);
+                if (cur.fullform) prefetchAudio(cur.fullform);
+                if (cur.example) prefetchAudio(cur.example);
+            }
+            if (activeDeck.length > 1) {
+                const next1 = activeDeck[(currentIndex + 1) % activeDeck.length];
+                if (next1 && next1.word) prefetchAudio(next1.word);
+                if (next1 && next1.fullform) prefetchAudio(next1.fullform);
+            }
+            if (activeDeck.length > 2) {
+                const next2 = activeDeck[(currentIndex + 2) % activeDeck.length];
+                if (next2 && next2.word) prefetchAudio(next2.word);
+            }
+        }
 
         function ensureMediaAudioSession() {
             if ('audioSession' in navigator) {
@@ -2144,30 +2265,31 @@
             }
         }
 
-        // 4. Phát âm chuẩn: Ưu tiên MP3 Media Audio (/api/tts) → vượt nút gạt im lặng iPhone
+        // 4. Phát âm tức thì: Ưu tiên Blob RAM đã tải sẵn (0ms) → stream /api/tts → fallback Web Speech
         function playWordAudio(text, onEndCallback = null) {
-            if (!text) {
-                if (onEndCallback) onEndCallback();
-                return;
-            }
-
-            const cleanText = text.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+            const cleanText = normalizeTtsText(text);
             if (!cleanText) {
                 if (onEndCallback) onEndCallback();
                 return;
             }
 
+            const wasUnlocked = audioUnlocked;
             stopAllAudio();
             const token = audioPlayToken;
             ensureMediaAudioSession();
             audioUnlocked = true;
 
-            const canUseProxyAudio = navigator.onLine && location.protocol !== 'file:';
-            if (canUseProxyAudio) {
+            const key = cleanText.toLowerCase();
+            const cachedBlobUrl = getRamBlobCache(key);
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
+
+            const startMediaPlayback = (srcUrl, isBlobUrl) => {
+                if (token !== audioPlayToken) return;
                 const rate = speechSpeed || 1.0;
-                const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
-                let absoluteUrl = ttsPath;
-                try { absoluteUrl = new URL(ttsPath, window.location.href).href; } catch (e) {}
+                let absoluteUrl = srcUrl;
+                if (!isBlobUrl) {
+                    try { absoluteUrl = new URL(srcUrl, window.location.href).href; } catch (e) {}
+                }
 
                 let settled = false;
                 const clearFallbackTimer = () => {
@@ -2209,6 +2331,9 @@
                     if (onEndCallback) setTimeout(onEndCallback, 60);
                 };
                 sharedAudio.onerror = () => {
+                    if (isBlobUrl) {
+                        audioBlobCache.delete(key);
+                    }
                     fallbackToSpeech('audio element error');
                 };
 
@@ -2216,13 +2341,15 @@
                     if (sharedAudio.src === absoluteUrl && sharedAudio.readyState >= 2 && !sharedAudio.error) {
                         sharedAudio.currentTime = 0;
                     } else {
-                        sharedAudio.src = ttsPath;
+                        sharedAudio.src = srcUrl;
                     }
 
-                    // Nếu mạng chập chờn quá 4.5s chưa bắt đầu phát, tự động chuyển sang giọng offline
-                    audioFallbackTimer = setTimeout(() => {
-                        fallbackToSpeech('network timeout');
-                    }, 4500);
+                    // Nếu mạng chập chờn quá 3.5s chưa bắt đầu phát, tự động chuyển sang giọng offline
+                    if (!isBlobUrl) {
+                        audioFallbackTimer = setTimeout(() => {
+                            fallbackToSpeech('network timeout');
+                        }, 3500);
+                    }
 
                     const playPromise = sharedAudio.play();
                     if (playPromise && typeof playPromise.catch === 'function') {
@@ -2232,14 +2359,55 @@
                             fallbackToSpeech(err && err.message ? err.message : err);
                         });
                     }
-                    return;
                 } catch (err) {
                     fallbackToSpeech(err);
-                    return;
                 }
+            };
+
+            // Nhánh 1 (nhanh nhất - 0ms delay): Đã có Blob MP3 trong RAM (kể cả khi đang offline!)
+            if (cachedBlobUrl) {
+                startMediaPlayback(cachedBlobUrl, true);
+                return;
             }
 
-            // Ngoại tuyến (Offline) hoặc mở trực tiếp file://
+            // Nhánh 2: Nếu đang prefetch sẵn và audio đã mở khóa trên iOS → chờ nối luôn promise đang tải (không gọi trùng 2 request)
+            if (wasUnlocked && audioInFlight.has(key)) {
+                audioInFlight.get(key).then((blobUrl) => {
+                    if (token !== audioPlayToken) return;
+                    if (blobUrl) {
+                        startMediaPlayback(blobUrl, true);
+                    } else if (navigator.onLine && location.protocol !== 'file:') {
+                        startMediaPlayback(ttsPath, false);
+                    } else {
+                        speakWithWebSpeech(cleanText, onEndCallback, token);
+                    }
+                });
+                return;
+            }
+
+            // Nhánh 3: Chưa có trong RAM → phát ngay đồng bộ qua /api/tts (đồng thời lưu cache ngầm cho lần sau)
+            if (navigator.onLine && location.protocol !== 'file:') {
+                startMediaPlayback(ttsPath, false);
+                setTimeout(() => {
+                    if (!audioBlobCache.has(key)) prefetchAudio(cleanText);
+                }, 250);
+                return;
+            }
+
+            // Nhánh 4 (Offline nhưng có thể đã từng lưu trong Cache Storage của máy từ lần học trước)
+            if (location.protocol !== 'file:' && 'caches' in window) {
+                prefetchAudio(cleanText).then((blobUrl) => {
+                    if (token !== audioPlayToken) return;
+                    if (blobUrl) {
+                        startMediaPlayback(blobUrl, true);
+                    } else {
+                        speakWithWebSpeech(cleanText, onEndCallback, token);
+                    }
+                });
+                return;
+            }
+
+            // Nhánh cuối: Fallback Web Speech API
             speakWithWebSpeech(cleanText, onEndCallback, token);
         }
 
@@ -2441,6 +2609,9 @@
             // Chọn 1 câu hỏi ngẫu nhiên
             const qIdx = Math.floor(Math.random() * quizSource.length);
             currentQuizItem = quizSource[qIdx];
+            if (currentQuizItem && currentQuizItem.word && typeof prefetchAudio === 'function') {
+                prefetchAudio(currentQuizItem.word);
+            }
 
             const wordEl = document.getElementById('quiz-word');
             const ipaEl = document.getElementById('quiz-ipa');
@@ -3146,7 +3317,7 @@
         }
 
         // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
-        const APP_VERSION = '4.9.8';
+        const APP_VERSION = '4.9.9';
         let swRegistrationRef = null;
         let lastVersionCheckAt = 0;
         let vocabSyncInProgress = false;
@@ -3236,7 +3407,9 @@
                 if ('caches' in window) {
                     const keys = await caches.keys();
                     for (const key of keys) {
-                        await caches.delete(key);
+                        if (key !== TTS_DISK_CACHE_NAME) {
+                            await caches.delete(key);
+                        }
                     }
                 }
             } catch (e) {

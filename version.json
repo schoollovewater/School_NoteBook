@@ -1,5 +1,5 @@
 {
-  "version": "4.9.8",
-  "updatedAt": "2026-12-09",
-  "notes": "Áp dụng bộ logo chính thức S-LABS (S-Note, S-Pad, S-Vocab) và sửa toàn bộ tên/avatar ghi đè trong JS/HTML"
+  "version": "4.9.9",
+  "updatedAt": "2026-12-13",
+  "notes": "Tăng tốc phát âm S-Vocab tức thì: tải trước (prefetch), lưu cache MP3 trên máy & tăng tốc /api/tts"
 }

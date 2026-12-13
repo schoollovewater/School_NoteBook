@@ -3,7 +3,8 @@
  * Hỗ trợ offline đầy đủ cho cả Sổ tay chính và Mini Note.
  */
 
-const CACHE_NAME = 'schooldb-v4.9.8';
+const CACHE_NAME = 'schooldb-v4.9.9';
+const TTS_CACHE_NAME = 'school-tts-cache-v1';
 
 const PRECACHE_URLS = [
     '/',
@@ -23,10 +24,10 @@ const PRECACHE_URLS = [
     '/school/vocab/index.html',
     '/school/eb',
     '/school/eb/index.html',
-    '/styles.css?v=4.9.8',
-    '/app.js?v=4.9.8',
-    '/shared/note-schema.js?v=4.9.8',
-    '/shared/ai-service.js?v=4.9.8',
+    '/styles.css?v=4.9.9',
+    '/app.js?v=4.9.9',
+    '/shared/note-schema.js?v=4.9.9',
+    '/shared/ai-service.js?v=4.9.9',
     '/firebase-config.js',
     '/manifest.json',
     '/manifest-mini.json',
@@ -49,12 +50,12 @@ self.addEventListener('install', (event) => {
     );
 });
 
-// Activate: Xóa các cache cũ
+// Activate: Xóa các cache cũ (giữ lại cache âm thanh phát âm school-tts-cache-v1)
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((keys) => {
             return Promise.all(
-                keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+                keys.filter((key) => key !== CACHE_NAME && key !== TTS_CACHE_NAME).map((key) => caches.delete(key))
             );
         }).then(() => self.clients.claim())
     );
