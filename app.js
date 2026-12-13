@@ -337,6 +337,13 @@ function updateWorkspaceProfileUI() {
         nameEl.textContent = (!savedName || savedName === 'School NoteBook' || savedName === 'Water NoteBook') ? defaultName : savedName;
     }
 
+    const vocabSideLabel = document.getElementById('open-vocab-eb-label');
+    const vocabHeaderLabel = document.getElementById('vocab-mobile-header-label');
+    const vocabHeaderLink = document.getElementById('vocab-mobile-header-link');
+    if (vocabSideLabel) vocabSideLabel.textContent = isWater ? 'W-Vocab (IELTS 6.5) 🎧' : 'S-Vocab (Từ vựng) 🎧';
+    if (vocabHeaderLabel) vocabHeaderLabel.textContent = isWater ? 'W-Vocab IELTS 6.5 🎧' : 'S-Vocab Mobile 🎧';
+    if (vocabHeaderLink) vocabHeaderLink.href = isWater ? '/water/vocab' : '/school/vocab';
+
     if (typeof document !== 'undefined') {
         document.title = isWater ? 'S-Note (Water) 💧 — Sổ tay & Từ vựng' : 'S-Note — Sổ tay học tập & Flashcard';
     }
@@ -2927,6 +2934,13 @@ const app = {
         renderSidebar();
         openPage(page.id);
         showToast('✅ Đã chuyển vào sổ tay');
+    },
+    getVocabMobileUrl: () => {
+        const u = appState ? (appState.currentUser || 'school') : 'school';
+        if (location.protocol === 'file:') {
+            return u === 'water' ? 'water/vocab/index.html' : 'vocab.html';
+        }
+        return u === 'water' ? '/water/vocab' : '/school/vocab';
     },
     openMiniNote: () => {
         const u = appState ? (appState.currentUser || 'school') : 'school';

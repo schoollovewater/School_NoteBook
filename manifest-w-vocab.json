@@ -1,0 +1,46 @@
+{
+  "name": "W-Vocab — IELTS 6.5 Bỏ Túi",
+  "short_name": "W-Vocab",
+  "description": "Nhánh từ vựng IELTS 6.5 bỏ túi của Water: lộ trình 80 từ chuẩn Band 6.5–7.0, lật thẻ 3D, chế độ đi đường rảnh tay tự động đọc, quiz phản xạ, chạy offline 100%.",
+  "id": "/water/vocab",
+  "start_url": "/water/vocab",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/s-labs/s-vocab/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/s-labs/s-vocab/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lộ trình IELTS 6.5",
+      "short_name": "IELTS 6.5",
+      "description": "Học 80 từ vựng IELTS 6.5 cốt lõi",
+      "url": "/water/vocab#ielts"
+    },
+    {
+      "name": "Chế độ Đi Đường",
+      "short_name": "Đi đường",
+      "description": "Tự động phát âm và đọc từ vựng rảnh tay",
+      "url": "/water/vocab#walk"
+    },
+    {
+      "name": "Quiz Trắc Nghiệm",
+      "short_name": "Quiz",
+      "description": "Luyện phản xạ từ vựng IELTS 6.5",
+      "url": "/water/vocab#quiz"
+    }
+  ]
+}

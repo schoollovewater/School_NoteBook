@@ -3,7 +3,7 @@
  * Hỗ trợ offline đầy đủ cho cả Sổ tay chính và Mini Note.
  */
 
-const CACHE_NAME = 'schooldb-v4.9.10';
+const CACHE_NAME = 'schooldb-v4.10.0';
 const TTS_CACHE_NAME = 'school-tts-cache-v1';
 
 const PRECACHE_URLS = [
@@ -24,14 +24,17 @@ const PRECACHE_URLS = [
     '/school/vocab/index.html',
     '/school/eb',
     '/school/eb/index.html',
-    '/styles.css?v=4.9.10',
-    '/app.js?v=4.9.10',
-    '/shared/note-schema.js?v=4.9.10',
-    '/shared/ai-service.js?v=4.9.10',
+    '/water/vocab',
+    '/water/vocab/index.html',
+    '/styles.css?v=4.10.0',
+    '/app.js?v=4.10.0',
+    '/shared/note-schema.js?v=4.10.0',
+    '/shared/ai-service.js?v=4.10.0',
     '/firebase-config.js',
     '/manifest.json',
     '/manifest-mini.json',
     '/manifest-vocab.json',
+    '/manifest-w-vocab.json',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
     'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css',
@@ -124,6 +127,9 @@ self.addEventListener('fetch', (event) => {
                 // Nếu người dùng đang điều hướng tới trang web và mất mạng
                 if (request.mode === 'navigate') {
                     const reqUrl = request.url.toLowerCase();
+                    if (reqUrl.includes('/water/vocab')) {
+                        return caches.match('/water/vocab/index.html');
+                    }
                     if (reqUrl.includes('/school/vocab') || reqUrl.includes('/school/eb') || reqUrl.includes('/vocab')) {
                         return caches.match('/vocab.html').then(res => res || caches.match('./vocab.html'));
                     }

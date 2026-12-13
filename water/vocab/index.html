@@ -1,0 +1,3683 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script>
+        if (location.protocol.startsWith('http')) {
+            document.write('<base href="/">');
+        }
+    </script>
+    <title>W-Vocab — IELTS 6.5 Bỏ Túi 🎧</title>
+    <meta name="description" content="Nhánh học từ vựng IELTS 6.5 bỏ túi của Water: lộ trình 80 từ chuẩn Band 6.5–7.0, lật thẻ 3D, chế độ đi đường rảnh tay, quiz phản xạ, chạy offline 100%.">
+    
+    <!-- PWA Manifest & Meta -->
+    <link rel="manifest" href="/manifest-w-vocab.json">
+    <meta name="theme-color" content="#0b1120">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/png" href="/s-labs/s-vocab/favicon-32x32.png">
+    <link rel="icon" type="image/svg+xml" href="/s-labs/s-vocab/favicon.svg">
+    <link rel="apple-touch-icon" href="/s-labs/s-vocab/apple-touch-icon.png">
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="shared/note-schema.js?v=4.10.0"></script>
+    <script src="shared/ai-service.js?v=4.10.0"></script>
+
+    <style>
+        :root {
+            --bg-base: #0b1120;
+            --bg-surface: #131c31;
+            --bg-elevated: #1e293b;
+            --bg-card: rgba(30, 41, 59, 0.75);
+            --border: rgba(255, 255, 255, 0.1);
+            --border-strong: rgba(255, 255, 255, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.35);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.3);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.3);
+        }
+
+        :root[data-theme="light"] {
+            --bg-base: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-elevated: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --border: rgba(0, 0, 0, 0.1);
+            --border-strong: rgba(0, 0, 0, 0.2);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.2);
+            --success: #059669;
+            --success-glow: rgba(5, 150, 105, 0.2);
+            --warning: #d97706;
+            --warning-glow: rgba(217, 119, 6, 0.2);
+            --danger: #dc2626;
+            --danger-glow: rgba(220, 38, 38, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Container & Ambient Background */
+        .app-wrapper {
+            max-width: 520px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--bg-base);
+            box-shadow: 0 0 50px rgba(0,0,0,0.4);
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.8;
+            filter: blur(40px);
+        }
+
+        /* Sticky Header Container */
+        .app-header-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding-top: env(safe-area-inset-top, 0px);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 52px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back-hub {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .btn-back-hub:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .brand-title {
+            display: flex;
+            flex-direction: column;
+        }
+        .brand-title h1 {
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: -0.2px;
+        }
+        .brand-badge {
+            background: linear-gradient(135deg, #06b6d4, #10b981);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon-top {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-icon-top:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+        .btn-icon-top {
+            position: relative;
+        }
+        .btn-icon-top.is-syncing i {
+            animation: spin360 0.85s linear infinite;
+            color: var(--accent);
+        }
+        .btn-icon-top .update-dot {
+            display: none;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 0 2px var(--bg-elevated);
+        }
+        .btn-icon-top.has-update .update-dot {
+            display: block;
+        }
+        @keyframes spin360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Navigation Mode Tabs */
+        .mode-nav {
+            display: flex;
+            padding: 0 14px 10px;
+            gap: 6px;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 8px 0;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mode-btn.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        /* Stats & Filter Bar */
+        .stats-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 0 2px;
+        }
+        .stats-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .scope-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .scope-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+        .scope-pill.active[data-scope="all"] {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.6);
+            color: #60a5fa;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
+        }
+        .scope-pill.active[data-scope="learning"] {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.65);
+            color: #fbbf24;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+        }
+        .scope-pill.active[data-scope="mastered"] {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.6);
+            color: #34d399;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        }
+        .tag-pill-select {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* ============================================================
+           FLASHCARD 3D COMPONENT (OPTIMIZED FOR 1-HAND MOBILE)
+           ============================================================ */
+        .flashcard-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            perspective: 1200px;
+            position: relative;
+            margin-bottom: 16px;
+            min-height: 380px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Swipe Drag Animation Classes */
+        .flashcard.swiping {
+            transition: none;
+        }
+        .flashcard.swipe-mastered {
+            border-color: var(--success) !important;
+            box-shadow: 0 0 30px var(--success-glow) !important;
+        }
+        .flashcard.swipe-learning {
+            border-color: var(--warning) !important;
+            box-shadow: 0 0 30px var(--warning-glow) !important;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 24px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .card-face-back {
+            transform: rotateY(180deg);
+            background: var(--bg-surface);
+            border-color: var(--accent);
+        }
+
+        .card-face-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-category-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-elevated);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .card-status-indicator {
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .status-mastered { color: var(--success); }
+        .status-learning { color: var(--warning); }
+
+        /* Front Word Center */
+        .card-word-center {
+            text-align: center;
+            margin: auto 0;
+            padding: 10px 0;
+        }
+        .card-main-word {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+        .card-phonetic-ipa {
+            font-family: 'Fira Code', monospace;
+            font-size: 15px;
+            color: var(--accent);
+            background: rgba(59, 130, 246, 0.12);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        .btn-audio-hero {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-size: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px var(--accent-glow);
+            transition: transform 0.15s, background 0.15s;
+            margin: 0 auto;
+        }
+        .btn-audio-hero:active {
+            transform: scale(0.92);
+        }
+
+        .card-touch-hint {
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* Back Card Body */
+        .card-back-body {
+            margin: auto 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+        }
+        .back-meaning-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .back-meaning-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+        .back-example-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            padding: 12px;
+            border-radius: 12px;
+        }
+        .back-example-en {
+            font-size: 14px;
+            font-style: italic;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        .back-example-listen {
+            font-size: 12px;
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+           THUMB ZONE CONTROLS (NỬA DƯỚI MÀN HÌNH DỄ THAO TÁC 1 TAY)
+           ============================================================ */
+        .thumb-controls {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: env(safe-area-inset-bottom, 16px);
+            z-index: 30;
+        }
+
+        .btn-thumb {
+            height: 60px;
+            border-radius: 18px;
+            border: none;
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+        }
+        .btn-thumb:active {
+            transform: scale(0.96);
+        }
+
+        .btn-thumb-learning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .btn-thumb-mastered {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        /* Hands-Free Walk Button (Center Big Round Button) */
+        .btn-walk-mode {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.4);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        .btn-walk-mode:active {
+            transform: scale(0.92);
+        }
+        .btn-walk-mode.active {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            animation: pulseWalk 1.6s infinite;
+        }
+        @keyframes pulseWalk {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .walk-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+        }
+
+        /* Walk Mode Overlay Banner */
+        .walk-mode-status {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #a5b4fc;
+        }
+        .walk-mode-status.active {
+            display: flex;
+        }
+
+        /* Auxiliary Controls Strip */
+        .aux-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 4px 0 10px;
+        }
+        .btn-aux {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+        .btn-aux:hover {
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+        }
+
+        /* ============================================================
+           QUIZ VIEW (PHẢN XẠ NHANH 4 ĐÁP ÁN)
+           ============================================================ */
+        .quiz-view {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+        .quiz-view.active {
+            display: flex;
+        }
+
+        .quiz-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: 24px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        }
+        .quiz-question-word {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .quiz-question-ipa {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .quiz-btn {
+            position: relative;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .quiz-btn * {
+            pointer-events: none;
+        }
+        .quiz-btn:active {
+            transform: scale(0.98);
+        }
+        .quiz-btn.correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+        }
+        .quiz-btn.wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+        }
+
+        .quiz-streak-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            padding: 0 6px;
+        }
+
+        /* ============================================================
+           LIST VIEW (DANH SÁCH & TÌM KIẾM TỪ)
+           ============================================================ */
+        .list-view {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+        .list-view.active {
+            display: flex;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border-radius: 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .vocab-list-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            max-height: calc(100vh - 220px);
+            max-height: calc(100dvh - 220px);
+            padding-bottom: 40px;
+        }
+
+        .vocab-list-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .vocab-list-card-left {
+            flex: 1;
+            min-width: 0;
+        }
+        .vocab-list-word {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .vocab-list-ipa {
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--accent);
+        }
+        .vocab-list-meaning {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vocab-list-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-list-audio {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-elevated);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Modal Quick Add Word */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-sheet {
+            width: 100%;
+            max-width: 520px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px 20px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            animation: slideUpSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUpSheet {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h3 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .form-input {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--accent);
+        }
+        .btn-submit-word {
+            background: var(--accent);
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        /* PWA Install Banner */
+        .install-pwa-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2));
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 14px;
+            padding: 10px 14px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .install-pwa-banner.active {
+            display: flex;
+        }
+        .install-pwa-text {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .btn-install-pwa {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Update Available Notification Banner */
+        .update-notify-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.22));
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            border-radius: 14px;
+            padding: 10px 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.16);
+        }
+        .update-notify-banner.active {
+            display: flex;
+        }
+        .update-notify-text {
+            font-size: 12px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        .update-notify-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .update-notify-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-apply-update {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-dismiss-update {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
+        /* Toast Message */
+        .toast {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--success);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 200;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Deck Switcher (2 Mục Tách Biệt: Kho của tôi vs IELTS 6.5 + HIL) */
+        .deck-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 0 14px 8px;
+        }
+        .deck-switch-btn {
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .deck-switch-btn.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(16, 185, 129, 0.18));
+            color: var(--text-primary);
+            border-color: var(--accent);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.18);
+        }
+        .deck-switch-btn.active[data-deck="ielts"] {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.18));
+            border-color: var(--success);
+        }
+
+        /* IELTS Filter & 5-Min Quick Session Bar */
+        .ielts-filter-bar {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .ielts-filter-bar.active {
+            display: flex;
+        }
+        .btn-quick-5m {
+            margin-left: auto;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn-quick-5m:active {
+            transform: scale(0.96);
+        }
+        .back-note-box {
+            display: none;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #fcd34d;
+            line-height: 1.4;
+        }
+        :root[data-theme="light"] .back-note-box {
+            color: #b45309;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+
+    <div class="app-wrapper">
+        <!-- Sticky Header Container -->
+        <header class="app-header-sticky">
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <a href="/water" class="btn-back-hub" title="Về S-Note (Water)">
+                        <i class="ri-arrow-left-s-line"></i>
+                    </a>
+                    <img src="/s-labs/s-vocab/icon-192.png" alt="W-Vocab" style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
+                    <div class="brand-title">
+                        <h1>
+                            W-Vocab <span class="brand-badge">v4.10.0</span>
+                        </h1>
+                        <span class="brand-sub">IELTS 6.5 bỏ túi • Đi đường rảnh tay</span>
+                    </div>
+                </div>
+                <div class="top-bar-actions">
+                    <button type="button" class="btn-icon-top" id="btn-sync-vocab" onclick="syncVocabAndCheckUpdate()" title="Đồng bộ từ vựng Cloud & kiểm tra bản cập nhật mới">
+                        <i class="ri-refresh-line"></i>
+                        <span class="update-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="btn-icon-top" id="btn-open-import" onclick="openImportModal()" title="Nhập danh sách từ vựng hàng loạt kiểu Quizlet">
+                        <i class="ri-file-upload-line"></i>
+                    </button>
+                    <button type="button" class="btn-icon-top" id="btn-theme-toggle" title="Đổi giao diện">
+                        <i class="ri-moon-line"></i>
+                    </button>
+                    <button type="button" class="btn-icon-top" id="btn-open-add" title="Thêm từ mới">
+                        <i class="ri-add-line"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2 Mục Tách Biệt: Kho của tôi vs Lộ trình IELTS + HIL -->
+            <div class="deck-switcher" role="tablist" aria-label="Chọn kho từ vựng">
+                <button type="button" class="deck-switch-btn active" id="deck-btn-personal" data-deck="personal" onclick="switchVocabSection('personal')">
+                    📚 Kho của tôi
+                </button>
+                <button type="button" class="deck-switch-btn" id="deck-btn-ielts" data-deck="ielts" onclick="switchVocabSection('ielts')">
+                    🎯 IELTS 6.5 (80 từ)
+                </button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="mode-nav" aria-label="Chế độ học">
+                <button type="button" class="mode-btn active" id="tab-flashcard" onclick="setMode('flashcard')">
+                    <i class="ri-stack-line"></i> Lật Thẻ
+                </button>
+                <button type="button" class="mode-btn" id="tab-quiz" onclick="setMode('quiz')">
+                    <i class="ri-brain-line"></i> Quiz
+                </button>
+                <button type="button" class="mode-btn" id="tab-list" onclick="setMode('list')">
+                    <i class="ri-list-check-2"></i> Danh Sách
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            <!-- Update Available Banner -->
+            <div class="update-notify-banner" id="update-notify-banner" role="status" aria-live="polite">
+                <div class="update-notify-text">
+                    🚀 <strong id="update-notify-title">Đã có bản cập nhật mới!</strong>
+                    <span class="update-notify-sub" id="update-notify-sub">Nhấn Cập nhật để nhận tính năng & sửa lỗi mới nhất.</span>
+                </div>
+                <div class="update-notify-actions">
+                    <button type="button" class="btn-apply-update" id="btn-apply-update" onclick="applyVocabUpdate()">Cập nhật</button>
+                    <button type="button" class="btn-dismiss-update" onclick="dismissVocabUpdateBanner()" title="Đóng">&times;</button>
+                </div>
+            </div>
+
+            <!-- PWA Install Banner -->
+            <div class="install-pwa-banner" id="pwa-install-banner">
+                <div class="install-pwa-text">
+                    📲 Cài đặt <strong>W-Vocab</strong> vào điện thoại để học mọi lúc mọi nơi!
+                </div>
+                <button type="button" class="btn-install-pwa" id="btn-pwa-install">Cài Ngay</button>
+            </div>
+
+            <!-- Stats & Study Scope Filter Strip (Học Full từ / Chưa nhớ / Đã nhớ) -->
+            <div class="stats-strip">
+                <div class="stats-counter" id="stats-counter-display" role="tablist" aria-label="Phạm vi học từ">
+                    <button type="button" class="scope-pill active" id="scope-btn-all" data-scope="all" onclick="setStudyScope('all')" title="Học toàn bộ từ trong danh sách hiện tại">
+                        📚 Full <strong id="stat-total">0</strong>
+                    </button>
+                    <button type="button" class="scope-pill" id="scope-btn-learning" data-scope="learning" onclick="setStudyScope('learning')" title="Chỉ học các từ chưa nhớ (cần ôn)">
+                        🔄 Chưa nhớ <strong id="stat-learning">0</strong>
+                    </button>
+                    <button type="button" class="scope-pill" id="scope-btn-mastered" data-scope="mastered" onclick="setStudyScope('mastered')" title="Ôn lại các từ đã nhớ">
+                        ✅ Đã nhớ <strong id="stat-mastered">0</strong>
+                    </button>
+                </div>
+                <select class="tag-pill-select" id="tag-filter-select" onchange="onTagFilterChange()">
+                    <option value="all">Tất cả chủ đề</option>
+                    <option value="IELTS_Speaking">🗣️ IELTS Speaking</option>
+                    <option value="IELTS_Writing">✍️ IELTS Writing</option>
+                    <option value="IELTS_Reading">📖 IELTS Reading</option>
+                    <option value="IELTS_Listening">🎧 IELTS Listening</option>
+                    <option value="Acronym">🔤 Cụm từ / Viết tắt</option>
+                    <option value="Other">📝 Từ vựng khác</option>
+                </select>
+            </div>
+
+            <!-- IELTS 6.5 Pure Filter & 5-Min Session -->
+            <div class="ielts-filter-bar" id="ielts-filter-bar">
+                <select class="tag-pill-select" id="ielts-week-select" onchange="onIeltsFilterChange()">
+                    <option value="all">📅 Tất cả Tuần 1–4 (80 từ)</option>
+                    <option value="1">Tuần 1: Work & Education (20 từ)</option>
+                    <option value="2">Tuần 2: Society & Env (20 từ)</option>
+                    <option value="3">Tuần 3: Health & Tech (20 từ)</option>
+                    <option value="4">Tuần 4: Writing Band 7+ (20 từ)</option>
+                </select>
+                <select class="tag-pill-select" id="ielts-domain-select" onchange="onIeltsFilterChange()">
+                    <option value="all">🎯 Tất cả 4 chủ đề IELTS 6.5</option>
+                    <option value="speaking_life">🗣️ Work, Education & Life</option>
+                    <option value="society_env">🌍 Environment & Society</option>
+                    <option value="health_tech">🔬 Health & Technology</option>
+                    <option value="academic_writing">✍️ Academic Writing & Band 7+</option>
+                </select>
+                <button type="button" class="btn-quick-5m" onclick="startQuick5MinSession()" title="Chọn nhanh 10 từ IELTS 6.5 ưu tiên các từ chưa nhớ">
+                    ⚡ Học 5 phút (10 từ)
+                </button>
+            </div>
+
+            <!-- Walk Mode Active Banner -->
+            <div class="walk-mode-status" id="walk-mode-banner">
+                <i class="ri-walk-line"></i>
+                <span>Đang bật Chế độ Đi Đường: Tự động đọc và chuyển thẻ...</span>
+                <button type="button" onclick="stopWalkMode()" style="background:transparent;border:none;color:white;cursor:pointer;margin-left:auto;">
+                    <i class="ri-close-line" style="font-size:18px;"></i>
+                </button>
+            </div>
+
+            <!-- VIEW 1: FLASHCARD (CHÍNH) -->
+            <div id="view-flashcard" class="flashcard-view" style="display: flex; flex-direction: column; flex: 1;">
+                <div class="flashcard-wrapper" id="card-touch-area">
+                    <div class="flashcard" id="main-flashcard" onclick="flipCard()">
+                        <!-- Front Face -->
+                        <div class="card-face card-face-front">
+                            <div class="card-face-header">
+                                <span class="card-category-tag" id="fc-front-tag">💻 TechCommon</span>
+                                <span class="card-status-indicator" id="fc-front-status">
+                                    <i class="ri-time-line"></i> Cần ôn
+                                </span>
+                            </div>
+
+                            <div class="card-word-center">
+                                <!-- Chữ viết tắt (hoặc từ chính) viết TRÊN -->
+                                <div class="card-main-word" id="fc-front-word">Microcontroller</div>
+                                
+                                <!-- Chữ đầy đủ viết DƯỚI khi là từ viết tắt -->
+                                <div id="fc-front-fullform-box" style="display: none; margin-top: 6px; padding: 4px 12px; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px;">
+                                    <div style="font-size: 10px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                                        <span>🇬🇧 FULL FORM</span>
+                                        <button type="button" onclick="event.stopPropagation(); playCurrentFullformAudio()" style="background: none; border: none; color: #93c5fd; cursor: pointer; font-size: 13px; padding: 0 4px;" title="Nghe phát âm dạng đầy đủ">
+                                            <i class="ri-volume-up-line"></i>
+                                        </button>
+                                    </div>
+                                    <div id="fc-front-fullform" style="font-size: 15px; font-weight: 700; color: #f8fafc; margin-top: 2px;"></div>
+                                </div>
+
+                                <!-- Phiên âm mặt trước (dành cho từ thường) -->
+                                <div class="card-phonetic-ipa" id="fc-front-ipa">/ˌmaɪ.kroʊ.kənˈtroʊ.lɚ/</div>
+
+                                <div>
+                                    <button type="button" class="btn-audio-hero" onclick="event.stopPropagation(); playCurrentAudio()" title="Nghe phát âm">
+                                        <i class="ri-volume-up-fill"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card-touch-hint">
+                                <i class="ri-hand-coin-line"></i> Chạm để lật xem nghĩa • Vuốt Trái/Phải để đánh giá
+                            </div>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="card-face card-face-back">
+                            <div class="card-face-header">
+                                <span class="card-category-tag" id="fc-back-tag">💻 TechCommon</span>
+                                <span class="card-status-indicator" id="fc-back-status">
+                                    <i class="ri-time-line"></i> Cần ôn
+                                </span>
+                            </div>
+
+                            <div class="card-back-body">
+                                <!-- Mặt sau: Hiển thị Phiên âm IPA nổi bật cho cả từ viết tắt và từ thường -->
+                                <div id="fc-back-ipa-box" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 8px; padding: 6px 12px;">
+                                    <span style="font-size: 11px; color: #a7f3d0; font-weight: 600;">Phiên âm:</span>
+                                    <span id="fc-back-ipa" style="font-family: monospace; font-size: 15px; font-weight: 700; color: #34d399;"></span>
+                                    <button type="button" onclick="event.stopPropagation(); playCurrentAudio()" style="background: none; border: none; color: #6ee7b7; cursor: pointer; font-size: 14px; padding: 0 4px;" title="Nghe phát âm">
+                                        <i class="ri-volume-up-line"></i>
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <div class="back-meaning-title">Nghĩa tiếng Việt</div>
+                                    <div class="back-meaning-text" id="fc-back-meaning">Vi điều khiển: chip tích hợp bộ xử lý và bộ nhớ</div>
+                                </div>
+
+                                <div class="back-example-box" id="fc-back-example-box">
+                                    <div class="back-example-en" id="fc-back-example">Modern automotive ECUs rely on a high-performance 32-bit microcontroller.</div>
+                                    <div class="back-example-listen" onclick="event.stopPropagation(); playExampleAudio()">
+                                        <i class="ri-volume-up-line"></i> Nghe đọc câu ví dụ
+                                    </div>
+                                </div>
+                                <div class="back-note-box" id="fc-back-note-box">
+                                    <strong>💡 Lưu ý:</strong> <span id="fc-back-note"></span>
+                                </div>
+                            </div>
+
+                            <div class="card-touch-hint">
+                                <i class="ri-repeat-line"></i> Chạm để lật lại mặt trước
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auxiliary Controls (Shuffle, Speed) -->
+                <div class="aux-controls">
+                    <button type="button" class="btn-aux" onclick="shuffleDeck()" title="Trộn ngẫu nhiên danh sách">
+                        <i class="ri-shuffle-line"></i> Trộn thẻ
+                    </button>
+                    <span id="card-progress-indicator" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">
+                        1 / 10
+                    </span>
+                    <button type="button" class="btn-aux" id="btn-toggle-speed" onclick="cycleSpeechSpeed()" title="Tốc độ đọc">
+                        <i class="ri-speed-line"></i> <span id="speed-label">1.0x</span>
+                    </button>
+                </div>
+
+                <!-- Thumb Zone (Nửa Dưới - Thao Tác 1 Tay) -->
+                <div class="thumb-controls">
+                    <button type="button" class="btn-thumb btn-thumb-learning" onclick="markCard(false)">
+                        <i class="ri-close-circle-line" style="font-size: 20px;"></i>
+                        <span>CẦN ÔN</span>
+                    </button>
+
+                    <button type="button" class="btn-walk-mode" id="btn-walk-trigger" onclick="toggleWalkMode()" title="Bật/Tắt chế độ đi đường rảnh tay">
+                        <i class="ri-walk-line" id="walk-icon" style="font-size: 24px;"></i>
+                        <span class="walk-label" id="walk-text">ĐI ĐƯỜNG</span>
+                    </button>
+
+                    <button type="button" class="btn-thumb btn-thumb-mastered" onclick="markCard(true)">
+                        <i class="ri-checkbox-circle-line" style="font-size: 20px;"></i>
+                        <span>ĐÃ NHỚ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: QUIZ TRẮC NGHIỆM -->
+            <div id="view-quiz" class="quiz-view">
+                <div class="quiz-streak-bar">
+                    <span>🔥 Chuỗi đúng: <strong id="quiz-streak" style="color: #f59e0b;">0</strong></span>
+                    <span>Câu: <strong id="quiz-count">1/10</strong></span>
+                </div>
+
+                <div class="quiz-card">
+                    <div id="quiz-tag-badge" style="display: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.35); margin-bottom: 6px;"></div>
+                    <div class="quiz-question-word" id="quiz-word">Concurrency</div>
+                    <div class="quiz-question-ipa" id="quiz-ipa">/kənˈkɝː.ən.si/</div>
+                    <button type="button" class="btn-audio-hero" style="width: 44px; height: 44px; font-size: 20px; margin-bottom: 6px;" onclick="playQuizWordAudio()">
+                        <i class="ri-volume-up-fill"></i>
+                    </button>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Chọn nghĩa tiếng Việt đúng nhất:</p>
+                </div>
+
+                <div class="quiz-options" id="quiz-options-container">
+                    <!-- 4 Option buttons rendered by JS -->
+                </div>
+            </div>
+
+            <!-- VIEW 3: LIST DANH SÁCH & TÌM KIẾM -->
+            <div id="view-list" class="list-view">
+                <div class="search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="text" class="search-input" id="search-vocab-input" placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..." oninput="onSearchInput(event)">
+                </div>
+
+                <div class="vocab-list-items" id="vocab-list-container">
+                    <!-- Items rendered by JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Quick Add Word Modal Sheet -->
+    <div class="modal-overlay" id="add-word-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3>Thêm Từ Vựng Tiếng Anh Mới</h3>
+                <button type="button" class="btn-icon-top" onclick="closeAddModal()">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <!-- Checkbox Là từ viết tắt -->
+            <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(59, 130, 246, 0.08); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.25);">
+                <label style="display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; font-weight: 600; color: #93c5fd; margin: 0;">
+                    <input type="checkbox" id="pocket-is-acronym" onchange="togglePocketAcronymMode(this.checked)" style="width: 15px; height: 15px; cursor: pointer;">
+                    <span>🔤 Là từ viết tắt (Acronym)</span>
+                </label>
+                <button type="button" class="btn-ai-autofill" id="btn-vocab-ai-fill-pocket" onclick="aiService.autoFillVocab()" title="Tự động tra từ, phiên âm, dạng viết tắt và nghĩa bằng Gemini AI" style="font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                    <i class="ri-sparkling-fill"></i> AI Tra từ
+                </button>
+            </div>
+
+            <!-- Ô TỪ VIẾT TẮT ĐẨY LÊN ĐẦU KHI TICK VÀO Ô VIẾT TẮT -->
+            <div class="form-group" id="group-new-acronym" style="display: none;">
+                <label class="form-label">Từ viết tắt (Acronym) (*)</label>
+                <input type="text" class="form-input" id="new-acronym-input" placeholder="Ví dụ: MHU, ECU, OTA, API, CAN...">
+            </div>
+
+            <!-- Ô TỪ CHÍNH / FULL FORM -->
+            <div class="form-group" id="group-new-word">
+                <label class="form-label" id="label-new-word">Từ tiếng Anh (*)</label>
+                <input type="text" class="form-input" id="new-word-input" placeholder="Ví dụ: Marketing, Include, Attract, Resilience..." autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phiên âm IPA</label>
+                <input type="text" class="form-input" id="new-ipa-input" placeholder="Ví dụ: /rɪˈzɪl.jəns/ hoặc /ˌem.eɪtʃˈjuː/">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nghĩa tiếng Việt (*)</label>
+                <input type="text" class="form-input" id="new-meaning-input" placeholder="Ví dụ: Đầu phát đa phương tiện trên ô tô, Kiên cường...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Câu ví dụ</label>
+                <input type="text" class="form-input" id="new-example-input" placeholder="Ví dụ: The system demonstrates high resilience under stress.">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Chủ đề</label>
+                <select class="form-input" id="new-tag-input">
+                    <option value="IELTS_Speaking" selected>🗣️ IELTS Speaking</option>
+                    <option value="IELTS_Writing">✍️ IELTS Writing</option>
+                    <option value="IELTS_Reading">📖 IELTS Reading</option>
+                    <option value="IELTS_Listening">🎧 IELTS Listening</option>
+                    <option value="Acronym">🔤 Cụm từ / Viết tắt</option>
+                    <option value="Other">📝 Khác</option>
+                </select>
+            </div>
+            <button type="button" class="btn-submit-word" onclick="submitNewWord()">
+                <i class="ri-check-line"></i> Lưu Vào Kho Từ Vựng Water
+            </button>
+            <div style="text-align: center; margin-top: 4px;">
+                <button type="button" onclick="closeAddModal(); openImportModal();" style="background: none; border: none; color: #60a5fa; cursor: pointer; font-size: 12.5px; text-decoration: underline; font-weight: 500;">
+                    <i class="ri-file-upload-line"></i> Hoặc Nhập hàng loạt nhiều từ cùng lúc (kiểu Quizlet)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Bulk Import Modal Sheet (Quizlet Style) -->
+    <div class="modal-overlay" id="import-word-modal">
+        <div class="modal-sheet modal-sheet-import">
+            <div class="modal-header">
+                <h3><i class="ri-file-upload-line" style="color: var(--accent);"></i> Nhập Từ Vựng Hàng Loạt (Quizlet)</h3>
+                <button type="button" class="btn-icon-top" onclick="closeImportModal()">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <div class="form-group" style="flex: 1; min-width: 130px;">
+                    <label class="form-label">Phân tách từ & nghĩa</label>
+                    <select class="form-input" id="pocket-import-term-sep" onchange="updatePocketImportPreview()">
+                        <option value="auto" selected>✨ Tự động nhận diện</option>
+                        <option value="dash">Dấu gạch nối ( - )</option>
+                        <option value="tab">Dấu Tab (Excel/Sheets)</option>
+                        <option value="colon">Dấu hai chấm ( : )</option>
+                        <option value="comma">Dấu phẩy ( , )</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 130px;">
+                    <label class="form-label">Chủ đề mặc định</label>
+                    <select class="form-input" id="pocket-import-default-tag" onchange="updatePocketImportPreview()">
+                        <option value="auto" selected>✨ Tự động nhận diện</option>
+                        <option value="IELTS_Speaking">🗣️ IELTS Speaking</option>
+                        <option value="IELTS_Writing">✍️ IELTS Writing</option>
+                        <option value="IELTS_Reading">📖 IELTS Reading</option>
+                        <option value="IELTS_Listening">🎧 IELTS Listening</option>
+                        <option value="Acronym">🔤 Cụm từ / Viết tắt</option>
+                        <option value="Other">📝 Khác</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 130px; display: flex; align-items: flex-end;">
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #93c5fd; cursor: pointer; padding: 6px 8px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 6px; width: 100%; height: 36px;" title="Bật chế độ này khi dán danh sách từ viết tắt">
+                        <input type="checkbox" id="pocket-import-is-acronym" onchange="updatePocketImportPreview()" style="cursor: pointer;">
+                        <span>🔤 Nhập từ viết tắt</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
+                    <label class="form-label" style="margin: 0;">Dán danh sách từ (Word - Meaning...):</label>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button type="button" class="btn-pocket-ai-ipa" id="btn-pocket-ai-ipa" onclick="generatePocketAIPhonetics()" title="Dùng AI tra và điền phiên âm IPA chuẩn cho toàn bộ từ chưa có IPA" style="background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                            <i class="ri-sparkling-fill"></i> ✨ AI Điền IPA
+                        </button>
+                        <button type="button" onclick="pastePocketSampleImport()" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 11px; font-weight: 500;">
+                            📋 Mẫu thử
+                        </button>
+                    </div>
+                </div>
+                <textarea class="form-input" id="pocket-import-raw-text" rows="5" placeholder="Ví dụ từ thường:&#10;Marketing - /'mɑ:kɪtɪŋ/ (n)- Ngành tiếp thị, chiến lược thị trường.&#10;Attract - /ə'trækt/ (v) - Hấp dẫn, lôi cuốn, thu hút khách hàng.&#10;Consume - /kən'sju:m/ (v)- Tiêu thụ, tiêu dùng.&#10;Include /ɪnˈkluːd/ - Bao gồm, chứa đựng&#10;Resilience - [rɪˈzɪl.jəns] - Khả năng phục hồi nhanh&#10;&#10;Hoặc nếu tick chọn 'Nhập từ viết tắt':&#10;MHU - Media Head Unit - /ˌem.eɪtʃˈjuː/ - Đầu phát đa phương tiện trên ô tô&#10;ECU - Electronic Control Unit - Hộp điều khiển điện tử" oninput="updatePocketImportPreview()" style="font-family: monospace; font-size: 12px;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <span id="pocket-import-count" style="font-size: 12px; font-weight: 700; color: #38bdf8;">0 thẻ được phát hiện</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: #60a5fa; cursor: pointer;" title="Tự động dùng Gemini AI tra cứu phiên âm IPA cho các từ chưa có khi nhập">
+                        <input type="checkbox" id="pocket-import-auto-ai-ipa" checked>
+                        <span>✨ Tự tạo IPA bằng AI</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-secondary); cursor: pointer;">
+                        <input type="checkbox" id="pocket-import-skip-dup" checked>
+                        <span>Bỏ từ trùng</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="pocket-import-preview-box" style="max-height: 140px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid var(--border); padding: 8px; font-size: 12px;">
+                <div style="text-align: center; color: var(--text-muted); padding: 12px;">Chưa có dữ liệu xem trước</div>
+            </div>
+
+            <button type="button" class="btn-submit-word" id="btn-pocket-submit-import" onclick="submitPocketBulkImport()" disabled>
+                <i class="ri-download-2-line"></i> Nhập vào Kho Từ Vựng
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast-msg"></div>
+
+    <script>
+        // --- DATA & STATE ---
+        const VOCAB_USER = 'water';
+        const STORAGE_KEY = 'schooldb_water_vocab_items';
+        const LEGACY_KEY = null;
+        const IELTS_STORAGE_KEY = 'schooldb_water_ielts_vocab_v1';
+        const SECTION_PREF_KEY = 'schooldb_water_vocab_active_section';
+        const IELTS_SEED_DATA = [{"id":"w_ielts_w1_1","word":"commute","fullform":"","pos":"verb/noun","phonetic":"/kəˈmjuːt/","meaning":"đi làm / đi học hàng ngày (quãng đường đi lại)","example":"Many city residents commute over an hour each morning by public transport.","note":"Collocation: daily commute / commute to work.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_2","word":"productive","fullform":"","pos":"adj","phonetic":"/prəˈdʌktɪv/","meaning":"năng suất, hiệu quả cao","example":"Studying in a quiet library is usually far more productive than studying in bed.","note":"Trái nghĩa: unproductive (không dùng inproductive).","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_3","word":"drawback","fullform":"","pos":"noun","phonetic":"/ˈdrɔːbæk/","meaning":"nhược điểm, mặt hạn chế","example":"One major drawback of online learning is the lack of face-to-face interaction.","note":"Đồng nghĩa Band 6.5+: disadvantage, shortcoming, limitation.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_4","word":"face-to-face","fullform":"","pos":"adj/adv","phonetic":"/ˌfeɪs tə ˈfeɪs/","meaning":"trực tiếp, mặt đối mặt","example":"Students often remember lessons better through face-to-face discussions.","note":"Dùng để đối lập với online / remote communication.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_5","word":"exhausted","fullform":"","pos":"adj","phonetic":"/ɪɡˈzɔːstɪd/","meaning":"kiệt sức, rất mệt mỏi","example":"After a full week of exams, I felt completely exhausted.","note":"Thay cho 'very tired' để nâng điểm Speaking.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_6","word":"unwind","fullform":"","pos":"verb","phonetic":"/ˌʌnˈwaɪnd/","meaning":"thư giãn, xả hơi sau giờ học/làm","example":"I usually unwind in the evening by listening to acoustic music.","note":"Tự nhiên hơn việc lặp lại từ 'relax' trong Speaking Part 1.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_7","word":"curriculum","fullform":"","pos":"noun","phonetic":"/kəˈrɪkjələm/","meaning":"chương trình giảng dạy","example":"Schools should include financial literacy in the national curriculum.","note":"Số nhiều: curricula hoặc curriculums.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_8","word":"acquire","fullform":"","pos":"verb","phonetic":"/əˈkwaɪə(r)/","meaning":"tiếp thu, đạt được (kiến thức, kỹ năng)","example":"Young children can acquire a second language remarkably quickly.","note":"Collocation: acquire knowledge / practical skills.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_9","word":"extracurricular","fullform":"","pos":"adj","phonetic":"/ˌekstrəkəˈrɪkjələ(r)/","meaning":"ngoại khóa (ngoài giờ học chính)","example":"Extracurricular activities help students build teamwork and confidence.","note":"Collocation: extracurricular clubs / activities.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_10","word":"tuition","fullform":"","pos":"noun","phonetic":"/tjuˈɪʃn/","meaning":"học phí / sự giảng dạy kèm","example":"Rising university tuition fees have discouraged many low-income students.","note":"Collocation: tuition fees / private tuition.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_11","word":"vocational","fullform":"","pos":"adj","phonetic":"/vəʊˈkeɪʃənl/","meaning":"thuộc về đào tạo nghề","example":"Vocational training provides practical skills for immediate employment.","note":"Rất hay dùng trong Writing Task 2 chủ đề University vs Job.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_12","word":"ambitious","fullform":"","pos":"adj","phonetic":"/æmˈbɪʃəs/","meaning":"có tham vọng, nhiều hoài bão","example":"Setting ambitious yet realistic goals keeps learners motivated.","note":"Danh từ: ambition.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_13","word":"deadline","fullform":"","pos":"noun","phonetic":"/ˈdedlaɪn/","meaning":"hạn chót nộp bài / hoàn thành","example":"Good time management makes it easier to meet tight deadlines.","note":"Collocation: meet a deadline / miss a deadline.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_14","word":"multitasking","fullform":"","pos":"noun","phonetic":"/ˌmʌltiˈtɑːskɪŋ/","meaning":"làm nhiều việc cùng lúc","example":"Research shows that constant multitasking actually lowers accuracy.","note":"Động từ: multitask.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_15","word":"flexible","fullform":"","pos":"adj","phonetic":"/ˈfleksəbl/","meaning":"linh hoạt","example":"Flexible working hours allow parents to spend more time with their children.","note":"Danh từ: flexibility.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_16","word":"burnout","fullform":"","pos":"noun","phonetic":"/ˈbɜːnaʊt/","meaning":"sự kiệt sức tinh thần do quá tải","example":"Working excessive overtime often leads to severe burnout.","note":"Collocation: suffer from burnout / prevent burnout.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_17","word":"mentor","fullform":"","pos":"noun/verb","phonetic":"/ˈmentɔː(r)/","meaning":"người cố vấn, người dẫn dắt","example":"Having an experienced mentor accelerates personal and career growth.","note":"Rất tốt cho Speaking Part 2 tả một người có ảnh hưởng.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_18","word":"proficiency","fullform":"","pos":"noun","phonetic":"/prəˈfɪʃnsi/","meaning":"sự thành thạo, trình độ cao","example":"English proficiency opens doors to international scholarships.","note":"Tính từ: proficient in.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_19","word":"fluency","fullform":"","pos":"noun","phonetic":"/ˈfluːənsi/","meaning":"sự trôi chảy, lưu loát","example":"Daily speaking practice gradually builds fluency and confidence.","note":"1 trong 4 tiêu chí chấm điểm IELTS Speaking.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w1_20","word":"self-discipline","fullform":"","pos":"noun","phonetic":"/ˌself ˈdɪsəplɪn/","meaning":"tính tự giác, kỷ luật bản thân","example":"Studying independently requires a high level of self-discipline.","note":"Collocation: develop / maintain self-discipline.","tag":"IELTS_65","week":1,"domain":"speaking_life","status":"learning","user":"water"},{"id":"w_ielts_w2_21","word":"renewable","fullform":"","pos":"adj","phonetic":"/rɪˈnjuːəbl/","meaning":"có thể tái tạo (năng lượng)","example":"Investing in renewable energy is essential to combat climate change.","note":"Collocation: renewable energy / solar and wind power.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_22","word":"emissions","fullform":"","pos":"noun","phonetic":"/ɪˈmɪʃnz/","meaning":"khí thải","example":"Governments must take decisive steps to curb carbon emissions.","note":"Động từ hay đi kèm: reduce / cut / curb emissions.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_23","word":"sustainable","fullform":"","pos":"adj","phonetic":"/səˈsteɪnəbl/","meaning":"bền vững, lâu dài và thân thiện môi trường","example":"Cities need sustainable transport systems to reduce air pollution.","note":"Danh từ: sustainability.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_24","word":"urbanization","fullform":"","pos":"noun","phonetic":"/ˌɜːbənaɪˈzeɪʃn/","meaning":"quá trình đô thị hóa","example":"Rapid urbanization puts enormous pressure on housing and roads.","note":"Từ khóa chủ đề City vs Countryside trong Writing Task 2.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_25","word":"congestion","fullform":"","pos":"noun","phonetic":"/kənˈdʒestʃən/","meaning":"sự tắc nghẽn (giao thông)","example":"Expanding metro networks is an effective way to ease traffic congestion.","note":"Thay cho 'traffic jam' để nâng band Writing.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_26","word":"infrastructure","fullform":"","pos":"noun","phonetic":"/ˈɪnfrəstrʌktʃə(r)/","meaning":"cơ sở hạ tầng","example":"Public funding should prioritize healthcare and transport infrastructure.","note":"Danh từ không đếm được (không thêm -s).","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_27","word":"deforestation","fullform":"","pos":"noun","phonetic":"/ˌdiːˌfɒrɪˈsteɪʃn/","meaning":"nạn phá rừng","example":"Uncontrolled deforestation destroys wildlife habitats and accelerates warming.","note":"Hay gặp trong Reading Passage chủ đề sinh thái.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_28","word":"biodiversity","fullform":"","pos":"noun","phonetic":"/ˌbaɪəʊdaɪˈvɜːsəti/","meaning":"đa dạng sinh học","example":"Protecting tropical rainforests is vital for preserving global biodiversity.","note":"Collocation: loss of biodiversity / protect biodiversity.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_29","word":"contaminate","fullform":"","pos":"verb","phonetic":"/kənˈtæmɪneɪt/","meaning":"làm ô nhiễm, nhiễm bẩn (nguồn nước, đất)","example":"Industrial waste can contaminate rivers and threaten drinking water.","note":"Danh từ: contamination. Học thuật hơn 'pollute'.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_30","word":"conservation","fullform":"","pos":"noun","phonetic":"/ˌkɒnsəˈveɪʃn/","meaning":"sự bảo tồn (thiên nhiên, di sản)","example":"Wildlife conservation programs have saved several endangered species.","note":"Không nhầm với 'conversation' (cuộc trò chuyện).","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_31","word":"comparable","fullform":"","pos":"adj","phonetic":"/ˈkɒmpərəbl/","meaning":"tương đương, có thể so sánh với","example":"Living costs in suburban areas are no longer comparable to a decade ago.","note":"Hay gặp trong câu bẫy Reading True/False/Not Given.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_32","word":"controversial","fullform":"","pos":"adj","phonetic":"/ˌkɒntrəˈvɜːʃl/","meaning":"gây tranh cãi","example":"Congestion charges for private cars remain a controversial policy.","note":"Mở bài Writing Task 2 cực chuẩn: 'remains a controversial issue'.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_33","word":"allocate","fullform":"","pos":"verb","phonetic":"/ˈæləkeɪt/","meaning":"phân bổ (ngân sách, nguồn lực, thời gian)","example":"Governments should allocate more funds to public education.","note":"Collocation: allocate resources/budget to something.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_34","word":"inevitable","fullform":"","pos":"adj","phonetic":"/ɪnˈevɪtəbl/","meaning":"không thể tránh khỏi","example":"Some degree of social change is inevitable in a globalized world.","note":"Trạng từ: inevitably.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_35","word":"crucial","fullform":"","pos":"adj","phonetic":"/ˈkruːʃl/","meaning":"cực kỳ quan trọng, mang tính quyết định","example":"Public awareness plays a crucial role in reducing plastic waste.","note":"Nâng cấp cho 'very important'.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_36","word":"obstacle","fullform":"","pos":"noun","phonetic":"/ˈɒbstəkl/","meaning":"trở ngại, rào cản","example":"High initial cost is the main obstacle to adopting solar panels.","note":"Collocation: overcome an obstacle.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_37","word":"priority","fullform":"","pos":"noun","phonetic":"/praɪˈɒrəti/","meaning":"sự ưu tiên hàng đầu","example":"Affordable housing should be a top priority for local authorities.","note":"Collocation: top priority / give priority to.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_38","word":"affordable","fullform":"","pos":"adj","phonetic":"/əˈfɔːdəbl/","meaning":"giá cả phải chăng, vừa túi tiền","example":"Reliable and affordable public transit reduces car dependency.","note":"Động từ: afford.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_39","word":"demographic","fullform":"","pos":"adj/noun","phonetic":"/ˌdeməˈɡræfɪk/","meaning":"thuộc về nhân khẩu học / nhóm dân số","example":"An ageing population is a major demographic shift in many countries.","note":"Collocation: demographic trend / change.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w2_40","word":"disparity","fullform":"","pos":"noun","phonetic":"/dɪˈspærəti/","meaning":"sự chênh lệch, bất bình đẳng","example":"There is a widening income disparity between urban and rural regions.","note":"Từ Band 7.0+ thay cho 'big gap'.","tag":"IELTS_65","week":2,"domain":"society_env","status":"learning","user":"water"},{"id":"w_ielts_w3_41","word":"deprivation","fullform":"","pos":"noun","phonetic":"/ˌdeprɪˈveɪʃn/","meaning":"sự thiếu hụt (giấc ngủ, dinh dưỡng)","example":"Chronic sleep deprivation seriously harms memory and concentration.","note":"Collocation: sleep deprivation.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_42","word":"cognitive","fullform":"","pos":"adj","phonetic":"/ˈkɒɡnətɪv/","meaning":"thuộc về nhận thức, tư duy","example":"Regular physical exercise helps maintain strong cognitive function.","note":"Collocation: cognitive ability / development.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_43","word":"sedentary","fullform":"","pos":"adj","phonetic":"/ˈsedntri/","meaning":"ít vận động, ngồi nhiều","example":"A sedentary lifestyle increases the risk of heart disease.","note":"Từ tủ cho Writing Task 2 chủ đề Sức khỏe.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_44","word":"obesity","fullform":"","pos":"noun","phonetic":"/əʊˈbiːsəti/","meaning":"bệnh béo phì","example":"Excessive consumption of sugary drinks contributes to childhood obesity.","note":"Tính từ: obese.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_45","word":"immunity","fullform":"","pos":"noun","phonetic":"/ɪˈmjuːnəti/","meaning":"khả năng miễn dịch","example":"A balanced diet and adequate sleep strengthen natural immunity.","note":"Collocation: boost immunity / immune system.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_46","word":"well-being","fullform":"","pos":"noun","phonetic":"/ˌwel ˈbiːɪŋ/","meaning":"sức khỏe thể chất & tinh thần, sự hạnh phúc","example":"Green parks in cities significantly improve residents' mental well-being.","note":"Từ nối chủ đề cực đa năng cho cả Speaking & Writing.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_47","word":"resistance","fullform":"","pos":"noun","phonetic":"/rɪˈzɪstəns/","meaning":"sự kháng cự, sự đề kháng","example":"Overuse of antibiotics has led to growing bacterial resistance.","note":"Động từ: resist.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_48","word":"fluctuate","fullform":"","pos":"verb","phonetic":"/ˈflʌktʃueɪt/","meaning":"dao động lên xuống","example":"Tourist numbers tend to fluctuate sharply across the four seasons.","note":"Từ bắt buộc phải biết cho Writing Task 1 biểu đồ đường.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_49","word":"significant","fullform":"","pos":"adj","phonetic":"/sɪɡˈnɪfɪkənt/","meaning":"đáng kể, rõ rệt","example":"There was a significant rise in smartphone usage between 2015 and 2025.","note":"Trạng từ: significantly.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_50","word":"predominantly","fullform":"","pos":"adv","phonetic":"/prɪˈdɒmɪnəntli/","meaning":"chủ yếu, phần lớn","example":"Young audiences predominantly consume news through social media.","note":"Nâng cấp cho từ 'mainly' / 'mostly'.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_51","word":"substantial","fullform":"","pos":"adj","phonetic":"/səbˈstænʃl/","meaning":"lớn, đáng kể","example":"Modern medicine requires substantial investment in clinical research.","note":"Đồng nghĩa với considerable / significant.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_52","word":"demonstrate","fullform":"","pos":"verb","phonetic":"/ˈdemənstreɪt/","meaning":"chứng minh, thể hiện rõ","example":"Recent studies demonstrate a clear link between diet and mood.","note":"Thay cho 'show' trong bài luận học thuật.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_53","word":"evaluate","fullform":"","pos":"verb","phonetic":"/ɪˈvæljueɪt/","meaning":"đánh giá một cách có hệ thống","example":"Students should learn to evaluate the credibility of online sources.","note":"Danh từ: evaluation.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_54","word":"mitigate","fullform":"","pos":"verb","phonetic":"/ˈmɪtɪɡeɪt/","meaning":"giảm thiểu (rủi ro, tác động tiêu cực)","example":"Preventive healthcare can mitigate the burden on public hospitals.","note":"Collocation: mitigate the negative effects / risks.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_55","word":"integrate","fullform":"","pos":"verb","phonetic":"/ˈɪntɪɡreɪt/","meaning":"tích hợp, lồng ghép","example":"Teachers increasingly integrate digital tools into classroom lessons.","note":"Collocation: integrate A into B.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_56","word":"feasible","fullform":"","pos":"adj","phonetic":"/ˈfiːzəbl/","meaning":"khả thi, thực hiện được","example":"Banning single-use plastics completely may not be immediately feasible.","note":"Danh từ: feasibility.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_57","word":"attribute to","fullform":"","pos":"verb","phonetic":"/əˈtrɪbjuːt tuː/","meaning":"quy cho, cho là do nguyên nhân","example":"Higher life expectancy can be attributed to better sanitation and vaccines.","note":"Hay dùng dạng bị động: be attributed to + Noun.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_58","word":"comprehensive","fullform":"","pos":"adj","phonetic":"/ˌkɒmprɪˈhensɪv/","meaning":"toàn diện, đầy đủ chi tiết","example":"A comprehensive approach is needed to tackle youth unemployment.","note":"Không nhầm với comprehensible (dễ hiểu).","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_59","word":"automation","fullform":"","pos":"noun","phonetic":"/ˌɔːtəˈmeɪʃn/","meaning":"sự tự động hóa","example":"Automation has replaced many repetitive factory jobs while creating new ones.","note":"Chủ đề cực hot trong IELTS Writing & Speaking gần đây.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w3_60","word":"breakthrough","fullform":"","pos":"noun","phonetic":"/ˈbreɪkθruː/","meaning":"bước đột phá lớn","example":"Artificial intelligence has enabled major breakthroughs in early disease detection.","note":"Collocation: make a breakthrough / scientific breakthrough.","tag":"IELTS_65","week":3,"domain":"health_tech","status":"learning","user":"water"},{"id":"w_ielts_w4_61","word":"nevertheless","fullform":"","pos":"adv","phonetic":"/ˌnevəðəˈles/","meaning":"tuy nhiên, dẫu vậy","example":"Studying abroad is expensive; nevertheless, it offers priceless cultural experience.","note":"Thay cho 'but' đầu câu để tăng điểm Coherence & Cohesion.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_62","word":"consequently","fullform":"","pos":"adv","phonetic":"/ˈkɒnsɪkwəntli/","meaning":"do đó, kết quả là","example":"Public libraries lost funding; consequently, several branches had to close.","note":"Từ nối chỉ kết quả chuẩn Band 7.0.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_63","word":"moreover","fullform":"","pos":"adv","phonetic":"/mɔːrˈəʊvə(r)/","meaning":"hơn nữa, thêm vào đó","example":"Moreover, cycling to work reduces both commuting costs and air pollution.","note":"Đặt đầu câu, luôn có dấu phẩy phía sau.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_64","word":"whereas","fullform":"","pos":"conj","phonetic":"/ˌweərˈæz/","meaning":"trong khi đó (so sánh đối lập)","example":"In 2020, 60% used laptops, whereas only 25% preferred tablets.","note":"Cực mạnh cho câu phức đối chiếu trong Task 1 & Task 2.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_65","word":"subsequently","fullform":"","pos":"adv","phonetic":"/ˈsʌbsɪkwəntli/","meaning":"sau đó, tiếp theo đó","example":"The law was introduced in 2018 and subsequently adopted nationwide.","note":"Thay cho 'then' / 'after that' trong văn viết.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_66","word":"perspective","fullform":"","pos":"noun","phonetic":"/pəˈspektɪv/","meaning":"góc nhìn, quan điểm","example":"From an economic perspective, tourism generates thousands of local jobs.","note":"Mở câu Speaking Part 3 & Writing Task 2 cực tự nhiên.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_67","word":"tendency","fullform":"","pos":"noun","phonetic":"/ˈtendənsi/","meaning":"xu hướng, khuynh hướng","example":"Consumers have a growing tendency to shop online rather than in stores.","note":"Cấu trúc: have a tendency to + V.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_68","word":"enhance","fullform":"","pos":"verb","phonetic":"/ɪnˈhɑːns/","meaning":"nâng cao, tăng cường","example":"Learning foreign languages can greatly enhance career prospects.","note":"Thay cho 'make better' / 'improve'.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_69","word":"maintain","fullform":"","pos":"verb","phonetic":"/meɪnˈteɪn/","meaning":"duy trì, giữ vững","example":"It is challenging to maintain a healthy work-life balance in big cities.","note":"Danh từ: maintenance (/ˈmeɪntənəns/).","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_70","word":"consistent","fullform":"","pos":"adj","phonetic":"/kənˈsɪstənt/","meaning":"kiên trì, đều đặn, nhất quán","example":"Consistent daily reading is the fastest way to expand academic vocabulary.","note":"Danh từ: consistency.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_71","word":"efficient","fullform":"","pos":"adj","phonetic":"/ɪˈfɪʃnt/","meaning":"hiệu quả (tiết kiệm thời gian/chi phí)","example":"High-speed trains offer a cleaner and more efficient way to travel.","note":"Phân biệt: efficient (tối ưu nguồn lực) vs effective (đạt mục tiêu).","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_72","word":"collaborate","fullform":"","pos":"verb","phonetic":"/kəˈlæbəreɪt/","meaning":"hợp tác, phối hợp cùng nhau","example":"Countries must collaborate closely to address global climate challenges.","note":"Luôn đi với giới từ 'with' (collaborate with someone).","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_73","word":"clarify","fullform":"","pos":"verb","phonetic":"/ˈklærəfaɪ/","meaning":"làm rõ, giải thích rõ ràng","example":"Could you clarify what you mean by that question?","note":"Rất hữu ích khi cần hỏi lại giám khảo trong Speaking Part 3.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_74","word":"summarize","fullform":"","pos":"verb","phonetic":"/ˈsʌməraɪz/","meaning":"tóm tắt, tổng hợp lại","example":"To summarize, both governments and individuals share responsibility.","note":"Chính tả: 1 chữ 'm' (không viết sumary).","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_75","word":"disruption","fullform":"","pos":"noun","phonetic":"/dɪsˈrʌpʃn/","meaning":"sự gián đoạn, xáo trộn","example":"Extreme weather caused widespread disruption to flights and schools.","note":"Động từ: disrupt.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_76","word":"criteria","fullform":"","pos":"noun (pl)","phonetic":"/kraɪˈtɪəriə/","meaning":"các tiêu chí đánh giá","example":"IELTS Writing is assessed based on four official marking criteria.","note":"Số ít là 'criterion' (không thêm -s thành criterias).","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_77","word":"highlight","fullform":"","pos":"verb","phonetic":"/ˈhaɪlaɪt/","meaning":"làm nổi bật, nhấn mạnh","example":"The bar chart highlights a sharp increase in university enrollment.","note":"Động từ đắt giá cho câu Overview Writing Task 1.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_78","word":"transition","fullform":"","pos":"noun/verb","phonetic":"/trænˈzɪʃn/","meaning":"sự chuyển đổi, bước chuyển tiếp","example":"The transition from high school to university can be challenging.","note":"Collocation: smooth transition / undergo a transition.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_79","word":"implement","fullform":"","pos":"verb","phonetic":"/ˈɪmplɪment/","meaning":"triển khai, thực thi (chính sách, biện pháp)","example":"Strict recycling regulations should be implemented in every major city.","note":"Collocation: implement a policy / measure.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"},{"id":"w_ielts_w4_80","word":"adequate","fullform":"","pos":"adj","phonetic":"/ˈædɪkwət/","meaning":"đầy đủ, đáp ứng yêu cầu","example":"Every child deserves access to adequate nutrition and quality education.","note":"Trái nghĩa: inadequate.","tag":"IELTS_65","week":4,"domain":"academic_writing","status":"learning","user":"water"}];
+
+        let activeSection = 'ielts'; // Mặc định mở ngay lộ trình IELTS 6.5 cho W-Vocab
+        let vocabItems = [];       // Kho của tôi (tự thêm)
+        let ieltsItems = [];       // Lộ trình IELTS 6.5 + HIL (tách biệt)
+        let activeDeck = [];
+        let currentIndex = 0;
+        let isCardFlipped = false;
+        let currentMode = 'flashcard'; // flashcard | quiz | list
+        let activeTag = 'all';
+        let studyScope = 'all'; // 'all' (Học full từ) | 'learning' (Từ chưa nhớ) | 'mastered' (Đã nhớ)
+        try {
+            const savedScope = localStorage.getItem('wvocab_study_scope');
+            if (savedScope === 'all' || savedScope === 'learning' || savedScope === 'mastered') {
+                studyScope = savedScope;
+            }
+        } catch (e) {}
+        let ieltsWeekFilter = 'all';
+        let ieltsDomainFilter = 'all';
+        let quick5MinIds = null;
+        let searchQuery = '';
+
+        function getCurrentCollection() {
+            return activeSection === 'ielts' ? ieltsItems : vocabItems;
+        }
+        let speechSpeed = 1.0;
+        let walkModeActive = false;
+        let walkTimer = null;
+        let currentQuizItem = null;
+        let quizStreak = 0;
+        let quizTotal = 0;
+
+        // --- FIREBASE INIT ---
+        let db = null;
+        if (typeof window.USE_FIREBASE !== 'undefined' && window.USE_FIREBASE && window.firebaseConfig) {
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(window.firebaseConfig);
+                db = firebase.firestore();
+                db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+            } catch (e) { console.warn('Firebase init error:', e); }
+        }
+
+        // --- THEME ---
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+        function applyTheme(th) {
+            currentTheme = th;
+            document.documentElement.setAttribute('data-theme', th);
+            if (themeBtn) themeBtn.innerHTML = th === 'dark' ? '<i class="ri-moon-line"></i>' : '<i class="ri-sun-line"></i>';
+            try { localStorage.setItem('theme', th); } catch (e) {}
+        }
+        applyTheme(currentTheme);
+        themeBtn.onclick = () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+
+        // --- TOAST NOTIFICATION ---
+        const toastEl = document.getElementById('toast-msg');
+        let toastTimeout = null;
+        function showToast(msg) {
+            if (!toastEl) return;
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        // --- LOAD VOCABULARY ---
+        function loadVocab() {
+            let stored = localStorage.getItem(STORAGE_KEY);
+            let parsed = null;
+            if (stored) {
+                try { parsed = JSON.parse(stored); } catch (e) {}
+            }
+            if (parsed && Array.isArray(parsed) && parsed.length > 0) {
+                vocabItems = parsed;
+            } else {
+                // Từ khởi tạo mẫu cho Kho cá nhân Water (IELTS 6.5)
+                vocabItems = [
+                    { id: 'wv1', word: 'Articulate', phonetic: '/ɑːˈtɪkjələt/', meaning: 'diễn đạt rõ ràng, mạch lạc', example: 'She is able to articulate her opinions clearly in IELTS Speaking Part 3.', tag: 'IELTS_Speaking', status: 'learning', user: 'water' },
+                    { id: 'wv2', word: 'Coherent', phonetic: '/kəʊˈhɪərənt/', meaning: 'mạch lạc, chặt chẽ (bài viết/bài nói)', example: 'A coherent essay connects every paragraph smoothly to the thesis.', tag: 'IELTS_Writing', status: 'learning', user: 'water' },
+                    { id: 'wv3', word: 'Paraphrase', phonetic: '/ˈpærəfreɪz/', meaning: 'diễn đạt lại bằng từ ngữ khác cùng nghĩa', example: 'Always paraphrase the essay prompt instead of copying it word for word.', tag: 'IELTS_Writing', status: 'learning', user: 'water' },
+                    { id: 'wv4', word: 'Ubiquitous', phonetic: '/juːˈbɪkwɪtəs/', meaning: 'phổ biến khắp nơi, có mặt ở mọi chỗ', example: 'Smartphones have become ubiquitous in modern university classrooms.', tag: 'IELTS_Reading', status: 'learning', user: 'water' }
+                ];
+                saveVocab();
+            }
+
+            loadIeltsVocab();
+
+            // Khôi phục mục đang chọn hoặc đọc từ URL (?deck=ielts / #ielts)
+            const urlParams = new URLSearchParams(window.location.search);
+            const hashVal = (window.location.hash || '').toLowerCase();
+            if (urlParams.get('deck') === 'ielts' || hashVal === '#ielts') {
+                activeSection = 'ielts';
+            } else {
+                const savedSec = localStorage.getItem(SECTION_PREF_KEY);
+                if (savedSec === 'ielts' || savedSec === 'personal') {
+                    activeSection = savedSec;
+                }
+            }
+            updateSectionUI();
+
+            filterDeck();
+            renderStats();
+            listenFirebase();
+        }
+
+        function loadIeltsVocab() {
+            let stored = localStorage.getItem(IELTS_STORAGE_KEY);
+            let parsed = null;
+            if (stored) {
+                try { parsed = JSON.parse(stored); } catch (e) {}
+            }
+            const statusMap = new Map();
+            if (Array.isArray(parsed)) {
+                parsed.forEach(item => {
+                    if (item && item.id) statusMap.set(item.id, item);
+                });
+            }
+            ieltsItems = IELTS_SEED_DATA.map(seed => {
+                const saved = statusMap.get(seed.id);
+                return saved ? Object.assign({}, seed, { status: saved.status || 'learning', updatedAt: saved.updatedAt || 0 }) : Object.assign({}, seed);
+            });
+            try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) {}
+        }
+
+        function saveIeltsVocab(itemToSync = null) {
+            try {
+                localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems));
+            } catch (e) {}
+            renderStats();
+            if (db && itemToSync && itemToSync.id) {
+                const payload = Object.assign({}, itemToSync, { user: VOCAB_USER, updatedAt: Date.now() });
+                db.collection('ielts_vocab_items').doc(itemToSync.id).set(payload, { merge: true }).catch(() => {});
+            }
+        }
+
+        function updateSectionUI() {
+            const isIelts = activeSection === 'ielts';
+            const btnP = document.getElementById('deck-btn-personal');
+            const btnI = document.getElementById('deck-btn-ielts');
+            if (btnP) btnP.classList.toggle('active', !isIelts);
+            if (btnI) btnI.classList.toggle('active', isIelts);
+
+            const tagSelect = document.getElementById('tag-filter-select');
+            const ieltsBar = document.getElementById('ielts-filter-bar');
+            const btnAdd = document.getElementById('btn-open-add');
+            const btnImport = document.getElementById('btn-open-import');
+
+            if (tagSelect) tagSelect.style.display = isIelts ? 'none' : 'inline-block';
+            if (ieltsBar) ieltsBar.classList.toggle('active', isIelts);
+            if (btnAdd) btnAdd.style.display = isIelts ? 'none' : 'flex';
+            if (btnImport) btnImport.style.display = isIelts ? 'none' : 'flex';
+        }
+
+        function switchVocabSection(section) {
+            if (section !== 'personal' && section !== 'ielts') return;
+            if (activeSection === section) return;
+            stopWalkMode();
+            activeSection = section;
+            quick5MinIds = null;
+            currentIndex = 0;
+            try { localStorage.setItem(SECTION_PREF_KEY, section); } catch (e) {}
+            updateSectionUI();
+            filterDeck();
+            renderStats();
+            if (currentMode === 'quiz') startQuiz();
+            showToast(section === 'ielts' ? '🎯 Đã chuyển sang Lộ trình IELTS 6.5 (80 từ)' : '📚 Đã chuyển sang Kho từ của tôi');
+        }
+
+        function saveVocab(itemToSync = null) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabItems));
+            } catch (e) {}
+
+            renderStats();
+
+            // Broadcast to other tabs (School NoteBook on same device)
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    const bc = new BroadcastChannel('schooldb_channel');
+                    bc.postMessage({ type: 'vocab-updated', count: vocabItems.length, user: VOCAB_USER });
+                    bc.close();
+                }
+            } catch (e) {}
+
+            // Sync to Firestore
+            if (db) {
+                if (itemToSync && itemToSync.id) {
+                    itemToSync.user = VOCAB_USER;
+                    db.collection('vocab_items').doc(itemToSync.id).set(itemToSync, { merge: true }).catch(() => {});
+                }
+            }
+        }
+
+        // --- FIRESTORE REALTIME SYNC ---
+        function listenFirebase() {
+            if (!db) return;
+            db.collection('vocab_items').onSnapshot(snapshot => {
+                let changed = false;
+                snapshot.docs.forEach(doc => {
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
+                    const data = doc.data() || {};
+                    const u = data && data.user;
+                    if (u !== VOCAB_USER) return;
+
+                    const idx = vocabItems.findIndex(i => i.id === doc.id);
+                    if (idx === -1) {
+                        vocabItems.unshift(Object.assign({}, data, { id: doc.id }));
+                        changed = true;
+                    } else if (data.updatedAt && data.updatedAt !== vocabItems[idx].updatedAt) {
+                        vocabItems[idx] = Object.assign({}, vocabItems[idx], data);
+                        changed = true;
+                    }
+                });
+                if (changed && activeSection === 'personal') {
+                    filterDeck();
+                    renderStats();
+                }
+            }, err => console.warn('Vocab sync error:', err));
+
+            // Đồng bộ riêng tiến độ bộ IELTS 6.5 + HIL (tách biệt khỏi vocab_items)
+            db.collection('ielts_vocab_items').onSnapshot(snapshot => {
+                let changed = false;
+                snapshot.docs.forEach(doc => {
+                    if (doc.metadata && doc.metadata.hasPendingWrites) return;
+                    const data = doc.data() || {};
+                    if (data.user !== VOCAB_USER) return;
+                    const idx = ieltsItems.findIndex(i => i.id === doc.id);
+                    if (idx !== -1 && data.status && data.status !== ieltsItems[idx].status) {
+                        ieltsItems[idx].status = data.status;
+                        ieltsItems[idx].updatedAt = data.updatedAt || ieltsItems[idx].updatedAt;
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) {}
+                    if (activeSection === 'ielts') {
+                        filterDeck();
+                        renderStats();
+                    }
+                }
+            }, err => console.warn('IELTS sync error:', err));
+        }
+
+        // --- FILTERING & DECK ---
+        function getTopicScopedCollection() {
+            let filtered = getCurrentCollection();
+            if (activeSection === 'ielts') {
+                if (quick5MinIds) {
+                    filtered = filtered.filter(i => quick5MinIds.has(i.id));
+                } else {
+                    if (ieltsWeekFilter !== 'all') {
+                        filtered = filtered.filter(i => String(i.week) === String(ieltsWeekFilter));
+                    }
+                    if (ieltsDomainFilter !== 'all') {
+                        filtered = filtered.filter(i => i.domain === ieltsDomainFilter);
+                    }
+                }
+            } else {
+                if (activeTag !== 'all') {
+                    filtered = filtered.filter(i => i.tag === activeTag);
+                }
+            }
+            return filtered;
+        }
+
+        function setStudyScope(scope, silent = false) {
+            if (scope !== 'all' && scope !== 'learning' && scope !== 'mastered') return;
+            studyScope = scope;
+            try { localStorage.setItem('wvocab_study_scope', scope); } catch (e) {}
+            currentIndex = 0;
+            filterDeck();
+            if (currentMode === 'quiz') {
+                loadNextQuiz();
+            }
+            if (!silent) {
+                if (scope === 'learning') {
+                    showToast(`🔄 Chế độ học Từ chưa nhớ (${activeDeck.length} từ)`);
+                } else if (scope === 'mastered') {
+                    showToast(`✅ Chế độ ôn Từ đã nhớ (${activeDeck.length} từ)`);
+                } else {
+                    showToast(`📚 Chế độ Học Full từ (${activeDeck.length} từ)`);
+                }
+            }
+        }
+
+        function filterDeck() {
+            let filtered = getTopicScopedCollection();
+
+            if (studyScope === 'learning') {
+                filtered = filtered.filter(i => i.status !== 'mastered');
+            } else if (studyScope === 'mastered') {
+                filtered = filtered.filter(i => i.status === 'mastered');
+            }
+
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase().trim();
+                filtered = filtered.filter(i => 
+                    (i.word && i.word.toLowerCase().includes(q)) || 
+                    (i.meaning && i.meaning.toLowerCase().includes(q)) ||
+                    (i.fullform && i.fullform.toLowerCase().includes(q))
+                );
+            }
+            activeDeck = filtered;
+            if (currentIndex >= activeDeck.length) currentIndex = 0;
+            renderStats();
+            renderCurrentCard();
+            renderList();
+        }
+
+        function onTagFilterChange() {
+            const select = document.getElementById('tag-filter-select');
+            activeTag = select ? select.value : 'all';
+            currentIndex = 0;
+            filterDeck();
+        }
+
+        function onIeltsFilterChange() {
+            quick5MinIds = null;
+            const wSel = document.getElementById('ielts-week-select');
+            const dSel = document.getElementById('ielts-domain-select');
+            ieltsWeekFilter = wSel ? wSel.value : 'all';
+            ieltsDomainFilter = dSel ? dSel.value : 'all';
+            currentIndex = 0;
+            filterDeck();
+        }
+
+        function startQuick5MinSession() {
+            let pool = ieltsItems;
+            if (ieltsWeekFilter !== 'all') {
+                pool = pool.filter(i => String(i.week) === String(ieltsWeekFilter));
+            }
+            if (ieltsDomainFilter !== 'all') {
+                pool = pool.filter(i => i.domain === ieltsDomainFilter);
+            }
+            const learning = pool.filter(i => i.status !== 'mastered').sort(() => Math.random() - 0.5);
+            const mastered = pool.filter(i => i.status === 'mastered').sort(() => Math.random() - 0.5);
+            const picked = [...learning, ...mastered].slice(0, 10).sort(() => Math.random() - 0.5);
+            quick5MinIds = new Set(picked.map(i => i.id));
+            currentIndex = 0;
+            setMode('flashcard');
+            filterDeck();
+            showToast(`⚡ Phiên học nhanh 5 phút: ${picked.length} từ IELTS 6.5 (ưu tiên từ chưa nhớ)`);
+        }
+
+        function renderStats() {
+            const items = getTopicScopedCollection();
+            const total = items.length;
+            const mastered = items.filter(i => i.status === 'mastered').length;
+            const learning = total - mastered;
+
+            const tEl = document.getElementById('stat-total');
+            const mEl = document.getElementById('stat-mastered');
+            const lEl = document.getElementById('stat-learning');
+            if (tEl) tEl.textContent = total;
+            if (mEl) mEl.textContent = mastered;
+            if (lEl) lEl.textContent = learning;
+
+            ['all', 'learning', 'mastered'].forEach(sc => {
+                const btn = document.getElementById(`scope-btn-${sc}`);
+                if (btn) btn.classList.toggle('active', studyScope === sc);
+            });
+        }
+
+        // --- FLASHCARD LOGIC ---
+        const cardEl = document.getElementById('main-flashcard');
+
+        function renderCurrentCard() {
+            if (!cardEl) return;
+            const progressEl = document.getElementById('card-progress-indicator');
+
+            if (activeDeck.length === 0) {
+                const isDoneLearning = studyScope === 'learning' && getTopicScopedCollection().length > 0;
+                const isEmptyMastered = studyScope === 'mastered' && getTopicScopedCollection().length > 0;
+                document.getElementById('fc-front-word').textContent = isDoneLearning
+                    ? '🎉 Đã thuộc hết!'
+                    : (isEmptyMastered ? 'Chưa có từ đã nhớ' : 'Chưa có từ vựng');
+                const frontIpaEl = document.getElementById('fc-front-ipa');
+                if (frontIpaEl) {
+                    frontIpaEl.style.display = 'block';
+                    frontIpaEl.textContent = isDoneLearning
+                        ? 'Bấm "📚 Full" ở trên để ôn lại tất cả'
+                        : (isEmptyMastered ? 'Vuốt phải hoặc bấm Đã nhớ khi học' : '/.../');
+                }
+                const frontFullformBox = document.getElementById('fc-front-fullform-box');
+                if (frontFullformBox) frontFullformBox.style.display = 'none';
+                document.getElementById('fc-front-tag').textContent = isDoneLearning ? 'Hoàn thành' : 'Trống';
+                document.getElementById('fc-back-meaning').textContent = isDoneLearning
+                    ? 'Xuất sắc! Bạn đã nhớ toàn bộ từ trong mục này. Chuyển sang "📚 Full" để ôn lại toàn bộ nhé!'
+                    : (isEmptyMastered ? 'Bạn chưa đánh dấu từ nào là Đã nhớ trong mục này.' : 'Hãy thêm từ vựng mới bằng nút (+) ở góc trên!');
+                document.getElementById('fc-back-example').textContent = '';
+                if (progressEl) progressEl.textContent = '0 / 0';
+                return;
+            }
+
+            const item = activeDeck[currentIndex];
+            isCardFlipped = false;
+            cardEl.classList.remove('is-flipped');
+
+            // Tag text mapping
+            const domainNames = {
+                'speaking_life': 'Work & Life',
+                'society_env': 'Society & Env',
+                'health_tech': 'Health & Tech',
+                'academic_writing': 'Writing Band 7+'
+            };
+            const tagLabels = {
+                'IELTS_Speaking': '🗣️ IELTS Speaking',
+                'IELTS_Writing': '✍️ IELTS Writing',
+                'IELTS_Reading': '📖 IELTS Reading',
+                'IELTS_Listening': '🎧 IELTS Listening',
+                'Acronym': '🔤 Cụm từ / Viết tắt',
+                'IELTS_65': item.week
+                    ? `🎯 IELTS 6.5 • Tuần ${item.week}${domainNames[item.domain] ? ' (' + domainNames[item.domain] + ')' : ''}`
+                    : '🎯 IELTS 6.5',
+                'Other': '📝 Khác'
+            };
+            const tagText = tagLabels[item.tag] || item.tag || 'Khác';
+
+            // Front
+            document.getElementById('fc-front-word').textContent = item.word || '';
+            document.getElementById('fc-front-tag').textContent = tagText;
+
+            // Với từ viết tắt: chữ viết tắt ở TRÊN (fc-front-word), chữ đầy đủ ở DƯỚI (fc-front-fullform), mặt sau là phiên âm và nghĩa
+            const isAcronym = item.tag === 'Acronym' || !!item.fullform;
+            const frontFullformBox = document.getElementById('fc-front-fullform-box');
+            const frontFullformText = document.getElementById('fc-front-fullform');
+            const frontIpaEl = document.getElementById('fc-front-ipa');
+
+            if (isAcronym && item.fullform) {
+                if (frontFullformBox) frontFullformBox.style.display = 'block';
+                if (frontFullformText) frontFullformText.textContent = item.fullform;
+                if (frontIpaEl) frontIpaEl.style.display = 'none';
+            } else {
+                if (frontFullformBox) frontFullformBox.style.display = 'none';
+                if (frontIpaEl) {
+                    frontIpaEl.style.display = 'block';
+                    frontIpaEl.textContent = item.phonetic || '/.../';
+                }
+            }
+
+            const statusFront = document.getElementById('fc-front-status');
+            if (statusFront) {
+                statusFront.className = 'card-status-indicator ' + (item.status === 'mastered' ? 'status-mastered' : 'status-learning');
+                statusFront.innerHTML = item.status === 'mastered' ? '<i class="ri-checkbox-circle-fill"></i> Đã nhớ' : '<i class="ri-time-line"></i> Cần ôn';
+            }
+
+            // Back: Mặt sau là phiên âm và nghĩa
+            document.getElementById('fc-back-tag').textContent = tagText;
+
+            const backIpaBox = document.getElementById('fc-back-ipa-box');
+            const backIpaEl = document.getElementById('fc-back-ipa');
+            if (backIpaBox && backIpaEl) {
+                if (item.phonetic) {
+                    backIpaBox.style.display = 'flex';
+                    backIpaEl.textContent = item.phonetic;
+                } else {
+                    backIpaBox.style.display = 'none';
+                }
+            }
+
+            document.getElementById('fc-back-meaning').textContent = item.meaning || '';
+            document.getElementById('fc-back-example').textContent = item.example || '';
+            const backNoteBox = document.getElementById('fc-back-note-box');
+            const backNoteEl = document.getElementById('fc-back-note');
+            if (backNoteBox && backNoteEl) {
+                if (item.note) {
+                    backNoteBox.style.display = 'block';
+                    backNoteEl.textContent = item.note;
+                } else {
+                    backNoteBox.style.display = 'none';
+                }
+            }
+            const statusBack = document.getElementById('fc-back-status');
+            if (statusBack) {
+                statusBack.className = 'card-status-indicator ' + (item.status === 'mastered' ? 'status-mastered' : 'status-learning');
+                statusBack.innerHTML = item.status === 'mastered' ? '<i class="ri-checkbox-circle-fill"></i> Đã nhớ' : '<i class="ri-time-line"></i> Cần ôn';
+            }
+
+            if (progressEl) {
+                progressEl.textContent = `${currentIndex + 1} / ${activeDeck.length}`;
+            }
+
+            // Tải trước âm thanh thẻ hiện tại + 2 thẻ kế tiếp để bấm loa phát ngay 0ms delay
+            if (typeof prefetchAroundCurrentCard === 'function') {
+                prefetchAroundCurrentCard();
+            }
+        }
+
+        function playCurrentFullformAudio() {
+            if (activeDeck.length === 0) return;
+            const item = activeDeck[currentIndex];
+            if (item && item.fullform) {
+                playWordAudio(item.fullform);
+            }
+        }
+
+        function flipCard() {
+            if (activeDeck.length === 0) return;
+            isCardFlipped = !isCardFlipped;
+            cardEl.classList.toggle('is-flipped', isCardFlipped);
+            if (isCardFlipped) {
+                // Auto read meaning or example if in walk mode
+            }
+        }
+
+        function markCard(isMastered) {
+            if (activeDeck.length === 0) return;
+            const item = activeDeck[currentIndex];
+            item.status = isMastered ? 'mastered' : 'learning';
+            if (activeSection === 'ielts') saveIeltsVocab(item);
+            else saveVocab(item);
+
+            // Haptic vibration feedback
+            if ('vibrate' in navigator) navigator.vibrate(25);
+
+            // Nếu đang ở chế độ lọc "Chưa nhớ" (hoặc "Đã nhớ") và trạng thái vừa đổi rời khỏi bộ lọc:
+            const leavesCurrentScope =
+                (studyScope === 'learning' && isMastered) ||
+                (studyScope === 'mastered' && !isMastered);
+
+            if (leavesCurrentScope) {
+                filterDeck();
+                if (studyScope === 'learning' && activeDeck.length === 0) {
+                    if (walkModeActive) stopWalkMode();
+                    showToast('🎉 Tuyệt vời! Bạn đã nhớ hết toàn bộ từ chưa thuộc!');
+                } else {
+                    showToast(isMastered ? `✅ Đã nhớ: "${item.word}" (còn ${activeDeck.length} từ chưa nhớ)` : `🔄 Đã chuyển "${item.word}" về Cần ôn`);
+                }
+            } else {
+                showToast(isMastered ? `✅ Đã nhớ: "${item.word}"` : `🔄 Cần ôn lại: "${item.word}"`);
+                currentIndex = (currentIndex + 1) % activeDeck.length;
+                renderCurrentCard();
+            }
+        }
+
+        function shuffleDeck() {
+            if (activeDeck.length <= 1) return;
+            for (let i = activeDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeDeck[i], activeDeck[j]] = [activeDeck[j], activeDeck[i]];
+            }
+            currentIndex = 0;
+            renderCurrentCard();
+            showToast('🔀 Đã xáo trộn thứ tự từ vựng');
+        }
+
+        // --- INSTANT ZERO-DELAY MEDIA AUDIO SYSTEM (PREFETCH + BLOB/CACHE + IOS SILENT-MODE BYPASS) ---
+        // 1) Prefetch thẻ hiện tại + 2 thẻ kế tiếp vào RAM (blob:) & Cache Storage (school-tts-cache-v1)
+        //    → bấm loa phát tức thì (~15ms), bỏ qua hoàn toàn độ trễ mạng & Range probe của iOS Safari.
+        // 2) Phát MP3 thật qua HTML5 <audio> → iPhone chạy kênh Media Playback (vượt nút gạt im lặng).
+        // 3) Fallback sang Web Speech API khi mất mạng và chưa có trong cache.
+        const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const TTS_DISK_CACHE_NAME = 'school-tts-cache-v1';
+        const MAX_RAM_AUDIO_CACHE = 120;
+
+        const sharedAudio = new Audio();
+        sharedAudio.setAttribute('playsinline', '');
+        sharedAudio.playsInline = true;
+        sharedAudio.preload = 'auto';
+
+        const audioBlobCache = new Map();   // cleanText.toLowerCase() -> blobUrl
+        const audioInFlight = new Map();    // cleanText.toLowerCase() -> Promise<blobUrl|null>
+
+        let currentUtterance = null;
+        let audioUnlocked = false;
+        let sharedAudioBusy = false;
+        let audioPlayToken = 0;
+        let audioFallbackTimer = null;
+        let cachedEnVoice = null;
+
+        function normalizeTtsText(text) {
+            return String(text || '').replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function setRamBlobCache(key, blobUrl) {
+            if (audioBlobCache.has(key)) {
+                const old = audioBlobCache.get(key);
+                if (old !== blobUrl) {
+                    try { URL.revokeObjectURL(old); } catch (e) {}
+                }
+                audioBlobCache.delete(key);
+            } else if (audioBlobCache.size >= MAX_RAM_AUDIO_CACHE) {
+                const oldestKey = audioBlobCache.keys().next().value;
+                if (oldestKey !== undefined) {
+                    const oldUrl = audioBlobCache.get(oldestKey);
+                    audioBlobCache.delete(oldestKey);
+                    if (oldUrl && sharedAudio.src !== oldUrl) {
+                        try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+                    }
+                }
+            }
+            audioBlobCache.set(key, blobUrl);
+        }
+
+        function getRamBlobCache(key) {
+            if (!audioBlobCache.has(key)) return null;
+            const url = audioBlobCache.get(key);
+            audioBlobCache.delete(key);
+            audioBlobCache.set(key, url);
+            return url;
+        }
+
+        function prefetchAudio(rawText) {
+            const cleanText = normalizeTtsText(rawText);
+            if (!cleanText || location.protocol === 'file:') return Promise.resolve(null);
+
+            const key = cleanText.toLowerCase();
+            const existing = getRamBlobCache(key);
+            if (existing) return Promise.resolve(existing);
+            if (audioInFlight.has(key)) return audioInFlight.get(key);
+
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
+            const task = (async () => {
+                try {
+                    // 1. Kiểm tra Cache Storage trên máy trước (tức thì ~2ms, chạy cả khi offline!)
+                    let diskCache = null;
+                    if ('caches' in window) {
+                        try {
+                            diskCache = await caches.open(TTS_DISK_CACHE_NAME);
+                            const cachedRes = await diskCache.match(ttsPath);
+                            if (cachedRes && cachedRes.ok) {
+                                const blob = await cachedRes.blob();
+                                if (blob && blob.size > 64) {
+                                    const blobUrl = URL.createObjectURL(blob);
+                                    setRamBlobCache(key, blobUrl);
+                                    return blobUrl;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    // 2. Chưa có trên máy -> tải từ /api/tts khi online
+                    if (!navigator.onLine) return null;
+                    const res = await fetch(ttsPath, { credentials: 'same-origin' });
+                    if (!res || !res.ok) return null;
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (!ct.includes('audio') && !ct.includes('mpeg') && !ct.includes('octet-stream')) return null;
+
+                    if (diskCache) {
+                        try { diskCache.put(ttsPath, res.clone()).catch(() => {}); } catch (e) {}
+                    }
+
+                    const blob = await res.blob();
+                    if (!blob || blob.size <= 64) return null;
+
+                    const blobUrl = URL.createObjectURL(blob);
+                    setRamBlobCache(key, blobUrl);
+                    return blobUrl;
+                } catch (e) {
+                    return null;
+                } finally {
+                    audioInFlight.delete(key);
+                }
+            })();
+
+            audioInFlight.set(key, task);
+            return task;
+        }
+
+        function prefetchAroundCurrentCard() {
+            if (!activeDeck || activeDeck.length === 0) return;
+            const cur = activeDeck[currentIndex];
+            if (cur) {
+                if (cur.word) prefetchAudio(cur.word);
+                if (cur.fullform) prefetchAudio(cur.fullform);
+                if (cur.example) prefetchAudio(cur.example);
+            }
+            if (activeDeck.length > 1) {
+                const next1 = activeDeck[(currentIndex + 1) % activeDeck.length];
+                if (next1 && next1.word) prefetchAudio(next1.word);
+                if (next1 && next1.fullform) prefetchAudio(next1.fullform);
+            }
+            if (activeDeck.length > 2) {
+                const next2 = activeDeck[(currentIndex + 2) % activeDeck.length];
+                if (next2 && next2.word) prefetchAudio(next2.word);
+            }
+        }
+
+        function ensureMediaAudioSession() {
+            if ('audioSession' in navigator) {
+                try { navigator.audioSession.type = 'playback'; } catch (e) {}
+            }
+        }
+
+        // 1. Tìm giọng tiếng Anh offline an toàn (tránh chọn nhầm giọng Siri chưa tải trên iOS)
+        function initSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                const voices = window.speechSynthesis.getVoices();
+                if (!voices || voices.length === 0) return;
+
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const safeVoices = isIOS
+                    ? voices.filter(v => !/siri/i.test(v.name || ''))
+                    : voices;
+
+                cachedEnVoice =
+                    safeVoices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && v.localService && /Samantha|Google US English|Daniel/i.test(v.name || '')) ||
+                    safeVoices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && v.localService) ||
+                    safeVoices.find(v => v.lang && v.lang.startsWith('en') && v.localService) ||
+                    (!isIOS ? safeVoices.find(v => v.lang === 'en-US' || v.lang === 'en_US') : null) ||
+                    null;
+            } catch (e) {}
+        }
+        if ('speechSynthesis' in window) {
+            initSpeechVoices();
+            window.speechSynthesis.onvoiceschanged = initSpeechVoices;
+        }
+
+        // 2. Mở khóa duy nhất 1 phần tử <audio> (sharedAudio) ngay từ cú chạm đầu tiên
+        // giúp iOS Safari cho phép phát liên tiếp cả trong Chế độ Đi Đường (setTimeout)
+        function unlockMobileAudio() {
+            ensureMediaAudioSession();
+            if (audioUnlocked) return;
+            audioUnlocked = true;
+
+            if (!sharedAudioBusy && !sharedAudio.src) {
+                try {
+                    sharedAudio.muted = true;
+                    sharedAudio.src = SILENT_WAV_URI;
+                    const p = sharedAudio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(() => {
+                            if (!sharedAudioBusy) {
+                                sharedAudio.pause();
+                                sharedAudio.muted = false;
+                            }
+                        }).catch(() => {
+                            sharedAudio.muted = false;
+                        });
+                    } else {
+                        sharedAudio.muted = false;
+                    }
+                } catch (e) {
+                    sharedAudio.muted = false;
+                }
+            }
+        }
+        window.addEventListener('pointerdown', unlockMobileAudio, { once: true, passive: true });
+        window.addEventListener('touchstart', unlockMobileAudio, { once: true, passive: true });
+        window.addEventListener('touchend', unlockMobileAudio, { once: true, passive: true });
+        window.addEventListener('click', unlockMobileAudio, { once: true, passive: true });
+
+        function stopAllAudio() {
+            audioPlayToken++;
+            sharedAudioBusy = false;
+            if (audioFallbackTimer) {
+                clearTimeout(audioFallbackTimer);
+                audioFallbackTimer = null;
+            }
+            try {
+                sharedAudio.onended = null;
+                sharedAudio.onerror = null;
+                sharedAudio.onplaying = null;
+                sharedAudio.onloadedmetadata = null;
+                sharedAudio.pause();
+            } catch (e) {}
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            window.__activeSpeechUtterance = null;
+            currentUtterance = null;
+        }
+
+        // 3. Fallback Web Speech API (dùng khi mất mạng hoặc chạy file:// / localhost)
+        function speakWithWebSpeech(text, onEndCallback = null, expectedToken = null) {
+            if (expectedToken !== null && expectedToken !== audioPlayToken) return;
+
+            if (!('speechSynthesis' in window)) {
+                console.warn('Thiết bị không hỗ trợ SpeechSynthesis.');
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            try {
+                ensureMediaAudioSession();
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                window.speechSynthesis.resume();
+
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = speechSpeed || 1.0;
+                utter.pitch = 1.0;
+                utter.volume = 1.0;
+
+                if (!cachedEnVoice) initSpeechVoices();
+                if (cachedEnVoice) utter.voice = cachedEnVoice;
+
+                window.__activeSpeechUtterance = utter;
+                currentUtterance = utter;
+
+                const finish = () => {
+                    if (expectedToken !== null && expectedToken !== audioPlayToken) return;
+                    window.__activeSpeechUtterance = null;
+                    currentUtterance = null;
+                    if (onEndCallback) setTimeout(onEndCallback, 60);
+                };
+
+                utter.onend = finish;
+                utter.onerror = (e) => {
+                    console.warn('SpeechSynthesis error:', e);
+                    finish();
+                };
+
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                console.error('Web Speech fallback error:', err);
+                if (onEndCallback) onEndCallback();
+            }
+        }
+
+        // 4. Phát âm tức thì: Ưu tiên Blob RAM đã tải sẵn (0ms) → stream /api/tts → fallback Web Speech
+        function playWordAudio(text, onEndCallback = null) {
+            const cleanText = normalizeTtsText(text);
+            if (!cleanText) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            const wasUnlocked = audioUnlocked;
+            stopAllAudio();
+            const token = audioPlayToken;
+            ensureMediaAudioSession();
+            audioUnlocked = true;
+
+            const key = cleanText.toLowerCase();
+            const cachedBlobUrl = getRamBlobCache(key);
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanText)}`;
+
+            const startMediaPlayback = (srcUrl, isBlobUrl) => {
+                if (token !== audioPlayToken) return;
+                const rate = speechSpeed || 1.0;
+                let absoluteUrl = srcUrl;
+                if (!isBlobUrl) {
+                    try { absoluteUrl = new URL(srcUrl, window.location.href).href; } catch (e) {}
+                }
+
+                let settled = false;
+                const clearFallbackTimer = () => {
+                    if (audioFallbackTimer) {
+                        clearTimeout(audioFallbackTimer);
+                        audioFallbackTimer = null;
+                    }
+                };
+                const fallbackToSpeech = (reason) => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true;
+                    sharedAudioBusy = false;
+                    clearFallbackTimer();
+                    try { sharedAudio.pause(); } catch (e) {}
+                    if (reason) console.warn('Media TTS fallback:', reason);
+                    speakWithWebSpeech(cleanText, onEndCallback, token);
+                };
+
+                sharedAudioBusy = true;
+                sharedAudio.muted = false;
+                sharedAudio.volume = 1.0;
+                sharedAudio.defaultPlaybackRate = rate;
+                sharedAudio.playbackRate = rate;
+
+                sharedAudio.onloadedmetadata = () => {
+                    if (token !== audioPlayToken) return;
+                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                };
+                sharedAudio.onplaying = () => {
+                    if (token !== audioPlayToken) return;
+                    clearFallbackTimer();
+                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                };
+                sharedAudio.onended = () => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true;
+                    sharedAudioBusy = false;
+                    clearFallbackTimer();
+                    if (onEndCallback) setTimeout(onEndCallback, 60);
+                };
+                sharedAudio.onerror = () => {
+                    if (isBlobUrl) {
+                        audioBlobCache.delete(key);
+                    }
+                    fallbackToSpeech('audio element error');
+                };
+
+                try {
+                    if (sharedAudio.src === absoluteUrl && sharedAudio.readyState >= 2 && !sharedAudio.error) {
+                        sharedAudio.currentTime = 0;
+                    } else {
+                        sharedAudio.src = srcUrl;
+                    }
+
+                    // Nếu mạng chập chờn quá 3.5s chưa bắt đầu phát, tự động chuyển sang giọng offline
+                    if (!isBlobUrl) {
+                        audioFallbackTimer = setTimeout(() => {
+                            fallbackToSpeech('network timeout');
+                        }, 3500);
+                    }
+
+                    const playPromise = sharedAudio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch((err) => {
+                            if (token !== audioPlayToken) return;
+                            if (err && err.name === 'AbortError') return;
+                            fallbackToSpeech(err && err.message ? err.message : err);
+                        });
+                    }
+                } catch (err) {
+                    fallbackToSpeech(err);
+                }
+            };
+
+            // Nhánh 1 (nhanh nhất - 0ms delay): Đã có Blob MP3 trong RAM (kể cả khi đang offline!)
+            if (cachedBlobUrl) {
+                startMediaPlayback(cachedBlobUrl, true);
+                return;
+            }
+
+            // Nhánh 2: Nếu đang prefetch sẵn và audio đã mở khóa trên iOS → chờ nối luôn promise đang tải (không gọi trùng 2 request)
+            if (wasUnlocked && audioInFlight.has(key)) {
+                audioInFlight.get(key).then((blobUrl) => {
+                    if (token !== audioPlayToken) return;
+                    if (blobUrl) {
+                        startMediaPlayback(blobUrl, true);
+                    } else if (navigator.onLine && location.protocol !== 'file:') {
+                        startMediaPlayback(ttsPath, false);
+                    } else {
+                        speakWithWebSpeech(cleanText, onEndCallback, token);
+                    }
+                });
+                return;
+            }
+
+            // Nhánh 3: Chưa có trong RAM → phát ngay đồng bộ qua /api/tts (đồng thời lưu cache ngầm cho lần sau)
+            if (navigator.onLine && location.protocol !== 'file:') {
+                startMediaPlayback(ttsPath, false);
+                setTimeout(() => {
+                    if (!audioBlobCache.has(key)) prefetchAudio(cleanText);
+                }, 250);
+                return;
+            }
+
+            // Nhánh 4 (Offline nhưng có thể đã từng lưu trong Cache Storage của máy từ lần học trước)
+            if (location.protocol !== 'file:' && 'caches' in window) {
+                prefetchAudio(cleanText).then((blobUrl) => {
+                    if (token !== audioPlayToken) return;
+                    if (blobUrl) {
+                        startMediaPlayback(blobUrl, true);
+                    } else {
+                        speakWithWebSpeech(cleanText, onEndCallback, token);
+                    }
+                });
+                return;
+            }
+
+            // Nhánh cuối: Fallback Web Speech API
+            speakWithWebSpeech(cleanText, onEndCallback, token);
+        }
+
+        function playCurrentAudio() {
+            if (activeDeck.length === 0) return;
+            playWordAudio(activeDeck[currentIndex].word);
+        }
+
+        function playExampleAudio() {
+            if (activeDeck.length === 0) return;
+            const ex = activeDeck[currentIndex].example;
+            if (ex) playWordAudio(ex);
+        }
+
+        function cycleSpeechSpeed() {
+            if (speechSpeed === 1.0) speechSpeed = 0.8;
+            else if (speechSpeed === 0.8) speechSpeed = 1.2;
+            else speechSpeed = 1.0;
+
+            const label = document.getElementById('speed-label');
+            if (label) label.textContent = speechSpeed + 'x';
+            showToast(`⚡ Tốc độ đọc: ${speechSpeed}x`);
+        }
+
+        // --- HANDS-FREE WALK MODE (ĐI ĐƯỜNG RẢNH TAY) ---
+        function toggleWalkMode() {
+            walkModeActive = !walkModeActive;
+            const btn = document.getElementById('btn-walk-trigger');
+            const icon = document.getElementById('walk-icon');
+            const text = document.getElementById('walk-text');
+            const banner = document.getElementById('walk-mode-banner');
+
+            if (btn) btn.classList.toggle('active', walkModeActive);
+            if (banner) banner.classList.toggle('active', walkModeActive);
+
+            if (walkModeActive) {
+                if (icon) icon.className = 'ri-pause-line';
+                if (text) text.textContent = 'TẠM DỪNG';
+                showToast('🎧 Chế độ Đi Đường ĐANG BẬT');
+                runWalkStep();
+            } else {
+                if (icon) icon.className = 'ri-walk-line';
+                if (text) text.textContent = 'ĐI ĐƯỜNG';
+                clearTimeout(walkTimer);
+                stopAllAudio();
+                showToast('⏸ Đã tạm dừng Chế độ Đi Đường');
+            }
+        }
+
+        function stopWalkMode() {
+            if (walkModeActive) toggleWalkMode();
+        }
+
+        function runWalkStep() {
+            if (!walkModeActive || activeDeck.length === 0) return;
+            const item = activeDeck[currentIndex];
+
+            // 1. Lật thẻ về mặt trước
+            isCardFlipped = false;
+            cardEl.classList.remove('is-flipped');
+
+            // 2. Phát âm từ tiếng Anh và chờ phát xong
+            playWordAudio(item.word, () => {
+                if (!walkModeActive) return;
+
+                const proceedToPause = () => {
+                    if (!walkModeActive) return;
+                    // 3. Tạm dừng 2.0s để người học nhớ nghĩa
+                    walkTimer = setTimeout(() => {
+                        if (!walkModeActive) return;
+                        // Lật thẻ xem nghĩa
+                        isCardFlipped = true;
+                        cardEl.classList.add('is-flipped');
+
+                        // 4. Tạm dừng 2.5s rồi chuyển sang thẻ tiếp theo
+                        walkTimer = setTimeout(() => {
+                            if (!walkModeActive) return;
+                            currentIndex = (currentIndex + 1) % activeDeck.length;
+                            renderCurrentCard();
+                            runWalkStep();
+                        }, 2500);
+                    }, 2000);
+                };
+
+                // Nếu là từ viết tắt có dạng đầy đủ tiếng Anh (fullform), đọc tiếp dạng đầy đủ
+                if (item.fullform) {
+                    walkTimer = setTimeout(() => {
+                        if (!walkModeActive) return;
+                        playWordAudio(item.fullform, proceedToPause);
+                    }, 400);
+                } else {
+                    proceedToPause();
+                }
+            });
+        }
+
+        // --- TOUCH / SWIPE GESTURES ---
+        let startX = 0;
+        let startY = 0;
+        let currentX = 0;
+        let isDragging = false;
+        const touchArea = document.getElementById('card-touch-area');
+
+        if (touchArea) {
+            touchArea.addEventListener('pointerdown', (e) => {
+                startX = e.clientX;
+                startY = e.clientY;
+                currentX = startX;
+                isDragging = true;
+                cardEl.classList.add('swiping');
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                currentX = e.clientX;
+                const deltaX = currentX - startX;
+                const deltaY = e.clientY - startY;
+
+                // Rotate slightly as dragged
+                const rotate = deltaX * 0.05;
+                cardEl.style.transform = `translateX(${deltaX}px) rotate(${rotate}deg) ${isCardFlipped ? 'rotateY(180deg)' : ''}`;
+
+                if (deltaX > 40) {
+                    cardEl.classList.add('swipe-mastered');
+                    cardEl.classList.remove('swipe-learning');
+                } else if (deltaX < -40) {
+                    cardEl.classList.add('swipe-learning');
+                    cardEl.classList.remove('swipe-mastered');
+                } else {
+                    cardEl.classList.remove('swipe-mastered', 'swipe-learning');
+                }
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                cardEl.classList.remove('swiping');
+                cardEl.style.transform = '';
+                cardEl.classList.remove('swipe-mastered', 'swipe-learning');
+
+                const deltaX = currentX - startX;
+                if (deltaX > 80) {
+                    // Swiped Right -> Mastered
+                    markCard(true);
+                } else if (deltaX < -80) {
+                    // Swiped Left -> Learning
+                    markCard(false);
+                }
+            });
+        }
+
+        // --- QUIZ VIEW (PHẢN XẠ 4 ĐÁP ÁN) ---
+        let currentQuizOptions = [];
+        let quizIsAnswering = false;
+        let quizTimeoutId = null;
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function startQuiz() {
+            quizStreak = 0;
+            quizTotal = 0;
+            if (quizTimeoutId) {
+                clearTimeout(quizTimeoutId);
+                quizTimeoutId = null;
+            }
+            loadNextQuiz();
+        }
+
+        function playQuizWordAudio() {
+            if (currentQuizItem && currentQuizItem.word) {
+                playWordAudio(currentQuizItem.word);
+            }
+        }
+
+        function loadNextQuiz() {
+            quizIsAnswering = false;
+            const fullPool = getCurrentCollection();
+            const quizSource = activeDeck;
+            if (quizSource.length === 0) {
+                const container = document.getElementById('quiz-options-container');
+                const wordEl = document.getElementById('quiz-word');
+                const ipaEl = document.getElementById('quiz-ipa');
+                const isDoneLearning = studyScope === 'learning' && fullPool.length > 0;
+                if (wordEl) wordEl.textContent = isDoneLearning ? '🎉 Đã thuộc hết!' : 'Trống';
+                if (ipaEl) ipaEl.textContent = isDoneLearning ? 'Không còn từ chưa nhớ nào' : '';
+                if (container) {
+                    container.innerHTML = isDoneLearning
+                        ? '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:13.5px;">Bạn đã thuộc hết từ trong bộ này!<br><button type="button" onclick="setStudyScope(\'all\')" style="margin-top:12px;background:var(--accent);color:white;border:none;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;">📚 Chuyển sang Học Full từ</button></div>'
+                        : '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:14px;">Chưa có từ vựng nào để làm Quiz.</div>';
+                }
+                return;
+            }
+            quizTotal++;
+            const countEl = document.getElementById('quiz-count');
+            const streakEl = document.getElementById('quiz-streak');
+            if (countEl) countEl.textContent = `${quizTotal}`;
+            if (streakEl) streakEl.textContent = `${quizStreak}`;
+
+            // Chọn 1 câu hỏi ngẫu nhiên trong phạm vi đang chọn (Full / Chưa nhớ / Đã nhớ)
+            const qIdx = Math.floor(Math.random() * quizSource.length);
+            currentQuizItem = quizSource[qIdx];
+            if (currentQuizItem && currentQuizItem.word && typeof prefetchAudio === 'function') {
+                prefetchAudio(currentQuizItem.word);
+            }
+
+            const wordEl = document.getElementById('quiz-word');
+            const ipaEl = document.getElementById('quiz-ipa');
+            const tagBadgeEl = document.getElementById('quiz-tag-badge');
+            if (wordEl) wordEl.textContent = currentQuizItem.word || '';
+            if (ipaEl) ipaEl.textContent = currentQuizItem.phonetic || '/.../';
+            if (tagBadgeEl) {
+                if (currentQuizItem.tag === 'Acronym') {
+                    tagBadgeEl.style.display = 'inline-block';
+                    tagBadgeEl.textContent = '🔤 TỪ VIẾT TẮT (ACRONYM)';
+                } else {
+                    tagBadgeEl.style.display = 'none';
+                }
+            }
+
+            // Tạo 3 phương án sai ngẫu nhiên (nếu bộ lọc còn < 4 từ thì bù đáp án nhiễu từ toàn kho)
+            const distractorSource = quizSource.length >= 4 ? quizSource : fullPool;
+            let pool = distractorSource.filter(i => i.id !== currentQuizItem.id && i.meaning !== currentQuizItem.meaning);
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            let options = [currentQuizItem.meaning, ...(pool.slice(0, 3).map(i => i.meaning))];
+            // Trộn thứ tự các đáp án
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            currentQuizOptions = options;
+
+            const container = document.getElementById('quiz-options-container');
+            if (!container) return;
+            container.innerHTML = options.map((opt, idx) => `
+                <button type="button" class="quiz-btn" data-opt-idx="${idx}" onclick="checkQuizAnswerByIdx(${idx})">
+                    <span>${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</span>
+                    <i class="ri-checkbox-blank-circle-line"></i>
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswerByIdx(idx) {
+            if (quizIsAnswering) return;
+            if (!currentQuizItem || !currentQuizOptions || currentQuizOptions[idx] === undefined) return;
+            quizIsAnswering = true;
+
+            const container = document.getElementById('quiz-options-container');
+            if (!container) return;
+            const btns = container.querySelectorAll('.quiz-btn');
+            btns.forEach(b => {
+                b.style.pointerEvents = 'none';
+            });
+
+            const chosenBtn = btns[idx];
+            const chosenOpt = currentQuizOptions[idx];
+            const isCorrect = (chosenOpt === currentQuizItem.meaning);
+
+            if (isCorrect) {
+                if (chosenBtn) {
+                    chosenBtn.classList.add('correct');
+                    const icon = chosenBtn.querySelector('i');
+                    if (icon) icon.className = 'ri-checkbox-circle-fill';
+                }
+                quizStreak++;
+                if ('vibrate' in navigator) {
+                    try { navigator.vibrate([20, 50, 20]); } catch(e) {}
+                }
+                const fullHint = currentQuizItem.fullform ? ` (${currentQuizItem.fullform})` : '';
+                showToast(`🎉 Chính xác! +1 Streak${fullHint}`);
+            } else {
+                if (chosenBtn) {
+                    chosenBtn.classList.add('wrong');
+                    const icon = chosenBtn.querySelector('i');
+                    if (icon) icon.className = 'ri-close-circle-fill';
+                }
+                quizStreak = 0;
+                if ('vibrate' in navigator) {
+                    try { navigator.vibrate(80); } catch(e) {}
+                }
+                // Highlight correct button
+                btns.forEach((b, i) => {
+                    if (currentQuizOptions[i] === currentQuizItem.meaning) {
+                        b.classList.add('correct');
+                        const icon = b.querySelector('i');
+                        if (icon) icon.className = 'ri-checkbox-circle-fill';
+                    }
+                });
+                const fullHint = currentQuizItem.fullform ? ` (${currentQuizItem.fullform})` : '';
+                showToast(`❌ Chưa đúng rồi! Đáp án: ${currentQuizItem.meaning}${fullHint}`);
+            }
+
+            const streakEl = document.getElementById('quiz-streak');
+            if (streakEl) streakEl.textContent = `${quizStreak}`;
+
+            if (quizTimeoutId) clearTimeout(quizTimeoutId);
+            quizTimeoutId = setTimeout(() => {
+                quizTimeoutId = null;
+                if (currentMode === 'quiz') {
+                    loadNextQuiz();
+                } else {
+                    quizIsAnswering = false;
+                }
+            }, 1200);
+        }
+
+        // Backward compatibility
+        function checkQuizAnswer(btn, chosenOpt) {
+            if (btn && btn.dataset && btn.dataset.optIdx !== undefined) {
+                checkQuizAnswerByIdx(parseInt(btn.dataset.optIdx, 10));
+                return;
+            }
+            if (btn && btn.parentNode) {
+                const idx = Array.from(btn.parentNode.children).indexOf(btn);
+                if (idx >= 0) {
+                    checkQuizAnswerByIdx(idx);
+                }
+            }
+        }
+
+        // --- LIST VIEW ---
+        function renderList() {
+            const container = document.getElementById('vocab-list-container');
+            if (!container) return;
+
+            if (activeDeck.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        <i class="ri-inbox-line" style="font-size: 36px; opacity: 0.5;"></i>
+                        <p style="margin-top: 10px; font-size: 14px;">Không tìm thấy từ vựng nào.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = activeDeck.map((item, idx) => `
+                <div class="vocab-list-card">
+                    <div class="vocab-list-card-left" onclick="openFlashcardWithIdx(${idx})">
+                        <div class="vocab-list-word">
+                            <span>${escapeHtml(item.word)}</span>
+                            <span class="vocab-list-ipa">${escapeHtml(item.phonetic || '')}</span>
+                        </div>
+                        ${item.fullform ? `
+                        <div style="font-size: 12.5px; font-weight: 700; color: #38bdf8; margin: 3px 0 4px; display: flex; align-items: center; gap: 5px;">
+                            <span style="font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 3px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.32); text-transform: uppercase;">FULL FORM</span>
+                            <span>${escapeHtml(item.fullform)}</span>
+                        </div>` : ''}
+                        <div class="vocab-list-meaning">${escapeHtml(item.meaning || '')}</div>
+                    </div>
+                    <div class="vocab-list-actions">
+                        <button type="button" class="btn-list-audio" onclick="playListAudioWithIdx(${idx})" title="Phát âm">
+                            <i class="ri-volume-up-line"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openFlashcardWithIdx(idx) {
+            if (idx >= 0 && idx < activeDeck.length) {
+                currentIndex = idx;
+                setMode('flashcard');
+            }
+        }
+
+        function playListAudioWithIdx(idx) {
+            if (idx >= 0 && idx < activeDeck.length) {
+                playWordAudio(activeDeck[idx].word);
+            }
+        }
+
+        function openFlashcardWithItem(id) {
+            const idx = activeDeck.findIndex(i => i.id === id);
+            if (idx !== -1) {
+                currentIndex = idx;
+                setMode('flashcard');
+            }
+        }
+
+        function onSearchInput(e) {
+            searchQuery = e.target.value;
+            filterDeck();
+        }
+
+        // --- MODE SWITCHER ---
+        function setMode(mode) {
+            currentMode = mode;
+            stopWalkMode();
+            if (quizTimeoutId) {
+                clearTimeout(quizTimeoutId);
+                quizTimeoutId = null;
+            }
+            quizIsAnswering = false;
+
+            document.getElementById('tab-flashcard').classList.toggle('active', mode === 'flashcard');
+            document.getElementById('tab-quiz').classList.toggle('active', mode === 'quiz');
+            document.getElementById('tab-list').classList.toggle('active', mode === 'list');
+
+            document.getElementById('view-flashcard').style.display = (mode === 'flashcard') ? 'flex' : 'none';
+            document.getElementById('view-quiz').classList.toggle('active', mode === 'quiz');
+            document.getElementById('view-list').classList.toggle('active', mode === 'list');
+
+            if (mode === 'flashcard') renderCurrentCard();
+            else if (mode === 'quiz') startQuiz();
+            else if (mode === 'list') renderList();
+        }
+
+        // --- ADD WORD MODAL ---
+        const modalEl = document.getElementById('add-word-modal');
+        document.getElementById('btn-open-add').onclick = () => {
+            modalEl.classList.add('active');
+            document.getElementById('new-word-input').focus();
+        };
+        function closeAddModal() {
+            modalEl.classList.remove('active');
+        }
+        modalEl.onclick = (e) => {
+            if (e.target === modalEl) closeAddModal();
+        };
+
+        function togglePocketAcronymMode(isAcronym) {
+            const groupAcronym = document.getElementById('group-new-acronym');
+            const labelWord = document.getElementById('label-new-word');
+            const inputWord = document.getElementById('new-word-input');
+            const inputAcronym = document.getElementById('new-acronym-input');
+            const tagSelect = document.getElementById('new-tag-input');
+
+            if (isAcronym) {
+                if (groupAcronym) groupAcronym.style.display = 'block';
+                if (labelWord) labelWord.textContent = 'Dạng đầy đủ tiếng Anh (Full Form) (*)';
+                if (inputWord) inputWord.placeholder = 'Ví dụ: Media Head Unit, Electronic Control Unit...';
+                if (tagSelect) tagSelect.value = 'Acronym';
+                if (inputAcronym) inputAcronym.focus();
+            } else {
+                if (groupAcronym) groupAcronym.style.display = 'none';
+                if (labelWord) labelWord.textContent = 'Từ tiếng Anh (*)';
+                if (inputWord) inputWord.placeholder = 'Ví dụ: Marketing, Include, Attract, Resilience...';
+                if (tagSelect && tagSelect.value === 'Acronym') tagSelect.value = 'TechCommon';
+                if (inputWord) inputWord.focus();
+            }
+        }
+
+        function submitNewWord() {
+            const isAcronym = document.getElementById('pocket-is-acronym')?.checked ?? false;
+            let word = '';
+            let fullform = '';
+            if (isAcronym) {
+                word = (document.getElementById('new-acronym-input')?.value || '').trim();
+                fullform = document.getElementById('new-word-input').value.trim();
+                if (!word) {
+                    alert('Vui lòng nhập Từ viết tắt!');
+                    document.getElementById('new-acronym-input')?.focus();
+                    return;
+                }
+            } else {
+                word = document.getElementById('new-word-input').value.trim();
+                fullform = '';
+            }
+
+            const meaning = document.getElementById('new-meaning-input').value.trim();
+            let ipa = document.getElementById('new-ipa-input').value.trim();
+            const example = document.getElementById('new-example-input').value.trim();
+            let tag = document.getElementById('new-tag-input').value;
+
+            if (!word || !meaning) {
+                alert('Vui lòng nhập Từ tiếng Anh và Nghĩa tiếng Việt!');
+                return;
+            }
+
+            if (isAcronym && !ipa) {
+                ipa = getAcronymLetterIPA(word);
+            }
+            if (isAcronym && tag !== 'Acronym') {
+                tag = 'Acronym';
+            }
+
+            const newItem = {
+                id: 'v_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+                word: word,
+                fullform: fullform || '',
+                phonetic: ipa || '/.../',
+                meaning: meaning,
+                example: example || '',
+                tag: tag || (isAcronym ? 'Acronym' : 'TechCommon'),
+                status: 'learning',
+                user: VOCAB_USER,
+                createdAt: Date.now()
+            };
+
+            vocabItems.unshift(newItem);
+            saveVocab(newItem);
+            filterDeck();
+            closeAddModal();
+
+            // Clear form
+            const isAcronymEl = document.getElementById('pocket-is-acronym');
+            if (isAcronymEl) isAcronymEl.checked = false;
+            togglePocketAcronymMode(false);
+            if (document.getElementById('new-acronym-input')) document.getElementById('new-acronym-input').value = '';
+            document.getElementById('new-word-input').value = '';
+            document.getElementById('new-meaning-input').value = '';
+            document.getElementById('new-ipa-input').value = '';
+            document.getElementById('new-example-input').value = '';
+
+            showToast(`✅ Đã thêm: "${word}"`);
+        }
+
+        // --- BULK IMPORT LOGIC (QUIZLET STYLE) ---
+        const importModalEl = document.getElementById('import-word-modal');
+        function openImportModal() {
+            if (!importModalEl) return;
+            importModalEl.classList.add('active');
+            const textInput = document.getElementById('pocket-import-raw-text');
+            if (textInput) {
+                textInput.value = '';
+                updatePocketImportPreview();
+                setTimeout(() => textInput.focus(), 60);
+            }
+        }
+        function closeImportModal() {
+            if (importModalEl) importModalEl.classList.remove('active');
+        }
+        if (importModalEl) {
+            importModalEl.onclick = (e) => {
+                if (e.target === importModalEl) closeImportModal();
+            };
+        }
+
+        // Bản đồ phát âm chữ cái tiếng Anh chuẩn quốc tế IPA
+        const LETTER_IPA_MAP = {
+            'A': 'eɪ', 'B': 'biː', 'C': 'siː', 'D': 'diː', 'E': 'iː', 'F': 'ef', 'G': 'dʒiː',
+            'H': 'eɪtʃ', 'I': 'aɪ', 'J': 'dʒeɪ', 'K': 'keɪ', 'L': 'el', 'M': 'em', 'N': 'en',
+            'O': 'oʊ', 'P': 'piː', 'Q': 'kjuː', 'R': 'ɑːr', 'S': 'es', 'T': 'tiː', 'U': 'juː',
+            'V': 'viː', 'W': 'ˈdʌb.əl.juː', 'X': 'eks', 'Y': 'waɪ', 'Z': 'ziː'
+        };
+
+        function getAcronymLetterIPA(word) {
+            if (!word) return '';
+            const clean = word.replace(/[^A-Za-z]/g, '').toUpperCase();
+            if (!clean || clean.length < 2 || clean.length > 7) return '';
+            const parts = clean.split('').map(ch => LETTER_IPA_MAP[ch] || ch);
+            if (parts.length === 1) return `/${parts[0]}/`;
+            const last = parts.pop();
+            return `/ˌ${parts.join('.')}ˈ${last}/`;
+        }
+
+        let _pocketCurrentImportList = [];
+
+        function parseQuizletVocabText(rawText, termSep = 'auto', rowSep = 'newline', defaultTag = 'auto', isAcronymMode = false) {
+            if (!rawText || !rawText.trim()) return [];
+            let rows = (rowSep === 'semicolon') ? rawText.split(';') : rawText.split(/\r?\n/);
+            const results = [];
+
+            rows.forEach(row => {
+                let line = row.trim();
+                if (!line || line.startsWith('//') || line.startsWith('#')) return;
+
+                // 1. Trích xuất phiên âm IPA từ bất kỳ vị trí nào: /.../ hoặc [...]
+                let phonetic = '';
+                const ipaMatch = line.match(/[\/\[]([^\/\]]{2,50})[\/\]]/);
+                if (ipaMatch) {
+                    phonetic = '/' + ipaMatch[1].trim() + '/';
+                    line = line.replace(ipaMatch[0], ' ');
+                }
+
+                // 2. Chuẩn hóa khoảng trắng quanh dấu gạch nối, ví dụ "(n)- Ngành" -> "(n) - Ngành"
+                let normLine = line.replace(/([^\s])[-–—]/g, '$1 - ').replace(/[-–—]([^\s])/g, ' - $1');
+
+                let rawParts = [];
+                if (termSep === 'tab') {
+                    rawParts = line.split('\t');
+                } else if (termSep === 'dash') {
+                    rawParts = normLine.split(/\s+[-–—]\s+/);
+                } else if (termSep === 'colon') {
+                    rawParts = normLine.split(/\s*[:]\s*/);
+                } else if (termSep === 'comma') {
+                    rawParts = normLine.split(/\s*[,]\s*/);
+                } else {
+                    if (line.includes('\t')) rawParts = line.split('\t');
+                    else if (/\s+[-–—]\s+/.test(normLine)) rawParts = normLine.split(/\s+[-–—]\s+/);
+                    else if (normLine.includes(':')) rawParts = normLine.split(/\s*[:]\s*/);
+                    else if (/\s*[-–—]\s*/.test(normLine)) rawParts = normLine.split(/\s*[-–—]\s*/);
+                    else if (normLine.includes(',')) rawParts = normLine.split(/\s*[,]\s*/);
+                    else rawParts = [normLine];
+                }
+
+                rawParts = rawParts.map(p => p.trim()).filter(Boolean);
+                if (rawParts.length === 0) return;
+
+                let word = rawParts[0];
+                let fullform = '';
+                let meaning = '';
+
+                const isUpperAcronym = /^[A-Z0-9]{2,7}$/.test(word) && word === word.toUpperCase();
+                const shouldBeAcronym = isAcronymMode || (isUpperAcronym && rawParts.length >= 3);
+
+                if (shouldBeAcronym) {
+                    if (rawParts.length >= 3) {
+                        word = rawParts[0];
+                        fullform = rawParts[1];
+                        meaning = rawParts.slice(2).join(' - ');
+                    } else if (rawParts.length === 2) {
+                        word = rawParts[0];
+                        fullform = rawParts[1];
+                        meaning = '';
+                    } else {
+                        word = rawParts[0];
+                    }
+                } else {
+                    if (rawParts.length >= 2) {
+                        word = rawParts[0];
+                        meaning = rawParts.slice(1).join(' - ');
+                    } else {
+                        word = rawParts[0];
+                        meaning = '';
+                    }
+                }
+
+                meaning = meaning.replace(/^[\s\-–—]+/, '').trim();
+
+                let tag = defaultTag;
+                if (tag === 'auto') {
+                    tag = (shouldBeAcronym || fullform || isUpperAcronym) ? 'Acronym' : 'TechCommon';
+                }
+
+                if (!phonetic && (tag === 'Acronym' || isUpperAcronym)) {
+                    phonetic = getAcronymLetterIPA(word);
+                }
+
+                if (word) {
+                    results.push({
+                        word,
+                        fullform,
+                        phonetic,
+                        meaning: meaning || 'Chưa có nghĩa',
+                        example: '',
+                        tag,
+                        status: 'learning'
+                    });
+                }
+            });
+            return results;
+        }
+
+        function pastePocketSampleImport() {
+            const isAcronymMode = document.getElementById('pocket-import-is-acronym')?.checked ?? false;
+            let sample = '';
+            if (isAcronymMode) {
+                sample = [
+                    'MHU - Media Head Unit - /ˌem.eɪtʃˈjuː/ - Đầu phát đa phương tiện trên ô tô',
+                    'ECU - Electronic Control Unit - Hộp điều khiển điện tử',
+                    'OTA - Over-The-Air - Cập nhật phần mềm ô tô không dây',
+                    'API - Application Programming Interface - Giao diện lập trình ứng dụng'
+                ].join('\n');
+            } else {
+                sample = [
+                    'Marketing - /\'mɑ:kɪtɪŋ/ (n)- Ngành tiếp thị, chiến lược thị trường.',
+                    'Attract - /ə\'trækt/ (v) - Hấp dẫn, lôi cuốn, thu hút khách hàng.',
+                    'Consume - /kən\'sju:m/ (v)- Tiêu thụ, tiêu dùng.',
+                    'Include /ɪnˈkluːd/ - Bao gồm, chứa đựng',
+                    'Resilience - [rɪˈzɪl.jəns] - Khả năng phục hồi nhanh khi gặp sự cố'
+                ].join('\n');
+            }
+            const textInput = document.getElementById('pocket-import-raw-text');
+            if (textInput) textInput.value = sample;
+            updatePocketImportPreview();
+        }
+
+        function updatePocketImportPreview(keepCachedPhonetics = false) {
+            const raw = document.getElementById('pocket-import-raw-text')?.value || '';
+            const termSep = document.getElementById('pocket-import-term-sep')?.value || 'auto';
+            const defaultTag = document.getElementById('pocket-import-default-tag')?.value || 'auto';
+            const isAcronymMode = document.getElementById('pocket-import-is-acronym')?.checked ?? false;
+
+            const freshList = parseQuizletVocabText(raw, termSep, 'newline', defaultTag, isAcronymMode);
+
+            if (keepCachedPhonetics && _pocketCurrentImportList && _pocketCurrentImportList.length === freshList.length) {
+                freshList.forEach((item, idx) => {
+                    const cached = _pocketCurrentImportList[idx];
+                    if (cached && cached.word.toLowerCase() === item.word.toLowerCase() && cached.phonetic) {
+                        item.phonetic = cached.phonetic;
+                    }
+                });
+            }
+
+            _pocketCurrentImportList = freshList;
+
+            const countEl = document.getElementById('pocket-import-count');
+            const submitBtn = document.getElementById('btn-pocket-submit-import');
+
+            if (countEl) countEl.textContent = `${_pocketCurrentImportList.length} thẻ được phát hiện`;
+            if (submitBtn) {
+                submitBtn.disabled = _pocketCurrentImportList.length === 0;
+                submitBtn.innerHTML = `<i class="ri-download-2-line"></i> Nhập ${_pocketCurrentImportList.length} từ vào Kho`;
+            }
+
+            renderPocketImportPreviewList();
+        }
+
+        function renderPocketImportPreviewList() {
+            const previewBox = document.getElementById('pocket-import-preview-box');
+            if (!previewBox) return;
+
+            const list = _pocketCurrentImportList || [];
+            const isAcronymMode = document.getElementById('pocket-import-is-acronym')?.checked ?? false;
+
+            if (list.length === 0) {
+                previewBox.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 12px;">Chưa có dữ liệu xem trước</div>';
+                return;
+            }
+
+            previewBox.innerHTML = list.map((item, idx) => `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px;">
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <strong style="color: #f8fafc; font-size: 13px;">${idx + 1}. ${escapeHtml(item.word)}</strong>
+                            ${isAcronymMode && item.fullform ? `<span style="color: #38bdf8; font-size: 11.5px; font-weight: 600;">(${escapeHtml(item.fullform)})</span>` : ''}
+                            ${item.phonetic 
+                                ? `<span style="font-family: monospace; color: #34d399; font-size: 11px; font-weight: 600; background: rgba(52,211,153,0.12); padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(52,211,153,0.25);">${escapeHtml(item.phonetic)}</span>` 
+                                : `<span style="color: var(--text-muted); font-size: 10.5px; font-style: italic;">(Chưa có IPA)</span>`}
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 11.5px; margin-top: 2px;">${escapeHtml(item.meaning)}</div>
+                    </div>
+                    <span style="font-size: 10px; padding: 2px 5px; border-radius: 4px; background: rgba(59,130,246,0.15); color: #60a5fa; white-space: nowrap; flex-shrink: 0;">${item.tag}</span>
+                </div>
+            `).join('');
+        }
+
+        async function generatePocketAIPhonetics() {
+            if (typeof aiService === 'undefined') {
+                showToast('❌ Không tìm thấy AI Service');
+                return;
+            }
+            if (!aiService.hasKey()) {
+                showToast('🔑 Vui lòng cấu hình Gemini API Key trước');
+                if (typeof openSettingsModal === 'function') openSettingsModal();
+                return;
+            }
+            if (!_pocketCurrentImportList || _pocketCurrentImportList.length === 0) {
+                updatePocketImportPreview();
+            }
+            if (!_pocketCurrentImportList || _pocketCurrentImportList.length === 0) {
+                showToast('⚠️ Vui lòng dán danh sách từ trước khi tạo phiên âm');
+                return;
+            }
+
+            const missingWords = _pocketCurrentImportList
+                .filter(item => !item.phonetic || item.phonetic === '/.../')
+                .map(item => item.word);
+
+            if (missingWords.length === 0) {
+                showToast('✅ Tất cả từ đều đã có phiên âm IPA!');
+                return;
+            }
+
+            const btn = document.getElementById('btn-pocket-ai-ipa');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="ri-loader-4-line ri-spin"></i> Đang tạo IPA (${missingWords.length} từ)...`;
+            }
+
+            try {
+                const phoneticsMap = await aiService.generateBatchPhonetics(missingWords);
+                let filledCount = 0;
+                _pocketCurrentImportList.forEach(item => {
+                    if (!item.phonetic || item.phonetic === '/.../') {
+                        const key = Object.keys(phoneticsMap).find(k => k.toLowerCase() === item.word.toLowerCase());
+                        if (key && phoneticsMap[key]) {
+                            item.phonetic = phoneticsMap[key];
+                            filledCount++;
+                        }
+                    }
+                });
+
+                renderPocketImportPreviewList();
+                showToast(`✨ Đã điền phiên âm IPA cho ${filledCount} từ!`);
+            } catch (err) {
+                console.error('generatePocketAIPhonetics error:', err);
+                showToast('❌ Lỗi tạo IPA: ' + (err.message || 'Không thành công'));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function submitPocketBulkImport() {
+            let parsed = _pocketCurrentImportList;
+            if (!parsed || parsed.length === 0) {
+                const raw = document.getElementById('pocket-import-raw-text')?.value || '';
+                const termSep = document.getElementById('pocket-import-term-sep')?.value || 'auto';
+                const defaultTag = document.getElementById('pocket-import-default-tag')?.value || 'auto';
+                const isAcronymMode = document.getElementById('pocket-import-is-acronym')?.checked ?? false;
+                parsed = parseQuizletVocabText(raw, termSep, 'newline', defaultTag, isAcronymMode);
+            }
+
+            if (parsed.length === 0) {
+                showToast('⚠️ Không tìm thấy từ vựng hợp lệ để nhập.');
+                return;
+            }
+
+            // Tự động tạo phiên âm IPA bằng AI nếu được chọn và có API key
+            const autoAiIpa = document.getElementById('pocket-import-auto-ai-ipa')?.checked ?? true;
+            if (autoAiIpa && typeof aiService !== 'undefined' && aiService.hasKey()) {
+                const missingWords = parsed.filter(i => !i.phonetic || i.phonetic === '/.../').map(i => i.word);
+                if (missingWords.length > 0) {
+                    const submitBtn = document.getElementById('btn-pocket-submit-import');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Đang tạo IPA bằng AI...';
+                    }
+                    try {
+                        const pMap = await aiService.generateBatchPhonetics(missingWords);
+                        parsed.forEach(item => {
+                            if (!item.phonetic || item.phonetic === '/.../') {
+                                const foundKey = Object.keys(pMap).find(k => k.toLowerCase() === item.word.toLowerCase());
+                                if (foundKey && pMap[foundKey]) item.phonetic = pMap[foundKey];
+                            }
+                        });
+                    } catch (e) {
+                        console.warn('Auto AI IPA error:', e);
+                    }
+                }
+            }
+
+            const skipDuplicates = document.getElementById('pocket-import-skip-dup')?.checked ?? true;
+            let addedCount = 0;
+            let skippedCount = 0;
+            const existingWords = new Set(vocabItems.map(i => (i.word || '').toLowerCase().trim()));
+            const newItems = [];
+
+            parsed.forEach(p => {
+                const cleanWord = p.word.trim();
+                if (skipDuplicates && existingWords.has(cleanWord.toLowerCase())) {
+                    skippedCount++;
+                    return;
+                }
+                existingWords.add(cleanWord.toLowerCase());
+                const newItem = {
+                    id: 'v_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+                    word: cleanWord,
+                    fullform: p.fullform || '',
+                    phonetic: p.phonetic || (getAcronymLetterIPA(cleanWord) || '/.../'),
+                    meaning: p.meaning || '',
+                    example: p.example || '',
+                    tag: p.tag || 'TechCommon',
+                    status: 'learning',
+                    user: VOCAB_USER,
+                    createdAt: Date.now()
+                };
+                newItems.push(newItem);
+                addedCount++;
+            });
+
+            if (newItems.length > 0) {
+                vocabItems.unshift(...newItems);
+                saveVocab();
+                if (db) {
+                    try {
+                        const batch = db.batch();
+                        let c = 0;
+                        newItems.forEach(item => {
+                            if (c < 450) {
+                                batch.set(db.collection('vocab_items').doc(item.id), item, { merge: true });
+                                c++;
+                            }
+                        });
+                        batch.commit().catch(e => console.warn('Sync err:', e));
+                    } catch (e) {}
+                }
+                filterDeck();
+            }
+
+            closeImportModal();
+            const msg = skippedCount > 0
+                ? `🎉 Đã nhập ${addedCount} từ vựng mới (Bỏ qua ${skippedCount} từ trùng)!`
+                : `🎉 Đã nhập thành công ${addedCount} từ vựng mới vào kho!`;
+            showToast(msg);
+        }
+
+        // --- PWA INSTALLATION PROMPT ---
+        let deferredPrompt = null;
+        const pwaBanner = document.getElementById('pwa-install-banner');
+        const pwaInstallBtn = document.getElementById('btn-pwa-install');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (pwaBanner) pwaBanner.classList.add('active');
+        });
+
+        if (pwaInstallBtn) {
+            pwaInstallBtn.onclick = () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choice) => {
+                    if (choice.outcome === 'accepted') {
+                        showToast('🎉 Đã thêm W-Vocab vào điện thoại!');
+                    }
+                    deferredPrompt = null;
+                    if (pwaBanner) pwaBanner.classList.remove('active');
+                });
+            };
+        }
+
+        // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
+        const APP_VERSION = '4.10.0';
+        let swRegistrationRef = null;
+        let lastVersionCheckAt = 0;
+        let vocabSyncInProgress = false;
+
+        function compareSemver(a, b) {
+            const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+            const len = Math.max(pa.length, pb.length);
+            for (let i = 0; i < len; i++) {
+                const diff = (pa[i] || 0) - (pb[i] || 0);
+                if (diff !== 0) return diff;
+            }
+            return 0;
+        }
+
+        function showVocabUpdateBanner(remoteVersion, notes) {
+            const banner = document.getElementById('update-notify-banner');
+            const titleEl = document.getElementById('update-notify-title');
+            const subEl = document.getElementById('update-notify-sub');
+            const syncBtn = document.getElementById('btn-sync-vocab');
+            if (titleEl) {
+                titleEl.textContent = remoteVersion
+                    ? `Đã có phiên bản mới v${remoteVersion}!`
+                    : 'Đã có bản cập nhật mới!';
+            }
+            if (subEl) {
+                subEl.textContent = notes || 'Nhấn Cập nhật để nạp ngay phiên bản mới nhất.';
+            }
+            if (banner) banner.classList.add('active');
+            if (syncBtn) syncBtn.classList.add('has-update');
+        }
+
+        function dismissVocabUpdateBanner() {
+            const banner = document.getElementById('update-notify-banner');
+            if (banner) banner.classList.remove('active');
+        }
+
+        async function checkForVocabUpdate(silent = true) {
+            if (!navigator.onLine || location.protocol === 'file:') return { hasUpdate: false };
+            lastVersionCheckAt = Date.now();
+            let hasUpdate = false;
+            let remoteVersion = null;
+            let notes = '';
+
+            try {
+                if (swRegistrationRef && typeof swRegistrationRef.update === 'function') {
+                    await swRegistrationRef.update().catch(() => {});
+                    if (swRegistrationRef.waiting) hasUpdate = true;
+                }
+            } catch (e) {}
+
+            try {
+                const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (res && res.ok) {
+                    const data = await res.json();
+                    if (data && data.version && compareSemver(data.version, APP_VERSION) > 0) {
+                        hasUpdate = true;
+                        remoteVersion = data.version;
+                        notes = data.notes || '';
+                    }
+                }
+            } catch (e) {}
+
+            if (hasUpdate) {
+                showVocabUpdateBanner(remoteVersion, notes);
+            } else if (!silent) {
+                const syncBtn = document.getElementById('btn-sync-vocab');
+                if (syncBtn) syncBtn.classList.remove('has-update');
+            }
+            return { hasUpdate, remoteVersion, notes };
+        }
+
+        async function applyVocabUpdate() {
+            const btn = document.getElementById('btn-apply-update');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Đang tải...';
+            }
+            showToast('🔄 Đang xóa cache cũ & cập nhật bản mới...');
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const reg of regs) {
+                        await reg.unregister();
+                    }
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    for (const key of keys) {
+                        if (key !== TTS_DISK_CACHE_NAME) {
+                            await caches.delete(key);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Apply update cleanup err:', e);
+            }
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            window.location.replace(`${baseUrl}?v=${Date.now()}`);
+        }
+
+        async function syncVocabAndCheckUpdate() {
+            if (vocabSyncInProgress) return;
+            const syncBtn = document.getElementById('btn-sync-vocab');
+
+            if (!navigator.onLine) {
+                showToast('📡 Đang ngoại tuyến. Dữ liệu đã lưu trên máy.');
+                return;
+            }
+
+            vocabSyncInProgress = true;
+            if (syncBtn) syncBtn.classList.add('is-syncing');
+
+            let pulledCount = 0;
+            let pushedCount = 0;
+            let cloudError = null;
+
+            try {
+                if (db) {
+                    // 1. Kéo bản mới nhất từ server Firestore về máy
+                    let snap;
+                    try {
+                        snap = await db.collection('vocab_items').get({ source: 'server' });
+                    } catch (e) {
+                        snap = await db.collection('vocab_items').get();
+                    }
+
+                    const remoteMap = new Map();
+                    snap.docs.forEach(doc => {
+                        const data = doc.data() || {};
+                        const u = data.user;
+                        if (u !== VOCAB_USER) return;
+                        remoteMap.set(doc.id, Object.assign({}, data, { id: doc.id, user: VOCAB_USER }));
+                    });
+
+                    // Hợp nhất dữ liệu server -> local
+                    let localChanged = false;
+                    remoteMap.forEach((remoteItem, id) => {
+                        const idx = vocabItems.findIndex(i => i.id === id);
+                        if (idx === -1) {
+                            vocabItems.unshift(remoteItem);
+                            pulledCount++;
+                            localChanged = true;
+                        } else {
+                            const localUpdated = String(vocabItems[idx].updatedAt || '');
+                            const remoteUpdated = String(remoteItem.updatedAt || '');
+                            if (remoteUpdated && remoteUpdated > localUpdated) {
+                                vocabItems[idx] = Object.assign({}, vocabItems[idx], remoteItem);
+                                pulledCount++;
+                                localChanged = true;
+                            }
+                        }
+                    });
+
+                    // 2. Đẩy từ vựng local chưa có hoặc mới hơn lên Firestore (chia batch 400)
+                    const toPush = [];
+                    vocabItems.forEach(item => {
+                        if (!item || !item.id || !item.word) return;
+                        const remote = remoteMap.get(item.id);
+                        const localUpdated = String(item.updatedAt || '');
+                        const remoteUpdated = remote ? String(remote.updatedAt || '') : '';
+                        if (!remote || (localUpdated && localUpdated > remoteUpdated)) {
+                            toPush.push(Object.assign({}, item, { user: VOCAB_USER }));
+                        }
+                    });
+
+                    for (let i = 0; i < toPush.length; i += 400) {
+                        const batch = db.batch();
+                        toPush.slice(i, i + 400).forEach(item => {
+                            batch.set(db.collection('vocab_items').doc(item.id), item, { merge: true });
+                        });
+                        await batch.commit();
+                        pushedCount += Math.min(400, toPush.length - i);
+                    }
+
+                    if (localChanged) {
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabItems));
+                        } catch (e) {}
+                        filterDeck();
+                        renderStats();
+                    }
+                }
+            } catch (err) {
+                console.warn('Manual vocab sync error:', err);
+                cloudError = err;
+            }
+
+            // 3. Kiểm tra bản cập nhật ứng dụng mới nhất
+            const updateInfo = await checkForVocabUpdate(false);
+
+            vocabSyncInProgress = false;
+            if (syncBtn) syncBtn.classList.remove('is-syncing');
+
+            if (updateInfo.hasUpdate) {
+                const verLabel = updateInfo.remoteVersion ? ` v${updateInfo.remoteVersion}` : '';
+                showToast(`🚀 Đã đồng bộ • Có bản mới${verLabel}, bấm Cập nhật ở trên!`);
+            } else if (cloudError) {
+                showToast('⚠️ Lỗi đồng bộ Cloud, vui lòng thử lại');
+            } else {
+                const detail = (pulledCount > 0 || pushedCount > 0)
+                    ? ` (↓${pulledCount} • ↑${pushedCount})`
+                    : '';
+                showToast(`✅ Đã đồng bộ ${vocabItems.length} từ${detail} • v${APP_VERSION}`);
+            }
+        }
+
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
+                swRegistrationRef = reg;
+                if (reg.waiting && navigator.serviceWorker.controller) {
+                    showVocabUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật để áp dụng.');
+                }
+                reg.addEventListener('updatefound', () => {
+                    const newWorker = reg.installing;
+                    if (newWorker) {
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                checkForVocabUpdate(true).then((info) => {
+                                    if (!info.hasUpdate) {
+                                        showVocabUpdateBanner(null, 'Đã tải sẵn phiên bản mới, nhấn Cập nhật để áp dụng.');
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            }).catch(err => console.warn('SW err:', err));
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && Date.now() - lastVersionCheckAt > 60000) {
+                checkForVocabUpdate(true);
+            }
+        });
+
+        // --- INITIALIZE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadVocab();
+            setTimeout(() => checkForVocabUpdate(true), 1500);
+        });
+    </script>
+</body>
+</html>
