@@ -30,7 +30,7 @@
     <!-- KaTeX CSS for Math Equations (LaTeX) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     
-    <link rel="stylesheet" href="styles.css?v=4.9.9">
+    <link rel="stylesheet" href="styles.css?v=4.9.10">
 </head>
 <body>
     <div class="app-background">
@@ -52,7 +52,7 @@
                         <span class="workspace-name" id="current-workspace-name">S-Note</span>
                         <div class="workspace-meta">
                             <span class="workspace-plan" id="current-workspace-badge">🏫 SCHOOL</span>
-                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.9.9</span>
+                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.9.10</span>
                         </div>
                     </div>
                     <i class="ri-expand-up-down-line text-muted"></i>
@@ -336,6 +336,10 @@
                     <!-- 2. Flashcard View -->
                     <div class="vocab-flashcard-view" id="vocab-flashcard-view" style="display: none;">
                         <div class="flashcard-deck-container">
+                            <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                                <button type="button" class="tag-filter-btn active" id="fc-scope-all" onclick="vocab.setStudyScope('all')">📚 Học Full từ</button>
+                                <button type="button" class="tag-filter-btn" id="fc-scope-learning" onclick="vocab.setStudyScope('learning')">🔄 Chỉ từ chưa nhớ</button>
+                            </div>
                             <div class="flashcard-progress-wrapper">
                                 <div class="flashcard-counter" id="flashcard-counter">Thẻ 1 / 10</div>
                                 <div class="flashcard-progress-bar">
@@ -848,7 +852,7 @@
                 <div class="version-info-box">
                     <div class="version-info-row">
                         <span>Phiên bản đang chạy:</span>
-                        <strong class="version-number-tag" id="setting-app-version">v4.9.9</strong>
+                        <strong class="version-number-tag" id="setting-app-version">v4.9.10</strong>
                     </div>
                     <div class="version-info-row">
                         <span>Trạng thái:</span>
@@ -1381,8 +1385,8 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.9"></script>
-    <script src="shared/ai-service.js?v=4.9.9"></script>
-    <script src="app.js?v=4.9.9"></script>
+    <script src="shared/note-schema.js?v=4.9.10"></script>
+    <script src="shared/ai-service.js?v=4.9.10"></script>
+    <script src="app.js?v=4.9.10"></script>
 </body>
 </html>

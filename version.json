@@ -1,5 +1,5 @@
 {
-  "version": "4.9.9",
+  "version": "4.9.10",
   "updatedAt": "2026-12-13",
-  "notes": "Tăng tốc phát âm S-Vocab tức thì: tải trước (prefetch), lưu cache MP3 trên máy & tăng tốc /api/tts"
+  "notes": "Thêm bộ lọc phạm vi học: Học Full từ / Chỉ từ chưa nhớ / Đã nhớ cho Flashcard, Đi Đường, Quiz & Danh Sách"
 }

@@ -7623,13 +7623,43 @@ const vocab = {
     },
 
     // --- FLASHCARD METHODS ---
+    studyScope: 'all', // 'all' (Học full từ) | 'learning' (Chỉ từ chưa nhớ)
+
+    setStudyScope: (scope) => {
+        vocab.studyScope = scope === 'learning' ? 'learning' : 'all';
+        vocab.initDeck();
+        showToast(vocab.studyScope === 'learning'
+            ? `🔄 Chế độ chỉ học Từ chưa nhớ (${vocab.flashcardDeck.length} từ)`
+            : `📚 Chế độ Học Full từ (${vocab.flashcardDeck.length} từ)`);
+    },
+
     initDeck: () => {
+        let baseDeck;
         if (vocab.currentTagFilter && vocab.currentTagFilter !== 'all') {
-            vocab.flashcardDeck = vocab.items.filter(i => i.tag === vocab.currentTagFilter || (vocab.currentTagFilter === 'Acronym' && (i.tag === 'Acronym' || i.fullform)));
+            baseDeck = vocab.items.filter(i => i.tag === vocab.currentTagFilter || (vocab.currentTagFilter === 'Acronym' && (i.tag === 'Acronym' || i.fullform)));
         } else {
-            vocab.flashcardDeck = [...vocab.items];
+            baseDeck = [...vocab.items];
         }
-        vocab.flashcardIndex = 0;
+
+        const totalCount = baseDeck.length;
+        const learningCount = baseDeck.filter(i => i.status !== 'mastered').length;
+        const btnAll = document.getElementById('fc-scope-all');
+        const btnLearning = document.getElementById('fc-scope-learning');
+        if (btnAll) {
+            btnAll.classList.toggle('active', vocab.studyScope === 'all');
+            btnAll.textContent = `📚 Học Full từ (${totalCount})`;
+        }
+        if (btnLearning) {
+            btnLearning.classList.toggle('active', vocab.studyScope === 'learning');
+            btnLearning.textContent = `🔄 Chỉ từ chưa nhớ (${learningCount})`;
+        }
+
+        vocab.flashcardDeck = vocab.studyScope === 'learning'
+            ? baseDeck.filter(i => i.status !== 'mastered')
+            : baseDeck;
+        if (vocab.flashcardIndex >= vocab.flashcardDeck.length) {
+            vocab.flashcardIndex = 0;
+        }
         vocab.renderFlashcard();
     },
 
@@ -7641,9 +7671,10 @@ const vocab = {
             const frontWord = document.getElementById('fc-front-word');
             const frontPhonetic = document.getElementById('fc-front-phonetic');
             const backMeaning = document.getElementById('fc-back-meaning');
-            if (frontWord) frontWord.textContent = 'Trống';
-            if (frontPhonetic) frontPhonetic.textContent = '';
-            if (backMeaning) backMeaning.textContent = 'Chưa có từ vựng nào trong kho.';
+            const isDoneLearning = vocab.studyScope === 'learning' && vocab.items.length > 0;
+            if (frontWord) frontWord.textContent = isDoneLearning ? '🎉 Đã thuộc hết!' : 'Trống';
+            if (frontPhonetic) frontPhonetic.textContent = isDoneLearning ? 'Chuyển sang "Học Full từ" để ôn lại tất cả' : '';
+            if (backMeaning) backMeaning.textContent = isDoneLearning ? 'Bạn đã nhớ toàn bộ từ trong danh sách này!' : 'Chưa có từ vựng nào trong kho.';
             document.getElementById('flashcard-counter').textContent = '0 / 0';
             document.getElementById('flashcard-progress-fill').style.width = '0%';
             return;
@@ -7740,8 +7771,17 @@ const vocab = {
         if (orig) orig.status = currentItem.status;
         vocab.save(orig || currentItem);
 
-        showToast(isMastered ? `✅ Đã đánh dấu "${currentItem.word}" là ĐÃ NHỚ!` : `⏳ Sẽ ôn lại "${currentItem.word}"!`);
-        vocab.nextCard();
+        if (vocab.studyScope === 'learning' && isMastered) {
+            vocab.initDeck();
+            if (vocab.flashcardDeck.length === 0) {
+                showToast('🎉 Tuyệt vời! Bạn đã nhớ hết tất cả từ chưa thuộc!');
+            } else {
+                showToast(`✅ Đã nhớ "${currentItem.word}" (còn ${vocab.flashcardDeck.length} từ chưa nhớ)`);
+            }
+        } else {
+            showToast(isMastered ? `✅ Đã đánh dấu "${currentItem.word}" là ĐÃ NHỚ!` : `⏳ Sẽ ôn lại "${currentItem.word}"!`);
+            vocab.nextCard();
+        }
     },
 
     shuffleDeck: () => {

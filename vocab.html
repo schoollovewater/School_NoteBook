@@ -29,8 +29,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.9"></script>
-    <script src="shared/ai-service.js?v=4.9.9"></script>
+    <script src="shared/note-schema.js?v=4.9.10"></script>
+    <script src="shared/ai-service.js?v=4.9.10"></script>
 
     <style>
         :root {
@@ -286,8 +286,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-bottom: 12px;
-            padding: 0 4px;
+            padding: 0 2px;
         }
         .stats-counter {
             font-size: 12px;
@@ -295,7 +297,45 @@
             color: var(--text-secondary);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .scope-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .scope-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+        .scope-pill.active[data-scope="all"] {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.6);
+            color: #60a5fa;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
+        }
+        .scope-pill.active[data-scope="learning"] {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.65);
+            color: #fbbf24;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+        }
+        .scope-pill.active[data-scope="mastered"] {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.6);
+            color: #34d399;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
         }
         .tag-pill-select {
             background: var(--bg-elevated);
@@ -1091,7 +1131,7 @@
                     <img src="/s-labs/s-vocab/icon-192.png" alt="S-Vocab" style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
                     <div class="brand-title">
                         <h1>
-                            S-Vocab <span class="brand-badge">v4.9.9</span>
+                            S-Vocab <span class="brand-badge">v4.9.10</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
@@ -1159,14 +1199,18 @@
                 <button type="button" class="btn-install-pwa" id="btn-pwa-install">Cài Ngay</button>
             </div>
 
-            <!-- Stats & Filter Strip -->
+            <!-- Stats & Study Scope Filter Strip (Học Full từ / Chưa nhớ / Đã nhớ) -->
             <div class="stats-strip">
-                <div class="stats-counter" id="stats-counter-display">
-                    <span>📚 <strong id="stat-total">0</strong> từ</span>
-                    <span>•</span>
-                    <span style="color: var(--success);">✅ <strong id="stat-mastered">0</strong> đã nhớ</span>
-                    <span>•</span>
-                    <span style="color: var(--warning);">🔄 <strong id="stat-learning">0</strong> cần ôn</span>
+                <div class="stats-counter" id="stats-counter-display" role="tablist" aria-label="Phạm vi học từ">
+                    <button type="button" class="scope-pill active" id="scope-btn-all" data-scope="all" onclick="setStudyScope('all')" title="Học toàn bộ từ trong danh sách hiện tại">
+                        📚 Full <strong id="stat-total">0</strong>
+                    </button>
+                    <button type="button" class="scope-pill" id="scope-btn-learning" data-scope="learning" onclick="setStudyScope('learning')" title="Chỉ học các từ chưa nhớ (cần ôn)">
+                        🔄 Chưa nhớ <strong id="stat-learning">0</strong>
+                    </button>
+                    <button type="button" class="scope-pill" id="scope-btn-mastered" data-scope="mastered" onclick="setStudyScope('mastered')" title="Ôn lại các từ đã nhớ">
+                        ✅ Đã nhớ <strong id="stat-mastered">0</strong>
+                    </button>
                 </div>
                 <select class="tag-pill-select" id="tag-filter-select" onchange="onTagFilterChange()">
                     <option value="all">Tất cả chủ đề</option>
@@ -1522,6 +1566,13 @@
         let isCardFlipped = false;
         let currentMode = 'flashcard'; // flashcard | quiz | list
         let activeTag = 'all';
+        let studyScope = 'all'; // 'all' (Học full từ) | 'learning' (Từ chưa nhớ) | 'mastered' (Đã nhớ)
+        try {
+            const savedScope = localStorage.getItem('svocab_study_scope');
+            if (savedScope === 'all' || savedScope === 'learning' || savedScope === 'mastered') {
+                studyScope = savedScope;
+            }
+        } catch (e) {}
         let ieltsWeekFilter = 'all';
         let ieltsDomainFilter = 'all';
         let quick5MinIds = null;
@@ -1767,7 +1818,7 @@
         }
 
         // --- FILTERING & DECK ---
-        function filterDeck() {
+        function getTopicScopedCollection() {
             let filtered = getCurrentCollection();
             if (activeSection === 'ielts') {
                 if (quick5MinIds) {
@@ -1785,6 +1836,38 @@
                     filtered = filtered.filter(i => i.tag === activeTag);
                 }
             }
+            return filtered;
+        }
+
+        function setStudyScope(scope, silent = false) {
+            if (scope !== 'all' && scope !== 'learning' && scope !== 'mastered') return;
+            studyScope = scope;
+            try { localStorage.setItem('svocab_study_scope', scope); } catch (e) {}
+            currentIndex = 0;
+            filterDeck();
+            if (currentMode === 'quiz') {
+                loadNextQuiz();
+            }
+            if (!silent) {
+                if (scope === 'learning') {
+                    showToast(`🔄 Chế độ học Từ chưa nhớ (${activeDeck.length} từ)`);
+                } else if (scope === 'mastered') {
+                    showToast(`✅ Chế độ ôn Từ đã nhớ (${activeDeck.length} từ)`);
+                } else {
+                    showToast(`📚 Chế độ Học Full từ (${activeDeck.length} từ)`);
+                }
+            }
+        }
+
+        function filterDeck() {
+            let filtered = getTopicScopedCollection();
+
+            if (studyScope === 'learning') {
+                filtered = filtered.filter(i => i.status !== 'mastered');
+            } else if (studyScope === 'mastered') {
+                filtered = filtered.filter(i => i.status === 'mastered');
+            }
+
             if (searchQuery.trim()) {
                 const q = searchQuery.toLowerCase().trim();
                 filtered = filtered.filter(i => 
@@ -1795,6 +1878,7 @@
             }
             activeDeck = filtered;
             if (currentIndex >= activeDeck.length) currentIndex = 0;
+            renderStats();
             renderCurrentCard();
             renderList();
         }
@@ -1836,7 +1920,7 @@
         }
 
         function renderStats() {
-            const items = getCurrentCollection();
+            const items = getTopicScopedCollection();
             const total = items.length;
             const mastered = items.filter(i => i.status === 'mastered').length;
             const learning = total - mastered;
@@ -1847,6 +1931,11 @@
             if (tEl) tEl.textContent = total;
             if (mEl) mEl.textContent = mastered;
             if (lEl) lEl.textContent = learning;
+
+            ['all', 'learning', 'mastered'].forEach(sc => {
+                const btn = document.getElementById(`scope-btn-${sc}`);
+                if (btn) btn.classList.toggle('active', studyScope === sc);
+            });
         }
 
         // --- FLASHCARD LOGIC ---
@@ -1857,10 +1946,24 @@
             const progressEl = document.getElementById('card-progress-indicator');
 
             if (activeDeck.length === 0) {
-                document.getElementById('fc-front-word').textContent = 'Chưa có từ vựng';
-                document.getElementById('fc-front-ipa').textContent = '/.../';
-                document.getElementById('fc-front-tag').textContent = 'Trống';
-                document.getElementById('fc-back-meaning').textContent = 'Hãy thêm từ vựng mới bằng nút (+) ở góc trên!';
+                const isDoneLearning = studyScope === 'learning' && getTopicScopedCollection().length > 0;
+                const isEmptyMastered = studyScope === 'mastered' && getTopicScopedCollection().length > 0;
+                document.getElementById('fc-front-word').textContent = isDoneLearning
+                    ? '🎉 Đã thuộc hết!'
+                    : (isEmptyMastered ? 'Chưa có từ đã nhớ' : 'Chưa có từ vựng');
+                const frontIpaEl = document.getElementById('fc-front-ipa');
+                if (frontIpaEl) {
+                    frontIpaEl.style.display = 'block';
+                    frontIpaEl.textContent = isDoneLearning
+                        ? 'Bấm "📚 Full" ở trên để ôn lại tất cả'
+                        : (isEmptyMastered ? 'Vuốt phải hoặc bấm Đã nhớ khi học' : '/.../');
+                }
+                const frontFullformBox = document.getElementById('fc-front-fullform-box');
+                if (frontFullformBox) frontFullformBox.style.display = 'none';
+                document.getElementById('fc-front-tag').textContent = isDoneLearning ? 'Hoàn thành' : 'Trống';
+                document.getElementById('fc-back-meaning').textContent = isDoneLearning
+                    ? 'Xuất sắc! Bạn đã nhớ toàn bộ từ trong mục này. Chuyển sang "📚 Full" để ôn lại toàn bộ nhé!'
+                    : (isEmptyMastered ? 'Bạn chưa đánh dấu từ nào là Đã nhớ trong mục này.' : 'Hãy thêm từ vựng mới bằng nút (+) ở góc trên!');
                 document.getElementById('fc-back-example').textContent = '';
                 if (progressEl) progressEl.textContent = '0 / 0';
                 return;
@@ -1979,11 +2082,24 @@
             // Haptic vibration feedback
             if ('vibrate' in navigator) navigator.vibrate(25);
 
-            showToast(isMastered ? `✅ Đã nhớ: "${item.word}"` : `🔄 Cần ôn lại: "${item.word}"`);
+            // Nếu đang ở chế độ lọc "Chưa nhớ" (hoặc "Đã nhớ") và trạng thái vừa đổi rời khỏi bộ lọc:
+            const leavesCurrentScope =
+                (studyScope === 'learning' && isMastered) ||
+                (studyScope === 'mastered' && !isMastered);
 
-            // Next card with brief animation
-            currentIndex = (currentIndex + 1) % activeDeck.length;
-            renderCurrentCard();
+            if (leavesCurrentScope) {
+                filterDeck();
+                if (studyScope === 'learning' && activeDeck.length === 0) {
+                    if (walkModeActive) stopWalkMode();
+                    showToast('🎉 Tuyệt vời! Bạn đã nhớ hết toàn bộ từ chưa thuộc!');
+                } else {
+                    showToast(isMastered ? `✅ Đã nhớ: "${item.word}" (còn ${activeDeck.length} từ chưa nhớ)` : `🔄 Đã chuyển "${item.word}" về Cần ôn`);
+                }
+            } else {
+                showToast(isMastered ? `✅ Đã nhớ: "${item.word}"` : `🔄 Cần ôn lại: "${item.word}"`);
+                currentIndex = (currentIndex + 1) % activeDeck.length;
+                renderCurrentCard();
+            }
         }
 
         function shuffleDeck() {
@@ -2592,11 +2708,19 @@
 
         function loadNextQuiz() {
             quizIsAnswering = false;
-            const quizSource = activeDeck.length >= 4 ? activeDeck : getCurrentCollection();
+            const fullPool = getCurrentCollection();
+            const quizSource = activeDeck;
             if (quizSource.length === 0) {
                 const container = document.getElementById('quiz-options-container');
+                const wordEl = document.getElementById('quiz-word');
+                const ipaEl = document.getElementById('quiz-ipa');
+                const isDoneLearning = studyScope === 'learning' && fullPool.length > 0;
+                if (wordEl) wordEl.textContent = isDoneLearning ? '🎉 Đã thuộc hết!' : 'Trống';
+                if (ipaEl) ipaEl.textContent = isDoneLearning ? 'Không còn từ chưa nhớ nào' : '';
                 if (container) {
-                    container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:14px;">Chưa có từ vựng nào để làm Quiz.</div>';
+                    container.innerHTML = isDoneLearning
+                        ? '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:13.5px;">Bạn đã thuộc hết từ trong bộ này!<br><button type="button" onclick="setStudyScope(\'all\')" style="margin-top:12px;background:var(--accent);color:white;border:none;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;">📚 Chuyển sang Học Full từ</button></div>'
+                        : '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:14px;">Chưa có từ vựng nào để làm Quiz.</div>';
                 }
                 return;
             }
@@ -2606,7 +2730,7 @@
             if (countEl) countEl.textContent = `${quizTotal}`;
             if (streakEl) streakEl.textContent = `${quizStreak}`;
 
-            // Chọn 1 câu hỏi ngẫu nhiên
+            // Chọn 1 câu hỏi ngẫu nhiên trong phạm vi đang chọn (Full / Chưa nhớ / Đã nhớ)
             const qIdx = Math.floor(Math.random() * quizSource.length);
             currentQuizItem = quizSource[qIdx];
             if (currentQuizItem && currentQuizItem.word && typeof prefetchAudio === 'function') {
@@ -2627,8 +2751,9 @@
                 }
             }
 
-            // Tạo 3 phương án sai ngẫu nhiên
-            let pool = quizSource.filter(i => i.id !== currentQuizItem.id);
+            // Tạo 3 phương án sai ngẫu nhiên (nếu bộ lọc còn < 4 từ thì bù đáp án nhiễu từ toàn kho)
+            const distractorSource = quizSource.length >= 4 ? quizSource : fullPool;
+            let pool = distractorSource.filter(i => i.id !== currentQuizItem.id && i.meaning !== currentQuizItem.meaning);
             for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -3317,7 +3442,7 @@
         }
 
         // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
-        const APP_VERSION = '4.9.9';
+        const APP_VERSION = '4.9.10';
         let swRegistrationRef = null;
         let lastVersionCheckAt = 0;
         let vocabSyncInProgress = false;
