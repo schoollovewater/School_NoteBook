@@ -3,7 +3,7 @@
  * Hỗ trợ offline đầy đủ cho cả Sổ tay chính và Mini Note.
  */
 
-const CACHE_NAME = 'schooldb-v4.11.1';
+const CACHE_NAME = 'schooldb-v4.11.2';
 const TTS_CACHE_NAME = 'school-tts-cache-v1';
 
 const PRECACHE_URLS = [
