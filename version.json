@@ -1,5 +1,5 @@
 {
-  "version": "4.11.0",
+  "version": "4.11.1",
   "updatedAt": "2026-12-14",
-  "notes": "Thiết kế lại /water/vocab thành Bạn Thủy Học Tiếng 💧 (1.000 từ IELTS 6.5 theo 20 chủ đề, Bé Giọt Nước, SRS, Bài học 5 từ)"
+  "notes": "Tối ưu mượt 60fps cho 1.000 từ IELTS trong Bạn Thủy Học Tiếng (chỉ lưu tiến độ từ đã học, O(1) lọc chủ đề, debounce tìm kiếm)"
 }

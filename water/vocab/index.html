@@ -1166,7 +1166,7 @@
                 </a>
                 <div id="header-mascot-slot" style="width:36px;height:36px;flex-shrink:0;"></div>
                 <div class="header-titles">
-                    <h1>Bạn Thủy Học Tiếng <span class="ver-pill">v4.11.0</span></h1>
+                    <h1>Bạn Thủy Học Tiếng <span class="ver-pill">v4.11.1</span></h1>
                     <div class="header-sub" id="header-sub-text">IELTS 6.5 • 1.000 từ cốt lõi 💧</div>
                 </div>
             </div>
@@ -1353,7 +1353,7 @@
                 <div style="display:flex;align-items:center;gap:6px;">
                     <div class="search-box" style="flex:1;">
                         <i class="ri-search-line"></i>
-                        <input type="text" class="search-input" id="notebook-search" placeholder="Tìm nhanh trong 1.000 từ IELTS (từ, nghĩa, collocation)..." oninput="renderNotebookList()">
+                        <input type="text" class="search-input" id="notebook-search" placeholder="Tìm nhanh trong 1.000 từ IELTS (từ, nghĩa, collocation)..." oninput="debouncedNotebookSearch()">
                     </div>
                     <button type="button" class="btn-pink-soft" style="padding:10px 12px;" onclick="openAddModal()" title="Thêm từ mới">
                         <i class="ri-add-line"></i> Thêm
@@ -1472,7 +1472,7 @@
         // ============================================================
         // BẠN THỦY HỌC TIẾNG 💧 — IELTS 6.5 (1.000 TỪ + SRS + BE GIOT NUOC)
         // ============================================================
-        const APP_VERSION = '4.11.0';
+        const APP_VERSION = '4.11.1';
         const VOCAB_USER = 'water';
         const PROGRESS_KEY = 'thuy_ielts1000_progress_v1';
         const CUSTOM_KEY = 'schooldb_water_vocab_items';
@@ -2134,12 +2134,31 @@
             try { rec.start(); } catch (e) { finishCheck(''); }
         }
 
-        // --- DATA MANAGEMENT ---
+        // --- DATA MANAGEMENT (NON-MUTATING READS + O(1) TOPIC INDEX) ---
+        const DEFAULT_WORD_STATE = Object.freeze({
+            status: 'learning',
+            saved: false,
+            srs: Object.freeze({ interval: 0, easeFactor: 2.5, repetitions: 0, nextReviewAt: 0, lastReviewedAt: 0 }),
+            updatedAt: 0
+        });
+        let wordsByTopic = new Map();
+
         function getWordState(id) {
+            return progressMap[id] || DEFAULT_WORD_STATE;
+        }
+        function ensureWordState(id) {
             if (!progressMap[id]) {
                 progressMap[id] = { status: 'learning', saved: false, srs: createInitialSRS(), updatedAt: 0 };
             }
             return progressMap[id];
+        }
+        function pruneEmptyProgress() {
+            Object.keys(progressMap).forEach(id => {
+                const st = progressMap[id];
+                if (!st || (!st.saved && st.status !== 'mastered' && (!st.srs || !st.srs.lastReviewedAt))) {
+                    delete progressMap[id];
+                }
+            });
         }
         function saveProgressLocal() {
             try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap)); } catch (e) {}
@@ -2170,6 +2189,13 @@
 
         function rebuildAllWords() {
             allWords = [...customWords, ...baseIeltsWords];
+            wordsByTopic = new Map();
+            for (let i = 0; i < baseIeltsWords.length; i++) {
+                const w = baseIeltsWords[i];
+                let list = wordsByTopic.get(w.topic);
+                if (!list) { list = []; wordsByTopic.set(w.topic, list); }
+                list.push(w);
+            }
         }
 
         function getTopicFilteredWords() {
@@ -2178,17 +2204,34 @@
             }
             if (selectedTopic === 'all') return allWords;
             if (selectedTopic === 'custom') return customWords;
-            return allWords.filter(w => w.topic === selectedTopic);
+            return wordsByTopic.get(selectedTopic) || [];
         }
 
         function rebuildActiveDeck() {
             const scoped = getTopicFilteredWords();
             const now = Date.now();
 
+            let cntMastered = 0;
+            let cntDue = 0;
+            const nextDeck = [];
+            for (let i = 0; i < scoped.length; i++) {
+                const w = scoped[i];
+                const st = getWordState(w.id);
+                const isMastered = st.status === 'mastered';
+                const isDue = isDueForReview(st.srs, now);
+                if (isMastered) cntMastered++;
+                if (isDue) cntDue++;
+
+                if (studyScope === 'all' ||
+                    (studyScope === 'learning' && !isMastered) ||
+                    (studyScope === 'mastered' && isMastered) ||
+                    (studyScope === 'due' && isDue)) {
+                    nextDeck.push(w);
+                }
+            }
+
             const cntAll = scoped.length;
-            const cntMastered = scoped.filter(w => getWordState(w.id).status === 'mastered').length;
             const cntLearning = cntAll - cntMastered;
-            const cntDue = scoped.filter(w => isDueForReview(getWordState(w.id).srs, now)).length;
 
             const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
             setText('cnt-all', cntAll);
@@ -2200,11 +2243,7 @@
                 btn.classList.toggle('active', btn.dataset.scope === studyScope);
             });
 
-            if (studyScope === 'learning') activeDeck = scoped.filter(w => getWordState(w.id).status !== 'mastered');
-            else if (studyScope === 'due') activeDeck = scoped.filter(w => isDueForReview(getWordState(w.id).srs, now));
-            else if (studyScope === 'mastered') activeDeck = scoped.filter(w => getWordState(w.id).status === 'mastered');
-            else activeDeck = [...scoped];
-
+            activeDeck = nextDeck;
             if (currentIndex >= activeDeck.length) currentIndex = 0;
             renderCurrentCard();
         }
@@ -2339,7 +2378,7 @@
         function toggleCurrentBookmark() {
             if (!activeDeck.length) return;
             const item = activeDeck[currentIndex];
-            const st = getWordState(item.id);
+            const st = ensureWordState(item.id);
             st.saved = !st.saved;
             st.updatedAt = Date.now();
             saveProgressLocal();
@@ -2351,7 +2390,7 @@
         function rateCurrentCard(rating) {
             if (!activeDeck.length) return;
             const item = activeDeck[currentIndex];
-            const st = getWordState(item.id);
+            const st = ensureWordState(item.id);
             st.srs = calculateNextSRS(st.srs, rating);
             st.status = (rating === 'good' || rating === 'easy') ? 'mastered' : 'learning';
             st.updatedAt = Date.now();
@@ -2477,8 +2516,11 @@
             lessonBox.style.display = 'none';
 
             box.innerHTML = topicsMeta.map(t => {
-                const words = baseIeltsWords.filter(w => w.topic === t.id);
-                const mastered = words.filter(w => getWordState(w.id).status === 'mastered').length;
+                const words = wordsByTopic.get(t.id) || [];
+                let mastered = 0;
+                for (let i = 0; i < words.length; i++) {
+                    if (getWordState(words[i].id).status === 'mastered') mastered++;
+                }
                 const pct = words.length ? Math.round((mastered / words.length) * 100) : 0;
                 return `<div class="cute-card topic-card">
                     <div class="topic-card-top">
@@ -2631,7 +2673,7 @@
                 if (ml.matchedIds.length === ml.items.length) {
                     // Mark all 5 words as reviewed in SRS
                     ml.items.forEach(it => {
-                        const st = getWordState(it.id);
+                        const st = ensureWordState(it.id);
                         st.srs = calculateNextSRS(st.srs, 'good');
                         st.status = 'mastered';
                         st.updatedAt = Date.now();
@@ -2757,13 +2799,18 @@
                 </div>`;
             }).join('');
         }
+        let nbSearchTimer = null;
+        function debouncedNotebookSearch() {
+            clearTimeout(nbSearchTimer);
+            nbSearchTimer = setTimeout(renderNotebookList, 120);
+        }
         function toggleRowSaved(id) {
-            const st = getWordState(id);
+            const st = ensureWordState(id);
             st.saved = !st.saved; st.updatedAt = Date.now();
             saveProgressLocal(); queueCloudProgressSync(); renderNotebookList();
         }
         function toggleRowMastered(id) {
-            const st = getWordState(id);
+            const st = ensureWordState(id);
             st.status = st.status === 'mastered' ? 'learning' : 'mastered';
             st.updatedAt = Date.now();
             saveProgressLocal(); queueCloudProgressSync();
@@ -2972,7 +3019,11 @@
                 const d = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
                 if (d && d.date === todayStr()) dailyStats = d;
                 const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
-                if (p && typeof p === 'object') progressMap = p;
+                if (p && typeof p === 'object') {
+                    progressMap = p;
+                    pruneEmptyProgress();
+                    saveProgressLocal();
+                }
                 const c = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
                 if (Array.isArray(c)) customWords = c.map(x => Object.assign({}, x, { topic: 'custom', isCustom: true }));
             } catch (e) {}
