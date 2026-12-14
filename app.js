@@ -340,8 +340,8 @@ function updateWorkspaceProfileUI() {
     const vocabSideLabel = document.getElementById('open-vocab-eb-label');
     const vocabHeaderLabel = document.getElementById('vocab-mobile-header-label');
     const vocabHeaderLink = document.getElementById('vocab-mobile-header-link');
-    if (vocabSideLabel) vocabSideLabel.textContent = isWater ? 'W-Vocab (IELTS 6.5) 🎧' : 'S-Vocab (Từ vựng) 🎧';
-    if (vocabHeaderLabel) vocabHeaderLabel.textContent = isWater ? 'W-Vocab IELTS 6.5 🎧' : 'S-Vocab Mobile 🎧';
+    if (vocabSideLabel) vocabSideLabel.textContent = isWater ? 'Bạn Thủy Học Tiếng 💧' : 'S-Vocab (Từ vựng) 🎧';
+    if (vocabHeaderLabel) vocabHeaderLabel.textContent = isWater ? 'Bạn Thủy Học Tiếng 💧' : 'S-Vocab Mobile 🎧';
     if (vocabHeaderLink) vocabHeaderLink.href = isWater ? '/water/vocab' : '/school/vocab';
 
     if (typeof document !== 'undefined') {
