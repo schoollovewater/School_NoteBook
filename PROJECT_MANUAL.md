@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.11.2**  
+> *Phiên bản hiện tại:* **v4.11.3**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,13 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.11.2 (Hiện tại)
+### 🚀 Phiên bản v4.11.3 (Hiện tại)
+* **Sửa Triệt Để Lưu & Đồng Bộ Cloud Trạng Thái Học Cho S-Vocab & Bạn Thủy Học Tiếng**:
+  - Ghi mốc thời gian `updatedAt = Date.now()` khi đánh dấu *Đã nhớ / Cần ôn* trong `markCard()` và `saveVocab()` để tránh bị Cloud ghi đè trạng thái cũ khi bấm **🔄 Đồng bộ**.
+  - Chuyển lưu tiến độ bộ **IELTS 1000** của cả School (`school_ielts1000_state`) và Water (`water_ielts1000_state`) vào thẳng collection `ielts_vocab_items` sẵn có (không cần mở thêm rule collection mới), dùng `.set()` thay vì `{ merge: true }` để bỏ *Đã nhớ* được cập nhật sạch trên Cloud, và tích hợp vào nút **🔄 Đồng bộ**.
+  - Hiển thị cảnh báo rõ nếu `localStorage` đầy thay vì nuốt lỗi im lặng.
+
+### 🚀 Phiên bản v4.11.2
 * **Bổ Sung Mục 🔥 IELTS 1000 (1.000 Từ IELTS 6.5 — 20 Chủ Đề) Cho S-Vocab (`/school/vocab` & `/school/eb`)**:
   - Thêm tab thứ 3 **`🔥 IELTS 1000`** cạnh `📚 Kho của tôi` và `🎯 IELTS + HIL`, dùng chung dữ liệu tĩnh `/water/vocab/data/ielts-1000.json` (1.000 từ kèm Collocations & IPA) nhưng **cách ly 100% tiến độ học của School** (`schooldb_school_ielts1000_progress_v1` + Firestore `school_ielts1000_state/school`).
   - Hỗ trợ lọc nhanh `O(1)` theo 20 chủ đề (`ielts1000ByTopic`), **⚡ Học nhanh 10 từ**, lọc phạm vi **Full / Chưa nhớ / Đã nhớ**, **Chế độ Đi Đường**, **Quiz 4 đáp án**, debounce tìm kiếm 120ms và giới hạn render 80 dòng đầu trong Danh Sách để giữ mượt 60fps.
@@ -524,4 +530,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.11.2).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.11.3).*

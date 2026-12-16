@@ -1166,7 +1166,7 @@
                 </a>
                 <div id="header-mascot-slot" style="width:36px;height:36px;flex-shrink:0;"></div>
                 <div class="header-titles">
-                    <h1>Bạn Thủy Học Tiếng <span class="ver-pill">v4.11.2</span></h1>
+                    <h1>Bạn Thủy Học Tiếng <span class="ver-pill">v4.11.3</span></h1>
                     <div class="header-sub" id="header-sub-text">IELTS 6.5 • 1.000 từ cốt lõi 💧</div>
                 </div>
             </div>
@@ -1472,7 +1472,7 @@
         // ============================================================
         // BẠN THỦY HỌC TIẾNG 💧 — IELTS 6.5 (1.000 TỪ + SRS + BE GIOT NUOC)
         // ============================================================
-        const APP_VERSION = '4.11.2';
+        const APP_VERSION = '4.11.3';
         const VOCAB_USER = 'water';
         const PROGRESS_KEY = 'thuy_ielts1000_progress_v1';
         const CUSTOM_KEY = 'schooldb_water_vocab_items';
@@ -2161,7 +2161,12 @@
             });
         }
         function saveProgressLocal() {
-            try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap)); } catch (e) {}
+            try {
+                localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap));
+            } catch (e) {
+                console.warn('saveProgressLocal failed:', e);
+                showToast('⚠️ Bộ nhớ trình duyệt đang đầy, dữ liệu sẽ đồng bộ qua Cloud!');
+            }
         }
         function saveSettings() {
             try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings)); } catch (e) {}
@@ -2899,19 +2904,21 @@
             else if (tab === 'notebook') renderNotebookList();
         }
 
-        // --- CLOUD SYNC (WATER ONLY) & AUTO UPDATE ---
+        // --- CLOUD SYNC (WATER ONLY — dùng collection ielts_vocab_items sẵn có) & AUTO UPDATE ---
         let cloudSyncTimer = null;
         function queueCloudProgressSync() {
             if (!db || !navigator.onLine) return;
             clearTimeout(cloudSyncTimer);
             cloudSyncTimer = setTimeout(() => {
-                db.collection('water_vocab_state').doc('water').set({
+                db.collection('ielts_vocab_items').doc('water_ielts1000_state').set({
+                    user: VOCAB_USER,
+                    kind: 'state_map',
                     progress: progressMap,
                     settings: userSettings,
                     dailyStats,
                     updatedAt: Date.now()
-                }, { merge: true }).catch(() => {});
-            }, 1200);
+                }).catch(err => console.warn('Water cloud save err:', err));
+            }, 900);
         }
 
         async function syncWaterCloud() {
@@ -2920,7 +2927,8 @@
             if (icon) icon.classList.add('is-spinning');
             try {
                 if (db) {
-                    const doc = await db.collection('water_vocab_state').doc('water').get({ source: 'server' }).catch(() => db.collection('water_vocab_state').doc('water').get());
+                    const doc = await db.collection('ielts_vocab_items').doc('water_ielts1000_state').get({ source: 'server' })
+                        .catch(() => db.collection('ielts_vocab_items').doc('water_ielts1000_state').get());
                     if (doc && doc.exists) {
                         const remote = doc.data() || {};
                         if (remote.progress) {
@@ -2933,9 +2941,14 @@
                             saveProgressLocal();
                         }
                     }
-                    await db.collection('water_vocab_state').doc('water').set({
-                        progress: progressMap, settings: userSettings, dailyStats, updatedAt: Date.now()
-                    }, { merge: true });
+                    await db.collection('ielts_vocab_items').doc('water_ielts1000_state').set({
+                        user: VOCAB_USER,
+                        kind: 'state_map',
+                        progress: progressMap,
+                        settings: userSettings,
+                        dailyStats,
+                        updatedAt: Date.now()
+                    });
                 }
                 const upd = await checkWaterUpdate(false);
                 rebuildActiveDeck();
@@ -2945,6 +2958,7 @@
                     showToast(`☁️ Đã đồng bộ xong tiến độ của Thủy • v${APP_VERSION}`);
                 }
             } catch (e) {
+                console.warn('syncWaterCloud err:', e);
                 showToast('⚠️ Lỗi đồng bộ Cloud, thử lại sau nhé!');
             } finally {
                 if (icon) icon.classList.remove('is-spinning');

@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <script>
         if (location.protocol.startsWith('http')) {
             document.write('<base href="/">');
         }
     </script>
     <title>S-Vocab — Tiếng Anh Bỏ Túi 🎧</title>
-    <meta name="description" content="Nhánh học từ vựng tiếng Anh bỏ túi của School: lật thẻ 3D, chế độ đi đường rảnh tay, quiz phản xạ, chạy offline 100%.">
-    
+    <meta name="description"
+        content="Nhánh học từ vựng tiếng Anh bỏ túi của School: lật thẻ 3D, chế độ đi đường rảnh tay, quiz phản xạ, chạy offline 100%.">
+
     <!-- PWA Manifest & Meta -->
     <link rel="manifest" href="/manifest-vocab.json">
     <meta name="theme-color" content="#0b1120">
@@ -22,15 +25,17 @@
     <link rel="apple-touch-icon" href="/s-labs/s-vocab/apple-touch-icon.png">
 
     <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.11.2"></script>
-    <script src="shared/ai-service.js?v=4.11.2"></script>
+    <script src="shared/note-schema.js?v=4.11.3"></script>
+    <script src="shared/ai-service.js?v=4.11.3"></script>
 
     <style>
         :root {
@@ -103,7 +108,7 @@
             flex-direction: column;
             position: relative;
             background: var(--bg-base);
-            box-shadow: 0 0 50px rgba(0,0,0,0.4);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.4);
         }
 
         .ambient-glow {
@@ -162,6 +167,7 @@
             text-decoration: none;
             transition: all 0.15s ease;
         }
+
         .btn-back-hub:hover {
             color: var(--text-primary);
             border-color: var(--border-strong);
@@ -171,6 +177,7 @@
             display: flex;
             flex-direction: column;
         }
+
         .brand-title h1 {
             font-size: 15px;
             font-weight: 800;
@@ -179,6 +186,7 @@
             gap: 6px;
             letter-spacing: -0.2px;
         }
+
         .brand-badge {
             background: linear-gradient(135deg, #f59e0b, #ef4444);
             color: white;
@@ -188,6 +196,7 @@
             border-radius: 6px;
             letter-spacing: 0.5px;
         }
+
         .brand-sub {
             font-size: 11px;
             color: var(--text-muted);
@@ -214,17 +223,21 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+
         .btn-icon-top:hover {
             color: var(--text-primary);
             border-color: var(--border-strong);
         }
+
         .btn-icon-top {
             position: relative;
         }
+
         .btn-icon-top.is-syncing i {
             animation: spin360 0.85s linear infinite;
             color: var(--accent);
         }
+
         .btn-icon-top .update-dot {
             display: none;
             position: absolute;
@@ -236,12 +249,19 @@
             background: #f59e0b;
             box-shadow: 0 0 0 2px var(--bg-elevated);
         }
+
         .btn-icon-top.has-update .update-dot {
             display: block;
         }
+
         @keyframes spin360 {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* Navigation Mode Tabs */
@@ -250,6 +270,7 @@
             padding: 0 14px 10px;
             gap: 6px;
         }
+
         .mode-btn {
             flex: 1;
             padding: 8px 0;
@@ -266,6 +287,7 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+
         .mode-btn.active {
             background: var(--accent);
             color: white;
@@ -291,6 +313,7 @@
             margin-bottom: 12px;
             padding: 0 2px;
         }
+
         .stats-counter {
             font-size: 12px;
             font-weight: 600;
@@ -300,6 +323,7 @@
             gap: 5px;
             flex-wrap: wrap;
         }
+
         .scope-pill {
             display: inline-flex;
             align-items: center;
@@ -315,28 +339,33 @@
             transition: all 0.15s ease;
             white-space: nowrap;
         }
+
         .scope-pill:hover {
             border-color: var(--border-strong);
             color: var(--text-primary);
         }
+
         .scope-pill.active[data-scope="all"] {
             background: rgba(59, 130, 246, 0.2);
             border-color: rgba(59, 130, 246, 0.6);
             color: #60a5fa;
             box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
         }
+
         .scope-pill.active[data-scope="learning"] {
             background: rgba(245, 158, 11, 0.2);
             border-color: rgba(245, 158, 11, 0.65);
             color: #fbbf24;
             box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
         }
+
         .scope-pill.active[data-scope="mastered"] {
             background: rgba(16, 185, 129, 0.2);
             border-color: rgba(16, 185, 129, 0.6);
             color: #34d399;
             box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
         }
+
         .tag-pill-select {
             background: var(--bg-elevated);
             color: var(--text-secondary);
@@ -382,10 +411,12 @@
         .flashcard.swiping {
             transition: none;
         }
+
         .flashcard.swipe-mastered {
             border-color: var(--success) !important;
             box-shadow: 0 0 30px var(--success-glow) !important;
         }
+
         .flashcard.swipe-learning {
             border-color: var(--warning) !important;
             box-shadow: 0 0 30px var(--warning-glow) !important;
@@ -420,6 +451,7 @@
             align-items: center;
             justify-content: space-between;
         }
+
         .card-category-tag {
             font-size: 11px;
             font-weight: 700;
@@ -432,6 +464,7 @@
             align-items: center;
             gap: 4px;
         }
+
         .card-status-indicator {
             font-size: 12px;
             font-weight: 700;
@@ -439,8 +472,14 @@
             align-items: center;
             gap: 4px;
         }
-        .status-mastered { color: var(--success); }
-        .status-learning { color: var(--warning); }
+
+        .status-mastered {
+            color: var(--success);
+        }
+
+        .status-learning {
+            color: var(--warning);
+        }
 
         /* Front Word Center */
         .card-word-center {
@@ -448,6 +487,7 @@
             margin: auto 0;
             padding: 10px 0;
         }
+
         .card-main-word {
             font-size: 32px;
             font-weight: 800;
@@ -457,6 +497,7 @@
             margin-bottom: 8px;
             word-break: break-word;
         }
+
         .card-phonetic-ipa {
             font-family: 'Fira Code', monospace;
             font-size: 15px;
@@ -484,6 +525,7 @@
             transition: transform 0.15s, background 0.15s;
             margin: 0 auto;
         }
+
         .btn-audio-hero:active {
             transform: scale(0.92);
         }
@@ -507,6 +549,7 @@
             gap: 14px;
             text-align: left;
         }
+
         .back-meaning-title {
             font-size: 12px;
             font-weight: 700;
@@ -514,12 +557,14 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
+
         .back-meaning-text {
             font-size: 20px;
             font-weight: 700;
             color: var(--text-primary);
             line-height: 1.4;
         }
+
         .back-example-box {
             background: var(--bg-elevated);
             border: 1px solid var(--border);
@@ -527,6 +572,7 @@
             padding: 12px;
             border-radius: 12px;
         }
+
         .back-example-en {
             font-size: 14px;
             font-style: italic;
@@ -534,6 +580,7 @@
             margin-bottom: 4px;
             line-height: 1.4;
         }
+
         .back-example-listen {
             font-size: 12px;
             color: var(--accent);
@@ -571,6 +618,7 @@
             cursor: pointer;
             transition: transform 0.15s, opacity 0.15s;
         }
+
         .btn-thumb:active {
             transform: scale(0.96);
         }
@@ -580,6 +628,7 @@
             color: var(--warning);
             border: 1px solid rgba(245, 158, 11, 0.35);
         }
+
         .btn-thumb-mastered {
             background: rgba(16, 185, 129, 0.15);
             color: var(--success);
@@ -603,18 +652,30 @@
             transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
         }
+
         .btn-walk-mode:active {
             transform: scale(0.92);
         }
+
         .btn-walk-mode.active {
             background: linear-gradient(135deg, #ef4444, #f59e0b);
             animation: pulseWalk 1.6s infinite;
         }
+
         @keyframes pulseWalk {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-            70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+            }
+
+            70% {
+                box-shadow: 0 0 0 16px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
         }
+
         .walk-label {
             font-size: 9.5px;
             font-weight: 800;
@@ -637,6 +698,7 @@
             font-weight: 700;
             color: #a5b4fc;
         }
+
         .walk-mode-status.active {
             display: flex;
         }
@@ -648,6 +710,7 @@
             justify-content: space-around;
             padding: 4px 0 10px;
         }
+
         .btn-aux {
             background: transparent;
             border: none;
@@ -662,6 +725,7 @@
             border-radius: 8px;
             transition: all 0.15s ease;
         }
+
         .btn-aux:hover {
             color: var(--text-primary);
             background: var(--bg-elevated);
@@ -676,6 +740,7 @@
             gap: 16px;
             flex: 1;
         }
+
         .quiz-view.active {
             display: flex;
         }
@@ -686,14 +751,16 @@
             border-radius: 24px;
             padding: 24px 20px;
             text-align: center;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
         }
+
         .quiz-question-word {
             font-size: 28px;
             font-weight: 800;
             color: var(--text-primary);
             margin-bottom: 6px;
         }
+
         .quiz-question-ipa {
             font-family: 'Fira Code', monospace;
             font-size: 14px;
@@ -707,6 +774,7 @@
             gap: 10px;
             margin-top: 10px;
         }
+
         .quiz-btn {
             position: relative;
             padding: 14px 16px;
@@ -727,17 +795,21 @@
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
+
         .quiz-btn * {
             pointer-events: none;
         }
+
         .quiz-btn:active {
             transform: scale(0.98);
         }
+
         .quiz-btn.correct {
             background: rgba(16, 185, 129, 0.2) !important;
             border-color: var(--success) !important;
             color: var(--success) !important;
         }
+
         .quiz-btn.wrong {
             background: rgba(239, 68, 68, 0.2) !important;
             border-color: var(--danger) !important;
@@ -763,6 +835,7 @@
             gap: 12px;
             flex: 1;
         }
+
         .list-view.active {
             display: flex;
         }
@@ -772,12 +845,14 @@
             display: flex;
             align-items: center;
         }
+
         .search-box i {
             position: absolute;
             left: 14px;
             color: var(--text-muted);
             font-size: 16px;
         }
+
         .search-input {
             width: 100%;
             padding: 12px 14px 12px 40px;
@@ -789,6 +864,7 @@
             font-weight: 500;
             outline: none;
         }
+
         .search-input:focus {
             border-color: var(--accent);
         }
@@ -813,10 +889,12 @@
             justify-content: space-between;
             gap: 10px;
         }
+
         .vocab-list-card-left {
             flex: 1;
             min-width: 0;
         }
+
         .vocab-list-word {
             font-size: 16px;
             font-weight: 700;
@@ -825,11 +903,13 @@
             align-items: center;
             gap: 8px;
         }
+
         .vocab-list-ipa {
             font-family: 'Fira Code', monospace;
             font-size: 12px;
             color: var(--accent);
         }
+
         .vocab-list-meaning {
             font-size: 13px;
             color: var(--text-secondary);
@@ -844,6 +924,7 @@
             align-items: center;
             gap: 6px;
         }
+
         .btn-list-audio {
             width: 32px;
             height: 32px;
@@ -861,16 +942,18 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(8px);
             z-index: 100;
             display: none;
             align-items: flex-end;
             justify-content: center;
         }
+
         .modal-overlay.active {
             display: flex;
         }
+
         .modal-sheet {
             width: 100%;
             max-width: 520px;
@@ -884,29 +967,40 @@
             gap: 14px;
             animation: slideUpSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
         @keyframes slideUpSheet {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
         }
+
         .modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
+
         .modal-header h3 {
             font-size: 17px;
             font-weight: 700;
         }
+
         .form-group {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
+
         .form-label {
             font-size: 12px;
             font-weight: 600;
             color: var(--text-secondary);
         }
+
         .form-input {
             padding: 10px 14px;
             border-radius: 10px;
@@ -916,9 +1010,11 @@
             font-size: 14px;
             outline: none;
         }
+
         .form-input:focus {
             border-color: var(--accent);
         }
+
         .btn-submit-word {
             background: var(--accent);
             color: white;
@@ -942,13 +1038,16 @@
             justify-content: space-between;
             margin-bottom: 12px;
         }
+
         .install-pwa-banner.active {
             display: flex;
         }
+
         .install-pwa-text {
             font-size: 12px;
             font-weight: 600;
         }
+
         .btn-install-pwa {
             background: var(--accent);
             color: white;
@@ -973,9 +1072,11 @@
             margin-bottom: 12px;
             box-shadow: 0 6px 20px rgba(37, 99, 235, 0.16);
         }
+
         .update-notify-banner.active {
             display: flex;
         }
+
         .update-notify-text {
             font-size: 12px;
             line-height: 1.35;
@@ -983,6 +1084,7 @@
             color: var(--text-primary);
             flex: 1;
         }
+
         .update-notify-sub {
             display: block;
             font-size: 11px;
@@ -990,12 +1092,14 @@
             color: var(--text-secondary);
             margin-top: 2px;
         }
+
         .update-notify-actions {
             display: flex;
             align-items: center;
             gap: 6px;
             flex-shrink: 0;
         }
+
         .btn-apply-update {
             background: linear-gradient(135deg, #10b981, #3b82f6);
             color: white;
@@ -1007,6 +1111,7 @@
             cursor: pointer;
             white-space: nowrap;
         }
+
         .btn-dismiss-update {
             background: transparent;
             border: none;
@@ -1033,8 +1138,9 @@
             pointer-events: none;
             transition: all 0.25s ease;
             z-index: 200;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
+
         .toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
@@ -1047,6 +1153,7 @@
             gap: 6px;
             padding: 0 14px 8px;
         }
+
         .deck-switch-btn {
             padding: 7px 10px;
             border-radius: 10px;
@@ -1062,12 +1169,14 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+
         .deck-switch-btn.active {
             background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(16, 185, 129, 0.18));
             color: var(--text-primary);
             border-color: var(--accent);
             box-shadow: 0 2px 10px rgba(59, 130, 246, 0.18);
         }
+
         .deck-switch-btn.active[data-deck="ielts"] {
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.18));
             border-color: var(--success);
@@ -1086,9 +1195,11 @@
             flex-wrap: wrap;
             margin-bottom: 10px;
         }
+
         .ielts-filter-bar.active {
             display: flex;
         }
+
         .btn-quick-5m {
             margin-left: auto;
             padding: 5px 10px;
@@ -1104,9 +1215,11 @@
             gap: 4px;
             white-space: nowrap;
         }
+
         .btn-quick-5m:active {
             transform: scale(0.96);
         }
+
         .back-note-box {
             display: none;
             background: rgba(245, 158, 11, 0.12);
@@ -1117,11 +1230,13 @@
             color: #fcd34d;
             line-height: 1.4;
         }
+
         :root[data-theme="light"] .back-note-box {
             color: #b45309;
         }
     </style>
 </head>
+
 <body>
     <div class="ambient-glow"></div>
 
@@ -1133,20 +1248,23 @@
                     <a href="/school" class="btn-back-hub" title="Về S-Note">
                         <i class="ri-arrow-left-s-line"></i>
                     </a>
-                    <img src="/s-labs/s-vocab/icon-192.png" alt="S-Vocab" style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
+                    <img src="/s-labs/s-vocab/icon-192.png" alt="S-Vocab"
+                        style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
                     <div class="brand-title">
                         <h1>
-                            S-Vocab <span class="brand-badge">v4.11.2</span>
+                            S-Vocab <span class="brand-badge">v4.11.3</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
                 </div>
                 <div class="top-bar-actions">
-                    <button type="button" class="btn-icon-top" id="btn-sync-vocab" onclick="syncVocabAndCheckUpdate()" title="Đồng bộ từ vựng Cloud & kiểm tra bản cập nhật mới">
+                    <button type="button" class="btn-icon-top" id="btn-sync-vocab" onclick="syncVocabAndCheckUpdate()"
+                        title="Đồng bộ từ vựng Cloud & kiểm tra bản cập nhật mới">
                         <i class="ri-refresh-line"></i>
                         <span class="update-dot" aria-hidden="true"></span>
                     </button>
-                    <button type="button" class="btn-icon-top" id="btn-open-import" onclick="openImportModal()" title="Nhập danh sách từ vựng hàng loạt kiểu Quizlet">
+                    <button type="button" class="btn-icon-top" id="btn-open-import" onclick="openImportModal()"
+                        title="Nhập danh sách từ vựng hàng loạt kiểu Quizlet">
                         <i class="ri-file-upload-line"></i>
                     </button>
                     <button type="button" class="btn-icon-top" id="btn-theme-toggle" title="Đổi giao diện">
@@ -1160,10 +1278,12 @@
 
             <!-- 3 Mục Tách Biệt: Kho của tôi | IELTS + HIL | IELTS 1000 -->
             <div class="deck-switcher" role="tablist" aria-label="Chọn kho từ vựng">
-                <button type="button" class="deck-switch-btn active" id="deck-btn-personal" data-deck="personal" onclick="switchVocabSection('personal')">
+                <button type="button" class="deck-switch-btn active" id="deck-btn-personal" data-deck="personal"
+                    onclick="switchVocabSection('personal')">
                     📚 Kho của tôi
                 </button>
-                <button type="button" class="deck-switch-btn" id="deck-btn-ielts" data-deck="ielts" onclick="switchVocabSection('ielts')">
+                <button type="button" class="deck-switch-btn" id="deck-btn-ielts" data-deck="ielts"
+                    onclick="switchVocabSection('ielts')">
                     🎯 IELTS + HIL
                 </button>
                 <button type="button" class="deck-switch-btn" id="deck-btn-ielts1000" data-deck="ielts1000" onclick="switchVocabSection('ielts1000')">
@@ -1191,11 +1311,14 @@
             <div class="update-notify-banner" id="update-notify-banner" role="status" aria-live="polite">
                 <div class="update-notify-text">
                     🚀 <strong id="update-notify-title">Đã có bản cập nhật mới!</strong>
-                    <span class="update-notify-sub" id="update-notify-sub">Nhấn Cập nhật để nhận tính năng & sửa lỗi mới nhất.</span>
+                    <span class="update-notify-sub" id="update-notify-sub">Nhấn Cập nhật để nhận tính năng & sửa lỗi mới
+                        nhất.</span>
                 </div>
                 <div class="update-notify-actions">
-                    <button type="button" class="btn-apply-update" id="btn-apply-update" onclick="applyVocabUpdate()">Cập nhật</button>
-                    <button type="button" class="btn-dismiss-update" onclick="dismissVocabUpdateBanner()" title="Đóng">&times;</button>
+                    <button type="button" class="btn-apply-update" id="btn-apply-update"
+                        onclick="applyVocabUpdate()">Cập nhật</button>
+                    <button type="button" class="btn-dismiss-update" onclick="dismissVocabUpdateBanner()"
+                        title="Đóng">&times;</button>
                 </div>
             </div>
 
@@ -1210,13 +1333,16 @@
             <!-- Stats & Study Scope Filter Strip (Học Full từ / Chưa nhớ / Đã nhớ) -->
             <div class="stats-strip">
                 <div class="stats-counter" id="stats-counter-display" role="tablist" aria-label="Phạm vi học từ">
-                    <button type="button" class="scope-pill active" id="scope-btn-all" data-scope="all" onclick="setStudyScope('all')" title="Học toàn bộ từ trong danh sách hiện tại">
+                    <button type="button" class="scope-pill active" id="scope-btn-all" data-scope="all"
+                        onclick="setStudyScope('all')" title="Học toàn bộ từ trong danh sách hiện tại">
                         📚 Full <strong id="stat-total">0</strong>
                     </button>
-                    <button type="button" class="scope-pill" id="scope-btn-learning" data-scope="learning" onclick="setStudyScope('learning')" title="Chỉ học các từ chưa nhớ (cần ôn)">
+                    <button type="button" class="scope-pill" id="scope-btn-learning" data-scope="learning"
+                        onclick="setStudyScope('learning')" title="Chỉ học các từ chưa nhớ (cần ôn)">
                         🔄 Chưa nhớ <strong id="stat-learning">0</strong>
                     </button>
-                    <button type="button" class="scope-pill" id="scope-btn-mastered" data-scope="mastered" onclick="setStudyScope('mastered')" title="Ôn lại các từ đã nhớ">
+                    <button type="button" class="scope-pill" id="scope-btn-mastered" data-scope="mastered"
+                        onclick="setStudyScope('mastered')" title="Ôn lại các từ đã nhớ">
                         ✅ Đã nhớ <strong id="stat-mastered">0</strong>
                     </button>
                 </div>
@@ -1244,7 +1370,8 @@
                     <option value="ielts">🎯 IELTS 6.5 (70%)</option>
                     <option value="hil">🔧 Automotive / HIL (30%)</option>
                 </select>
-                <button type="button" class="btn-quick-5m" onclick="startQuick5MinSession()" title="Chọn nhanh 10 từ (7 IELTS + 3 HIL) ưu tiên từ cần ôn">
+                <button type="button" class="btn-quick-5m" onclick="startQuick5MinSession()"
+                    title="Chọn nhanh 10 từ (7 IELTS + 3 HIL) ưu tiên từ cần ôn">
                     ⚡ Học 5 phút (10 từ)
                 </button>
             </div>
@@ -1263,7 +1390,8 @@
             <div class="walk-mode-status" id="walk-mode-banner">
                 <i class="ri-walk-line"></i>
                 <span>Đang bật Chế độ Đi Đường: Tự động đọc và chuyển thẻ...</span>
-                <button type="button" onclick="stopWalkMode()" style="background:transparent;border:none;color:white;cursor:pointer;margin-left:auto;">
+                <button type="button" onclick="stopWalkMode()"
+                    style="background:transparent;border:none;color:white;cursor:pointer;margin-left:auto;">
                     <i class="ri-close-line" style="font-size:18px;"></i>
                 </button>
             </div>
@@ -1284,23 +1412,31 @@
                             <div class="card-word-center">
                                 <!-- Chữ viết tắt (hoặc từ chính) viết TRÊN -->
                                 <div class="card-main-word" id="fc-front-word">Microcontroller</div>
-                                
+
                                 <!-- Chữ đầy đủ viết DƯỚI khi là từ viết tắt -->
-                                <div id="fc-front-fullform-box" style="display: none; margin-top: 6px; padding: 4px 12px; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px;">
-                                    <div style="font-size: 10px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                                <div id="fc-front-fullform-box"
+                                    style="display: none; margin-top: 6px; padding: 4px 12px; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px;">
+                                    <div
+                                        style="font-size: 10px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                                         <span>🇬🇧 FULL FORM</span>
-                                        <button type="button" onclick="event.stopPropagation(); playCurrentFullformAudio()" style="background: none; border: none; color: #93c5fd; cursor: pointer; font-size: 13px; padding: 0 4px;" title="Nghe phát âm dạng đầy đủ">
+                                        <button type="button"
+                                            onclick="event.stopPropagation(); playCurrentFullformAudio()"
+                                            style="background: none; border: none; color: #93c5fd; cursor: pointer; font-size: 13px; padding: 0 4px;"
+                                            title="Nghe phát âm dạng đầy đủ">
                                             <i class="ri-volume-up-line"></i>
                                         </button>
                                     </div>
-                                    <div id="fc-front-fullform" style="font-size: 15px; font-weight: 700; color: #f8fafc; margin-top: 2px;"></div>
+                                    <div id="fc-front-fullform"
+                                        style="font-size: 15px; font-weight: 700; color: #f8fafc; margin-top: 2px;">
+                                    </div>
                                 </div>
 
                                 <!-- Phiên âm mặt trước (dành cho từ thường) -->
                                 <div class="card-phonetic-ipa" id="fc-front-ipa">/ˌmaɪ.kroʊ.kənˈtroʊ.lɚ/</div>
 
                                 <div>
-                                    <button type="button" class="btn-audio-hero" onclick="event.stopPropagation(); playCurrentAudio()" title="Nghe phát âm">
+                                    <button type="button" class="btn-audio-hero"
+                                        onclick="event.stopPropagation(); playCurrentAudio()" title="Nghe phát âm">
                                         <i class="ri-volume-up-fill"></i>
                                     </button>
                                 </div>
@@ -1322,22 +1458,29 @@
 
                             <div class="card-back-body">
                                 <!-- Mặt sau: Hiển thị Phiên âm IPA nổi bật cho cả từ viết tắt và từ thường -->
-                                <div id="fc-back-ipa-box" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 8px; padding: 6px 12px;">
+                                <div id="fc-back-ipa-box"
+                                    style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 8px; padding: 6px 12px;">
                                     <span style="font-size: 11px; color: #a7f3d0; font-weight: 600;">Phiên âm:</span>
-                                    <span id="fc-back-ipa" style="font-family: monospace; font-size: 15px; font-weight: 700; color: #34d399;"></span>
-                                    <button type="button" onclick="event.stopPropagation(); playCurrentAudio()" style="background: none; border: none; color: #6ee7b7; cursor: pointer; font-size: 14px; padding: 0 4px;" title="Nghe phát âm">
+                                    <span id="fc-back-ipa"
+                                        style="font-family: monospace; font-size: 15px; font-weight: 700; color: #34d399;"></span>
+                                    <button type="button" onclick="event.stopPropagation(); playCurrentAudio()"
+                                        style="background: none; border: none; color: #6ee7b7; cursor: pointer; font-size: 14px; padding: 0 4px;"
+                                        title="Nghe phát âm">
                                         <i class="ri-volume-up-line"></i>
                                     </button>
                                 </div>
 
                                 <div>
                                     <div class="back-meaning-title">Nghĩa tiếng Việt</div>
-                                    <div class="back-meaning-text" id="fc-back-meaning">Vi điều khiển: chip tích hợp bộ xử lý và bộ nhớ</div>
+                                    <div class="back-meaning-text" id="fc-back-meaning">Vi điều khiển: chip tích hợp bộ
+                                        xử lý và bộ nhớ</div>
                                 </div>
 
                                 <div class="back-example-box" id="fc-back-example-box">
-                                    <div class="back-example-en" id="fc-back-example">Modern automotive ECUs rely on a high-performance 32-bit microcontroller.</div>
-                                    <div class="back-example-listen" onclick="event.stopPropagation(); playExampleAudio()">
+                                    <div class="back-example-en" id="fc-back-example">Modern automotive ECUs rely on a
+                                        high-performance 32-bit microcontroller.</div>
+                                    <div class="back-example-listen"
+                                        onclick="event.stopPropagation(); playExampleAudio()">
                                         <i class="ri-volume-up-line"></i> Nghe đọc câu ví dụ
                                     </div>
                                 </div>
@@ -1358,10 +1501,12 @@
                     <button type="button" class="btn-aux" onclick="shuffleDeck()" title="Trộn ngẫu nhiên danh sách">
                         <i class="ri-shuffle-line"></i> Trộn thẻ
                     </button>
-                    <span id="card-progress-indicator" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">
+                    <span id="card-progress-indicator"
+                        style="font-size: 13px; font-weight: 700; color: var(--text-muted);">
                         1 / 10
                     </span>
-                    <button type="button" class="btn-aux" id="btn-toggle-speed" onclick="cycleSpeechSpeed()" title="Tốc độ đọc">
+                    <button type="button" class="btn-aux" id="btn-toggle-speed" onclick="cycleSpeechSpeed()"
+                        title="Tốc độ đọc">
                         <i class="ri-speed-line"></i> <span id="speed-label">1.0x</span>
                     </button>
                 </div>
@@ -1373,7 +1518,8 @@
                         <span>CẦN ÔN</span>
                     </button>
 
-                    <button type="button" class="btn-walk-mode" id="btn-walk-trigger" onclick="toggleWalkMode()" title="Bật/Tắt chế độ đi đường rảnh tay">
+                    <button type="button" class="btn-walk-mode" id="btn-walk-trigger" onclick="toggleWalkMode()"
+                        title="Bật/Tắt chế độ đi đường rảnh tay">
                         <i class="ri-walk-line" id="walk-icon" style="font-size: 24px;"></i>
                         <span class="walk-label" id="walk-text">ĐI ĐƯỜNG</span>
                     </button>
@@ -1393,13 +1539,18 @@
                 </div>
 
                 <div class="quiz-card">
-                    <div id="quiz-tag-badge" style="display: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.35); margin-bottom: 6px;"></div>
+                    <div id="quiz-tag-badge"
+                        style="display: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.35); margin-bottom: 6px;">
+                    </div>
                     <div class="quiz-question-word" id="quiz-word">Concurrency</div>
                     <div class="quiz-question-ipa" id="quiz-ipa">/kənˈkɝː.ən.si/</div>
-                    <button type="button" class="btn-audio-hero" style="width: 44px; height: 44px; font-size: 20px; margin-bottom: 6px;" onclick="playQuizWordAudio()">
+                    <button type="button" class="btn-audio-hero"
+                        style="width: 44px; height: 44px; font-size: 20px; margin-bottom: 6px;"
+                        onclick="playQuizWordAudio()">
                         <i class="ri-volume-up-fill"></i>
                     </button>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Chọn nghĩa tiếng Việt đúng nhất:</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Chọn nghĩa tiếng Việt đúng
+                        nhất:</p>
                 </div>
 
                 <div class="quiz-options" id="quiz-options-container">
@@ -1411,7 +1562,8 @@
             <div id="view-list" class="list-view">
                 <div class="search-box">
                     <i class="ri-search-line"></i>
-                    <input type="text" class="search-input" id="search-vocab-input" placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..." oninput="onSearchInput(event)">
+                    <input type="text" class="search-input" id="search-vocab-input"
+                        placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..." oninput="onSearchInput(event)">
                 </div>
 
                 <div class="vocab-list-items" id="vocab-list-container">
@@ -1431,12 +1583,18 @@
                 </button>
             </div>
             <!-- Checkbox Là từ viết tắt -->
-            <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(59, 130, 246, 0.08); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.25);">
-                <label style="display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; font-weight: 600; color: #93c5fd; margin: 0;">
-                    <input type="checkbox" id="pocket-is-acronym" onchange="togglePocketAcronymMode(this.checked)" style="width: 15px; height: 15px; cursor: pointer;">
+            <div
+                style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(59, 130, 246, 0.08); padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.25);">
+                <label
+                    style="display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; font-weight: 600; color: #93c5fd; margin: 0;">
+                    <input type="checkbox" id="pocket-is-acronym" onchange="togglePocketAcronymMode(this.checked)"
+                        style="width: 15px; height: 15px; cursor: pointer;">
                     <span>🔤 Là từ viết tắt (Acronym)</span>
                 </label>
-                <button type="button" class="btn-ai-autofill" id="btn-vocab-ai-fill-pocket" onclick="aiService.autoFillVocab()" title="Tự động tra từ, phiên âm, dạng viết tắt và nghĩa bằng Gemini AI" style="font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
+                <button type="button" class="btn-ai-autofill" id="btn-vocab-ai-fill-pocket"
+                    onclick="aiService.autoFillVocab()"
+                    title="Tự động tra từ, phiên âm, dạng viết tắt và nghĩa bằng Gemini AI"
+                    style="font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;">
                     <i class="ri-sparkling-fill"></i> AI Tra từ
                 </button>
             </div>
@@ -1444,25 +1602,30 @@
             <!-- Ô TỪ VIẾT TẮT ĐẨY LÊN ĐẦU KHI TICK VÀO Ô VIẾT TẮT -->
             <div class="form-group" id="group-new-acronym" style="display: none;">
                 <label class="form-label">Từ viết tắt (Acronym) (*)</label>
-                <input type="text" class="form-input" id="new-acronym-input" placeholder="Ví dụ: MHU, ECU, OTA, API, CAN...">
+                <input type="text" class="form-input" id="new-acronym-input"
+                    placeholder="Ví dụ: MHU, ECU, OTA, API, CAN...">
             </div>
 
             <!-- Ô TỪ CHÍNH / FULL FORM -->
             <div class="form-group" id="group-new-word">
                 <label class="form-label" id="label-new-word">Từ tiếng Anh (*)</label>
-                <input type="text" class="form-input" id="new-word-input" placeholder="Ví dụ: Marketing, Include, Attract, Resilience..." autofocus>
+                <input type="text" class="form-input" id="new-word-input"
+                    placeholder="Ví dụ: Marketing, Include, Attract, Resilience..." autofocus>
             </div>
             <div class="form-group">
                 <label class="form-label">Phiên âm IPA</label>
-                <input type="text" class="form-input" id="new-ipa-input" placeholder="Ví dụ: /rɪˈzɪl.jəns/ hoặc /ˌem.eɪtʃˈjuː/">
+                <input type="text" class="form-input" id="new-ipa-input"
+                    placeholder="Ví dụ: /rɪˈzɪl.jəns/ hoặc /ˌem.eɪtʃˈjuː/">
             </div>
             <div class="form-group">
                 <label class="form-label">Nghĩa tiếng Việt (*)</label>
-                <input type="text" class="form-input" id="new-meaning-input" placeholder="Ví dụ: Đầu phát đa phương tiện trên ô tô, Kiên cường...">
+                <input type="text" class="form-input" id="new-meaning-input"
+                    placeholder="Ví dụ: Đầu phát đa phương tiện trên ô tô, Kiên cường...">
             </div>
             <div class="form-group">
                 <label class="form-label">Câu ví dụ</label>
-                <input type="text" class="form-input" id="new-example-input" placeholder="Ví dụ: The system demonstrates high resilience under stress.">
+                <input type="text" class="form-input" id="new-example-input"
+                    placeholder="Ví dụ: The system demonstrates high resilience under stress.">
             </div>
             <div class="form-group">
                 <label class="form-label">Chủ đề</label>
@@ -1478,7 +1641,8 @@
                 <i class="ri-check-line"></i> Lưu Vào Kho Từ Vựng School
             </button>
             <div style="text-align: center; margin-top: 4px;">
-                <button type="button" onclick="closeAddModal(); openImportModal();" style="background: none; border: none; color: #60a5fa; cursor: pointer; font-size: 12.5px; text-decoration: underline; font-weight: 500;">
+                <button type="button" onclick="closeAddModal(); openImportModal();"
+                    style="background: none; border: none; color: #60a5fa; cursor: pointer; font-size: 12.5px; text-decoration: underline; font-weight: 500;">
                     <i class="ri-file-upload-line"></i> Hoặc Nhập hàng loạt nhiều từ cùng lúc (kiểu Quizlet)
                 </button>
             </div>
@@ -1489,12 +1653,13 @@
     <div class="modal-overlay" id="import-word-modal">
         <div class="modal-sheet modal-sheet-import">
             <div class="modal-header">
-                <h3><i class="ri-file-upload-line" style="color: var(--accent);"></i> Nhập Từ Vựng Hàng Loạt (Quizlet)</h3>
+                <h3><i class="ri-file-upload-line" style="color: var(--accent);"></i> Nhập Từ Vựng Hàng Loạt (Quizlet)
+                </h3>
                 <button type="button" class="btn-icon-top" onclick="closeImportModal()">
                     <i class="ri-close-line"></i>
                 </button>
             </div>
-            
+
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                 <div class="form-group" style="flex: 1; min-width: 130px;">
                     <label class="form-label">Phân tách từ & nghĩa</label>
@@ -1518,47 +1683,64 @@
                     </select>
                 </div>
                 <div class="form-group" style="flex: 1; min-width: 130px; display: flex; align-items: flex-end;">
-                    <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #93c5fd; cursor: pointer; padding: 6px 8px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 6px; width: 100%; height: 36px;" title="Bật chế độ này khi dán danh sách từ viết tắt">
-                        <input type="checkbox" id="pocket-import-is-acronym" onchange="updatePocketImportPreview()" style="cursor: pointer;">
+                    <label
+                        style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #93c5fd; cursor: pointer; padding: 6px 8px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 6px; width: 100%; height: 36px;"
+                        title="Bật chế độ này khi dán danh sách từ viết tắt">
+                        <input type="checkbox" id="pocket-import-is-acronym" onchange="updatePocketImportPreview()"
+                            style="cursor: pointer;">
                         <span>🔤 Nhập từ viết tắt</span>
                     </label>
                 </div>
             </div>
 
             <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
                     <label class="form-label" style="margin: 0;">Dán danh sách từ (Word - Meaning...):</label>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <button type="button" class="btn-pocket-ai-ipa" id="btn-pocket-ai-ipa" onclick="generatePocketAIPhonetics()" title="Dùng AI tra và điền phiên âm IPA chuẩn cho toàn bộ từ chưa có IPA" style="background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                        <button type="button" class="btn-pocket-ai-ipa" id="btn-pocket-ai-ipa"
+                            onclick="generatePocketAIPhonetics()"
+                            title="Dùng AI tra và điền phiên âm IPA chuẩn cho toàn bộ từ chưa có IPA"
+                            style="background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                             <i class="ri-sparkling-fill"></i> ✨ AI Điền IPA
                         </button>
-                        <button type="button" onclick="pastePocketSampleImport()" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 11px; font-weight: 500;">
+                        <button type="button" onclick="pastePocketSampleImport()"
+                            style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 11px; font-weight: 500;">
                             📋 Mẫu thử
                         </button>
                     </div>
                 </div>
-                <textarea class="form-input" id="pocket-import-raw-text" rows="5" placeholder="Ví dụ từ thường:&#10;Marketing - /'mɑ:kɪtɪŋ/ (n)- Ngành tiếp thị, chiến lược thị trường.&#10;Attract - /ə'trækt/ (v) - Hấp dẫn, lôi cuốn, thu hút khách hàng.&#10;Consume - /kən'sju:m/ (v)- Tiêu thụ, tiêu dùng.&#10;Include /ɪnˈkluːd/ - Bao gồm, chứa đựng&#10;Resilience - [rɪˈzɪl.jəns] - Khả năng phục hồi nhanh&#10;&#10;Hoặc nếu tick chọn 'Nhập từ viết tắt':&#10;MHU - Media Head Unit - /ˌem.eɪtʃˈjuː/ - Đầu phát đa phương tiện trên ô tô&#10;ECU - Electronic Control Unit - Hộp điều khiển điện tử" oninput="updatePocketImportPreview()" style="font-family: monospace; font-size: 12px;"></textarea>
+                <textarea class="form-input" id="pocket-import-raw-text" rows="5"
+                    placeholder="Ví dụ từ thường:&#10;Marketing - /'mɑ:kɪtɪŋ/ (n)- Ngành tiếp thị, chiến lược thị trường.&#10;Attract - /ə'trækt/ (v) - Hấp dẫn, lôi cuốn, thu hút khách hàng.&#10;Consume - /kən'sju:m/ (v)- Tiêu thụ, tiêu dùng.&#10;Include /ɪnˈkluːd/ - Bao gồm, chứa đựng&#10;Resilience - [rɪˈzɪl.jəns] - Khả năng phục hồi nhanh&#10;&#10;Hoặc nếu tick chọn 'Nhập từ viết tắt':&#10;MHU - Media Head Unit - /ˌem.eɪtʃˈjuː/ - Đầu phát đa phương tiện trên ô tô&#10;ECU - Electronic Control Unit - Hộp điều khiển điện tử"
+                    oninput="updatePocketImportPreview()" style="font-family: monospace; font-size: 12px;"></textarea>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                <span id="pocket-import-count" style="font-size: 12px; font-weight: 700; color: #38bdf8;">0 thẻ được phát hiện</span>
+                <span id="pocket-import-count" style="font-size: 12px; font-weight: 700; color: #38bdf8;">0 thẻ được
+                    phát hiện</span>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: #60a5fa; cursor: pointer;" title="Tự động dùng Gemini AI tra cứu phiên âm IPA cho các từ chưa có khi nhập">
+                    <label
+                        style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: #60a5fa; cursor: pointer;"
+                        title="Tự động dùng Gemini AI tra cứu phiên âm IPA cho các từ chưa có khi nhập">
                         <input type="checkbox" id="pocket-import-auto-ai-ipa" checked>
                         <span>✨ Tự tạo IPA bằng AI</span>
                     </label>
-                    <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-secondary); cursor: pointer;">
+                    <label
+                        style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-secondary); cursor: pointer;">
                         <input type="checkbox" id="pocket-import-skip-dup" checked>
                         <span>Bỏ từ trùng</span>
                     </label>
                 </div>
             </div>
 
-            <div id="pocket-import-preview-box" style="max-height: 140px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid var(--border); padding: 8px; font-size: 12px;">
-                <div style="text-align: center; color: var(--text-muted); padding: 12px;">Chưa có dữ liệu xem trước</div>
+            <div id="pocket-import-preview-box"
+                style="max-height: 140px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid var(--border); padding: 8px; font-size: 12px;">
+                <div style="text-align: center; color: var(--text-muted); padding: 12px;">Chưa có dữ liệu xem trước
+                </div>
             </div>
 
-            <button type="button" class="btn-submit-word" id="btn-pocket-submit-import" onclick="submitPocketBulkImport()" disabled>
+            <button type="button" class="btn-submit-word" id="btn-pocket-submit-import"
+                onclick="submitPocketBulkImport()" disabled>
                 <i class="ri-download-2-line"></i> Nhập vào Kho Từ Vựng
             </button>
         </div>
@@ -1574,7 +1756,7 @@
         const LEGACY_KEY = 'schooldb_vocab_items';
         const IELTS_STORAGE_KEY = 'schooldb_ielts_vocab_v1';
         const SECTION_PREF_KEY = 'schooldb_vocab_active_section';
-        const IELTS_SEED_DATA = [{"id": "ielts_w1_1", "word": "commute", "fullform": "", "pos": "verb/noun", "phonetic": "/kəˈmjuːt/", "meaning": "đi làm hàng ngày (quãng đường đi làm)", "example": "Remote work helps employees save significant commuting time.", "note": "Thay cho cụm sai \"time to transports\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_2", "word": "productive", "fullform": "", "pos": "adj", "phonetic": "/prəˈdʌktɪv/", "meaning": "năng suất, hiệu quả", "example": "Working in a quiet office can be more productive for team discussions.", "note": "Trái nghĩa là unproductive (không dùng inproductive).", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_3", "word": "drawback", "fullform": "", "pos": "noun", "phonetic": "/ˈdrɔːbæk/", "meaning": "nhược điểm, hạn chế", "example": "One major drawback of working from home is unstable internet.", "note": "Từ đồng nghĩa band 6.5+: disadvantage, limitation.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_4", "word": "face-to-face", "fullform": "", "pos": "adj/adv", "phonetic": "/ˌfeɪs tə ˈfeɪs/", "meaning": "trực tiếp (mặt đối mặt)", "example": "Colleagues can discuss urgent issues face-to-face at the office.", "note": "Thay cho \"agenda direct\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_5", "word": "exhausted", "fullform": "", "pos": "adj", "phonetic": "/ɪɡˈzɔːstɪd/", "meaning": "kiệt sức, rất mệt", "example": "I am often exhausted after a busy day at the lab.", "note": "Thay cho \"very tired\" để nâng điểm Speaking.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_6", "word": "unwind", "fullform": "", "pos": "verb", "phonetic": "/ˌʌnˈwaɪnd/", "meaning": "thư giãn, xả hơi sau giờ làm", "example": "I like to unwind by playing games or walking around the block.", "note": "Tự nhiên hơn việc lặp lại \"relaxing\" nhiều lần.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_7", "word": "comparable", "fullform": "", "pos": "adj", "phonetic": "/ˈkɒmpərəbl/", "meaning": "tương đương, có thể so sánh với", "example": "Tire-wear pollution from EVs remains comparable to petrol cars.", "note": "Hay gặp trong câu bẫy Reading True/False/Not Given.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_8", "word": "renewable", "fullform": "", "pos": "adj", "phonetic": "/rɪˈnjuːəbl/", "meaning": "có thể tái tạo (năng lượng)", "example": "Charging EVs with renewable electricity cuts emissions sharply.", "note": "Collocation: renewable energy / sources.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_9", "word": "emissions", "fullform": "", "pos": "noun", "phonetic": "/ɪˈmɪʃnz/", "meaning": "khí thải", "example": "Electric vehicles eliminate tailpipe emissions in cities.", "note": "Thường đi với reduce / cut / curb emissions.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_10", "word": "hands-on", "fullform": "", "pos": "adj", "phonetic": "/ˌhændz ˈɒn/", "meaning": "thực hành trực tiếp (tay chạm việc)", "example": "Certain engineering tasks require hands-on work with hardware.", "note": "Rất hay dùng khi nói về bench test / lab.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_11", "word": "summarize", "fullform": "", "pos": "verb", "phonetic": "/ˈsʌməraɪz/", "meaning": "tóm tắt, tổng hợp lại", "example": "After testing finishes, I summarize the results in a report.", "note": "Chú ý chính tả: 1 chữ m, không phải \"sumary\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_12", "word": "generate", "fullform": "", "pos": "verb", "phonetic": "/ˈdʒenəreɪt/", "meaning": "tạo ra, xuất ra (báo cáo/dữ liệu)", "example": "The script automatically generates a test report for review.", "note": "Không viết tắt thành \"gen\" trong văn viết.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_13", "word": "clarify", "fullform": "", "pos": "verb", "phonetic": "/ˈklærəfaɪ/", "meaning": "làm rõ thông tin", "example": "I contacted the PM to clarify the test requirements.", "note": "Rất hữu ích trong email & họp với PM.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_14", "word": "deliverable", "fullform": "", "pos": "noun", "phonetic": "/dɪˈlɪvərəbl/", "meaning": "sản phẩm/đầu mục bàn giao", "example": "The main deliverable for Friday is the ECU reliability report.", "note": "Từ chuẩn môi trường dự án phần mềm.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w1_15", "word": "reliability", "fullform": "", "pos": "noun", "phonetic": "/rɪˌlaɪəˈbɪləti/", "meaning": "độ tin cậy, tính ổn định hệ thống", "example": "We run stress tests to verify ECU reliability under load.", "note": "Tính từ: reliable.", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_16", "word": "simulation", "fullform": "", "pos": "noun", "phonetic": "/ˌsɪmjuˈleɪʃn/", "meaning": "sự mô phỏng", "example": "HIL simulation lets us test ECUs without a physical vehicle.", "note": "Động từ: simulate.", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_17", "word": "bench test", "fullform": "", "pos": "noun", "phonetic": "/bentʃ test/", "meaning": "bài kiểm thử trên bàn/giá thử", "example": "I set up a bench test to validate signal communication.", "note": "Nên nói \"set up a test bench\" hoặc \"run a bench test\".", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_18", "word": "reproduce", "fullform": "", "pos": "verb", "phonetic": "/ˌriːprəˈdjuːs/", "meaning": "tái hiện lại (lỗi/bug)", "example": "I tried to reproduce the bug reported by the customer.", "note": "Chuẩn hơn cụm \"replay bug\".", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_19", "word": "automotive", "fullform": "", "pos": "adj", "phonetic": "/ˌɔːtəˈməʊtɪv/", "meaning": "thuộc ngành công nghiệp ô tô", "example": "I work as an automotive QC software engineer.", "note": "Chú ý chính tả: auto-motive (không phải automative).", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w1_20", "word": "hardware", "fullform": "", "pos": "noun", "phonetic": "/ˈhɑːdweə(r)/", "meaning": "phần cứng, thiết bị vật lý", "example": "Our job involves testing physical hardware, not just software.", "note": "Danh từ không đếm được (không thêm -s).", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_21", "word": "resistance", "fullform": "", "pos": "noun", "phonetic": "/rɪˈzɪstəns/", "meaning": "sự kháng cự, tính kháng (thuốc/lực cản)", "example": "Antimicrobial resistance is a growing global health concern.", "note": "Từ chủ đề bài Reading Matching Headings Tuần 2.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_22", "word": "controversial", "fullform": "", "pos": "adj", "phonetic": "/ˌkɒntrəˈvɜːʃl/", "meaning": "gây tranh cãi", "example": "Whether remote work boosts output remains a controversial topic.", "note": "Dùng tốt cho mở bài Writing Task 2.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_23", "word": "allocate", "fullform": "", "pos": "verb", "phonetic": "/ˈæləkeɪt/", "meaning": "phân bổ (thời gian, ngân sách)", "example": "You should allocate 40 minutes to Writing Task 2.", "note": "Collocation: allocate time/resources to something.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_24", "word": "consistent", "fullform": "", "pos": "adj", "phonetic": "/kənˈsɪstənt/", "meaning": "kiên trì, đều đặn, nhất quán", "example": "Consistent daily practice beats cramming before the exam.", "note": "Danh từ: consistency.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_25", "word": "crucial", "fullform": "", "pos": "adj", "phonetic": "/ˈkruːʃl/", "meaning": "cực kỳ quan trọng, then chốt", "example": "Clear communication is crucial when working in international teams.", "note": "Nâng cấp cho từ \"very important\".", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_26", "word": "subsequently", "fullform": "", "pos": "adv", "phonetic": "/ˈsʌbsɪkwəntli/", "meaning": "sau đó, tiếp theo đó", "example": "The issue was logged and subsequently fixed by the dev team.", "note": "Từ nối mạch lạc band 7.0.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_27", "word": "implement", "fullform": "", "pos": "verb", "phonetic": "/ˈɪmplɪment/", "meaning": "triển khai, áp dụng", "example": "The company implemented new quality standards last year.", "note": "Rất hay gặp trong Reading & Writing.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_28", "word": "adequate", "fullform": "", "pos": "adj", "phonetic": "/ˈædɪkwət/", "meaning": "đầy đủ, tương xứng", "example": "Ensure there is adequate time for regression testing.", "note": "Trái nghĩa: inadequate.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_29", "word": "inevitable", "fullform": "", "pos": "adj", "phonetic": "/ɪnˈevɪtəbl/", "meaning": "không thể tránh khỏi", "example": "Minor software defects are almost inevitable in complex systems.", "note": "Trạng từ: inevitably.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_30", "word": "perspective", "fullform": "", "pos": "noun", "phonetic": "/pəˈspektɪv/", "meaning": "góc nhìn, quan điểm", "example": "From a QA perspective, edge cases must be tested thoroughly.", "note": "Mở đầu câu Speaking Part 3 cực hay.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_31", "word": "collaborate", "fullform": "", "pos": "verb", "phonetic": "/kəˈlæbəreɪt/", "meaning": "phối hợp, cộng tác", "example": "Testers collaborate closely with developers to resolve bugs.", "note": "Đi với giới từ with.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_32", "word": "priority", "fullform": "", "pos": "noun", "phonetic": "/praɪˈɒrəti/", "meaning": "sự ưu tiên", "example": "Safety-critical bugs always take top priority.", "note": "Collocation: top priority / set priorities.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_33", "word": "obstacle", "fullform": "", "pos": "noun", "phonetic": "/ˈɒbstəkl/", "meaning": "trở ngại, rào cản", "example": "Lack of time is the biggest obstacle for full-time workers.", "note": "Hay dùng với overcome an obstacle.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_34", "word": "efficient", "fullform": "", "pos": "adj", "phonetic": "/ɪˈfɪʃnt/", "meaning": "hiệu quả (tiết kiệm thời gian/công sức)", "example": "Automated test scripts make validation much more efficient.", "note": "Phân biệt với effective (đạt kết quả).", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w2_35", "word": "transmission", "fullform": "", "pos": "noun", "phonetic": "/trænzˈmɪʃn/", "meaning": "sự truyền dữ liệu / hộp số", "example": "CAN guarantees reliable data transmission between ECUs.", "note": "Từ vựng cốt lõi trong Vector CAN Module.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_36", "word": "latency", "fullform": "", "pos": "noun", "phonetic": "/ˈleɪtənsi/", "meaning": "độ trễ tín hiệu", "example": "Real-time HIL testing requires extremely low signal latency.", "note": "Quan trọng khi mô tả hiệu năng mạng CAN.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_37", "word": "diagnostic", "fullform": "", "pos": "adj/noun", "phonetic": "/ˌdaɪəɡˈnɒstɪk/", "meaning": "chẩn đoán lỗi (xe/ECU)", "example": "We check diagnostic trouble codes (DTCs) after each run.", "note": "Số nhiều diagnostics: hệ thống chẩn đoán.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_38", "word": "threshold", "fullform": "", "pos": "noun", "phonetic": "/ˈθreʃhəʊld/", "meaning": "ngưỡng giới hạn", "example": "An error is triggered if voltage exceeds the safety threshold.", "note": "Dùng được cho cả Writing Task 1 & kỹ thuật.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_39", "word": "architecture", "fullform": "", "pos": "noun", "phonetic": "/ˈɑːkɪtektʃə(r)/", "meaning": "kiến trúc hệ thống", "example": "Modern vehicles rely on a zonal E/E architecture.", "note": "Phát âm /ˈɑːkɪtektʃə/, không đọc âm /tʃ/ thành /k/.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w2_40", "word": "interface", "fullform": "", "pos": "noun/verb", "phonetic": "/ˈɪntəfeɪs/", "meaning": "giao diện kết nối / kết nối với", "example": "The test bench interfaces with the ECU via CANoe.", "note": "Hay dùng khi giải thích sơ đồ HIL.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_41", "word": "deprivation", "fullform": "", "pos": "noun", "phonetic": "/ˌdeprɪˈveɪʃn/", "meaning": "sự thiếu hụt (ngủ, dinh dưỡng)", "example": "Chronic sleep deprivation negatively affects concentration.", "note": "Gặp trong bài Reading Importance of Sleep Tuần 3.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_42", "word": "cognitive", "fullform": "", "pos": "adj", "phonetic": "/ˈkɒɡnətɪv/", "meaning": "thuộc nhận thức, tư duy", "example": "Lack of rest impairs cognitive performance at work.", "note": "Collocation: cognitive function / ability.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_43", "word": "fluctuate", "fullform": "", "pos": "verb", "phonetic": "/ˈflʌktʃueɪt/", "meaning": "dao động lên xuống", "example": "Electricity demand tends to fluctuate throughout the day.", "note": "Từ tủ cho Writing Task 1 miêu tả biểu đồ.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_44", "word": "significant", "fullform": "", "pos": "adj", "phonetic": "/sɪɡˈnɪfɪkənt/", "meaning": "đáng kể, rõ rệt", "example": "There was a significant increase in EV adoption after 2022.", "note": "Trạng từ: significantly.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_45", "word": "predominantly", "fullform": "", "pos": "adv", "phonetic": "/prɪˈdɒmɪnəntli/", "meaning": "chủ yếu, phần lớn", "example": "The software is predominantly written in C and Python.", "note": "Nâng cấp cho từ \"mainly\".", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_46", "word": "integrate", "fullform": "", "pos": "verb", "phonetic": "/ˈɪntɪɡreɪt/", "meaning": "tích hợp, lồng ghép", "example": "We integrate automated checks into the daily build pipeline.", "note": "Danh từ: integration.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_47", "word": "mitigate", "fullform": "", "pos": "verb", "phonetic": "/ˈmɪtɪɡeɪt/", "meaning": "giảm thiểu (rủi ro, tác hại)", "example": "Early simulation helps mitigate costly hardware failures.", "note": "Collocation: mitigate risk / impact.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_48", "word": "evaluate", "fullform": "", "pos": "verb", "phonetic": "/ɪˈvæljueɪt/", "meaning": "đánh giá", "example": "Engineers evaluate system behavior under extreme conditions.", "note": "Rất hay dùng trong câu bị động Tuần 3.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_49", "word": "demonstrate", "fullform": "", "pos": "verb", "phonetic": "/ˈdemənstreɪt/", "meaning": "chứng minh, thể hiện rõ", "example": "The test logs demonstrate that the issue has been resolved.", "note": "Thay cho \"show\" trong Writing.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_50", "word": "maintain", "fullform": "", "pos": "verb", "phonetic": "/meɪnˈteɪn/", "meaning": "duy trì, bảo trì", "example": "It is essential to maintain a steady study routine.", "note": "Danh từ: maintenance (chú ý phát âm /ˈmeɪntənəns/).", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_51", "word": "feasible", "fullform": "", "pos": "adj", "phonetic": "/ˈfiːzəbl/", "meaning": "khả thi", "example": "Studying 40 minutes a day is feasible for busy engineers.", "note": "Danh từ: feasibility.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_52", "word": "attribute to", "fullform": "", "pos": "verb", "phonetic": "/əˈtrɪbjuːt tuː/", "meaning": "quy cho, cho là do nguyên nhân", "example": "The delay was attributed to a missing sensor signal.", "note": "Hay dùng ở dạng bị động: be attributed to.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_53", "word": "component", "fullform": "", "pos": "noun", "phonetic": "/kəmˈpəʊnənt/", "meaning": "linh kiện, thành phần", "example": "Every safety component must pass validation before release.", "note": "Dùng cho cả kỹ thuật & IELTS Writing.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_54", "word": "comprehensive", "fullform": "", "pos": "adj", "phonetic": "/ˌkɒmprɪˈhensɪv/", "meaning": "toàn diện, đầy đủ chi tiết", "example": "The team delivered a comprehensive test summary.", "note": "Không nhầm với comprehensible (dễ hiểu).", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w3_55", "word": "fault injection", "fullform": "", "pos": "noun", "phonetic": "/fɔːlt ɪnˈdʒekʃn/", "meaning": "bơm lỗi / giả lập lỗi chủ động", "example": "Fault injection tests how the ECU reacts to broken wires.", "note": "Thuật ngữ đắt giá khi phỏng vấn HIL.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_56", "word": "calibration", "fullform": "", "pos": "noun", "phonetic": "/ˌkælɪˈbreɪʃn/", "meaning": "sự hiệu chỉnh thông số", "example": "Sensor calibration is verified during bench testing.", "note": "Động từ: calibrate.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_57", "word": "deviation", "fullform": "", "pos": "noun", "phonetic": "/ˌdiːviˈeɪʃn/", "meaning": "độ lệch so với chuẩn", "example": "Any deviation from the specification is logged as a defect.", "note": "Động từ: deviate from.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_58", "word": "traceability", "fullform": "", "pos": "noun", "phonetic": "/ˌtreɪsəˈbɪləti/", "meaning": "khả năng truy xuất nguồn gốc", "example": "Requirement traceability ensures every feature has test cases.", "note": "Từ khóa cốt lõi trong ASPICE & ISO 26262.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_59", "word": "regression", "fullform": "", "pos": "noun", "phonetic": "/rɪˈɡreʃn/", "meaning": "kiểm thử hồi quy (test lại sau sửa)", "example": "We run regression tests after every firmware update.", "note": "Collocation: regression suite / testing.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w3_60", "word": "verification", "fullform": "", "pos": "noun", "phonetic": "/ˌverɪfɪˈkeɪʃn/", "meaning": "sự kiểm tra xác minh đúng spec", "example": "Verification confirms the software meets technical requirements.", "note": "Phân biệt với validation (đáp ứng nhu cầu thực tế).", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_61", "word": "nevertheless", "fullform": "", "pos": "adv", "phonetic": "/ˌnevəðəˈles/", "meaning": "tuy nhiên, dẫu vậy", "example": "EVs have heavy batteries; nevertheless, lifetime emissions are lower.", "note": "Dùng thay \"but\" ở đầu câu văn viết.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_62", "word": "consequently", "fullform": "", "pos": "adv", "phonetic": "/ˈkɒnsɪkwəntli/", "meaning": "do đó, kết quả là", "example": "Internet speeds dropped; consequently, the remote meeting stalled.", "note": "Từ nối chỉ kết quả band 7.0.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_63", "word": "moreover", "fullform": "", "pos": "adv", "phonetic": "/mɔːrˈəʊvə(r)/", "meaning": "hơn nữa, thêm vào đó", "example": "Moreover, on-site work reduces unexpected network disruptions.", "note": "Đặt đầu câu, theo sau bằng dấu phẩy.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_64", "word": "whereas", "fullform": "", "pos": "conj", "phonetic": "/ˌweərˈæz/", "meaning": "trong khi đó (đối lập)", "example": "Reading requires scanning, whereas Writing demands clear structure.", "note": "Rất mạnh để ghép câu phức đối chiếu.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_65", "word": "tendency", "fullform": "", "pos": "noun", "phonetic": "/ˈtendənsi/", "meaning": "xu hướng, khuynh hướng", "example": "There is a growing tendency for engineers to work in global teams.", "note": "Cấu trúc: have a tendency to V.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_66", "word": "substantial", "fullform": "", "pos": "adj", "phonetic": "/səbˈstænʃl/", "meaning": "lớn, đáng kể", "example": "Automated HIL rigs save a substantial amount of vehicle road-test cost.", "note": "Đồng nghĩa với significant, considerable.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_67", "word": "enhance", "fullform": "", "pos": "verb", "phonetic": "/ɪnˈhɑːns/", "meaning": "nâng cao, cải thiện", "example": "Daily flashcards steadily enhance vocabulary retention.", "note": "Thay cho \"make better / improve\".", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_68", "word": "acquire", "fullform": "", "pos": "verb", "phonetic": "/əˈkwaɪə(r)/", "meaning": "tiếp thu, đạt được (kỹ năng)", "example": "It takes consistent effort to acquire fluency in a second language.", "note": "Collocation: acquire knowledge / skills.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_69", "word": "disruption", "fullform": "", "pos": "noun", "phonetic": "/dɪsˈrʌpʃn/", "meaning": "sự gián đoạn", "example": "Working on-site avoids internet disruption during critical tests.", "note": "Thay cho \"false from internet\".", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_70", "word": "sustainable", "fullform": "", "pos": "adj", "phonetic": "/səˈsteɪnəbl/", "meaning": "bền vững, duy trì được lâu dài", "example": "A 40-minute daily plan is sustainable over two years.", "note": "Danh từ: sustainability.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_71", "word": "proficiency", "fullform": "", "pos": "noun", "phonetic": "/prəˈfɪʃnsi/", "meaning": "sự thành thạo, trình độ cao", "example": "English proficiency opens doors to international automotive roles.", "note": "Tính từ: proficient in.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_72", "word": "criteria", "fullform": "", "pos": "noun (pl)", "phonetic": "/kraɪˈtɪəriə/", "meaning": "các tiêu chí đánh giá", "example": "IELTS Writing is graded against four official criteria.", "note": "Số ít là criterion (không thêm -s vào criteria).", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_73", "word": "highlight", "fullform": "", "pos": "verb", "phonetic": "/ˈhaɪlaɪt/", "meaning": "làm nổi bật, nhấn mạnh", "example": "The chart highlights a sharp rise in urban electric transport.", "note": "Động từ đắt giá cho Writing Task 1.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_74", "word": "transition", "fullform": "", "pos": "noun/verb", "phonetic": "/trænˈzɪʃn/", "meaning": "sự chuyển đổi, bước chuyển", "example": "The automotive industry is undergoing a transition toward SDVs.", "note": "Collocation: smooth transition.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school"}, {"id": "ielts_w4_75", "word": "root cause", "fullform": "", "pos": "noun", "phonetic": "/ruːt kɔːz/", "meaning": "nguyên nhân gốc rễ (của lỗi)", "example": "We analyzed the CAN logs to identify the root cause of the timeout.", "note": "Cụm hay dùng: root cause analysis (RCA).", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_76", "word": "escalate", "fullform": "", "pos": "verb", "phonetic": "/ˈeskəleɪt/", "meaning": "báo cáo vượt cấp / đẩy mức độ khẩn", "example": "If the blocker persists, escalate it to the system architect.", "note": "Rất phổ biến khi làm việc với PM nước ngoài.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_77", "word": "throughput", "fullform": "", "pos": "noun", "phonetic": "/ˈθruːpʊt/", "meaning": "thông lượng xử lý dữ liệu", "example": "High bus load can reduce overall network throughput.", "note": "Từ chuyên môn CAN/Ethernet.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_78", "word": "redundancy", "fullform": "", "pos": "noun", "phonetic": "/rɪˈdʌndənsi/", "meaning": "cơ chế dự phòng an toàn", "example": "Autonomous driving ECUs require power and signal redundancy.", "note": "Khác nghĩa \"dư thừa\" thông thường.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_79", "word": "firmware", "fullform": "", "pos": "noun", "phonetic": "/ˈfɜːmweə(r)/", "meaning": "phần mềm nhúng trên vi điều khiển", "example": "Before running the bench test, flash the latest ECU firmware.", "note": "Động từ đi kèm: flash firmware.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}, {"id": "ielts_w4_80", "word": "bottleneck", "fullform": "", "pos": "noun", "phonetic": "/ˈbɒtlnek/", "meaning": "điểm nghẽn cổ chai", "example": "Manual report generation became a bottleneck in our workflow.", "note": "Dùng được cho cả phỏng vấn kỹ thuật & IELTS.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school"}];
+        const IELTS_SEED_DATA = [{ "id": "ielts_w1_1", "word": "commute", "fullform": "", "pos": "verb/noun", "phonetic": "/kəˈmjuːt/", "meaning": "đi làm hàng ngày (quãng đường đi làm)", "example": "Remote work helps employees save significant commuting time.", "note": "Thay cho cụm sai \"time to transports\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_2", "word": "productive", "fullform": "", "pos": "adj", "phonetic": "/prəˈdʌktɪv/", "meaning": "năng suất, hiệu quả", "example": "Working in a quiet office can be more productive for team discussions.", "note": "Trái nghĩa là unproductive (không dùng inproductive).", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_3", "word": "drawback", "fullform": "", "pos": "noun", "phonetic": "/ˈdrɔːbæk/", "meaning": "nhược điểm, hạn chế", "example": "One major drawback of working from home is unstable internet.", "note": "Từ đồng nghĩa band 6.5+: disadvantage, limitation.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_4", "word": "face-to-face", "fullform": "", "pos": "adj/adv", "phonetic": "/ˌfeɪs tə ˈfeɪs/", "meaning": "trực tiếp (mặt đối mặt)", "example": "Colleagues can discuss urgent issues face-to-face at the office.", "note": "Thay cho \"agenda direct\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_5", "word": "exhausted", "fullform": "", "pos": "adj", "phonetic": "/ɪɡˈzɔːstɪd/", "meaning": "kiệt sức, rất mệt", "example": "I am often exhausted after a busy day at the lab.", "note": "Thay cho \"very tired\" để nâng điểm Speaking.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_6", "word": "unwind", "fullform": "", "pos": "verb", "phonetic": "/ˌʌnˈwaɪnd/", "meaning": "thư giãn, xả hơi sau giờ làm", "example": "I like to unwind by playing games or walking around the block.", "note": "Tự nhiên hơn việc lặp lại \"relaxing\" nhiều lần.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_7", "word": "comparable", "fullform": "", "pos": "adj", "phonetic": "/ˈkɒmpərəbl/", "meaning": "tương đương, có thể so sánh với", "example": "Tire-wear pollution from EVs remains comparable to petrol cars.", "note": "Hay gặp trong câu bẫy Reading True/False/Not Given.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_8", "word": "renewable", "fullform": "", "pos": "adj", "phonetic": "/rɪˈnjuːəbl/", "meaning": "có thể tái tạo (năng lượng)", "example": "Charging EVs with renewable electricity cuts emissions sharply.", "note": "Collocation: renewable energy / sources.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_9", "word": "emissions", "fullform": "", "pos": "noun", "phonetic": "/ɪˈmɪʃnz/", "meaning": "khí thải", "example": "Electric vehicles eliminate tailpipe emissions in cities.", "note": "Thường đi với reduce / cut / curb emissions.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_10", "word": "hands-on", "fullform": "", "pos": "adj", "phonetic": "/ˌhændz ˈɒn/", "meaning": "thực hành trực tiếp (tay chạm việc)", "example": "Certain engineering tasks require hands-on work with hardware.", "note": "Rất hay dùng khi nói về bench test / lab.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_11", "word": "summarize", "fullform": "", "pos": "verb", "phonetic": "/ˈsʌməraɪz/", "meaning": "tóm tắt, tổng hợp lại", "example": "After testing finishes, I summarize the results in a report.", "note": "Chú ý chính tả: 1 chữ m, không phải \"sumary\".", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_12", "word": "generate", "fullform": "", "pos": "verb", "phonetic": "/ˈdʒenəreɪt/", "meaning": "tạo ra, xuất ra (báo cáo/dữ liệu)", "example": "The script automatically generates a test report for review.", "note": "Không viết tắt thành \"gen\" trong văn viết.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_13", "word": "clarify", "fullform": "", "pos": "verb", "phonetic": "/ˈklærəfaɪ/", "meaning": "làm rõ thông tin", "example": "I contacted the PM to clarify the test requirements.", "note": "Rất hữu ích trong email & họp với PM.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_14", "word": "deliverable", "fullform": "", "pos": "noun", "phonetic": "/dɪˈlɪvərəbl/", "meaning": "sản phẩm/đầu mục bàn giao", "example": "The main deliverable for Friday is the ECU reliability report.", "note": "Từ chuẩn môi trường dự án phần mềm.", "tag": "IELTS_65", "week": 1, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w1_15", "word": "reliability", "fullform": "", "pos": "noun", "phonetic": "/rɪˌlaɪəˈbɪləti/", "meaning": "độ tin cậy, tính ổn định hệ thống", "example": "We run stress tests to verify ECU reliability under load.", "note": "Tính từ: reliable.", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w1_16", "word": "simulation", "fullform": "", "pos": "noun", "phonetic": "/ˌsɪmjuˈleɪʃn/", "meaning": "sự mô phỏng", "example": "HIL simulation lets us test ECUs without a physical vehicle.", "note": "Động từ: simulate.", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w1_17", "word": "bench test", "fullform": "", "pos": "noun", "phonetic": "/bentʃ test/", "meaning": "bài kiểm thử trên bàn/giá thử", "example": "I set up a bench test to validate signal communication.", "note": "Nên nói \"set up a test bench\" hoặc \"run a bench test\".", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w1_18", "word": "reproduce", "fullform": "", "pos": "verb", "phonetic": "/ˌriːprəˈdjuːs/", "meaning": "tái hiện lại (lỗi/bug)", "example": "I tried to reproduce the bug reported by the customer.", "note": "Chuẩn hơn cụm \"replay bug\".", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w1_19", "word": "automotive", "fullform": "", "pos": "adj", "phonetic": "/ˌɔːtəˈməʊtɪv/", "meaning": "thuộc ngành công nghiệp ô tô", "example": "I work as an automotive QC software engineer.", "note": "Chú ý chính tả: auto-motive (không phải automative).", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w1_20", "word": "hardware", "fullform": "", "pos": "noun", "phonetic": "/ˈhɑːdweə(r)/", "meaning": "phần cứng, thiết bị vật lý", "example": "Our job involves testing physical hardware, not just software.", "note": "Danh từ không đếm được (không thêm -s).", "tag": "HIL_AUTO", "week": 1, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w2_21", "word": "resistance", "fullform": "", "pos": "noun", "phonetic": "/rɪˈzɪstəns/", "meaning": "sự kháng cự, tính kháng (thuốc/lực cản)", "example": "Antimicrobial resistance is a growing global health concern.", "note": "Từ chủ đề bài Reading Matching Headings Tuần 2.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_22", "word": "controversial", "fullform": "", "pos": "adj", "phonetic": "/ˌkɒntrəˈvɜːʃl/", "meaning": "gây tranh cãi", "example": "Whether remote work boosts output remains a controversial topic.", "note": "Dùng tốt cho mở bài Writing Task 2.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_23", "word": "allocate", "fullform": "", "pos": "verb", "phonetic": "/ˈæləkeɪt/", "meaning": "phân bổ (thời gian, ngân sách)", "example": "You should allocate 40 minutes to Writing Task 2.", "note": "Collocation: allocate time/resources to something.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_24", "word": "consistent", "fullform": "", "pos": "adj", "phonetic": "/kənˈsɪstənt/", "meaning": "kiên trì, đều đặn, nhất quán", "example": "Consistent daily practice beats cramming before the exam.", "note": "Danh từ: consistency.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_25", "word": "crucial", "fullform": "", "pos": "adj", "phonetic": "/ˈkruːʃl/", "meaning": "cực kỳ quan trọng, then chốt", "example": "Clear communication is crucial when working in international teams.", "note": "Nâng cấp cho từ \"very important\".", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_26", "word": "subsequently", "fullform": "", "pos": "adv", "phonetic": "/ˈsʌbsɪkwəntli/", "meaning": "sau đó, tiếp theo đó", "example": "The issue was logged and subsequently fixed by the dev team.", "note": "Từ nối mạch lạc band 7.0.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_27", "word": "implement", "fullform": "", "pos": "verb", "phonetic": "/ˈɪmplɪment/", "meaning": "triển khai, áp dụng", "example": "The company implemented new quality standards last year.", "note": "Rất hay gặp trong Reading & Writing.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_28", "word": "adequate", "fullform": "", "pos": "adj", "phonetic": "/ˈædɪkwət/", "meaning": "đầy đủ, tương xứng", "example": "Ensure there is adequate time for regression testing.", "note": "Trái nghĩa: inadequate.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_29", "word": "inevitable", "fullform": "", "pos": "adj", "phonetic": "/ɪnˈevɪtəbl/", "meaning": "không thể tránh khỏi", "example": "Minor software defects are almost inevitable in complex systems.", "note": "Trạng từ: inevitably.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_30", "word": "perspective", "fullform": "", "pos": "noun", "phonetic": "/pəˈspektɪv/", "meaning": "góc nhìn, quan điểm", "example": "From a QA perspective, edge cases must be tested thoroughly.", "note": "Mở đầu câu Speaking Part 3 cực hay.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_31", "word": "collaborate", "fullform": "", "pos": "verb", "phonetic": "/kəˈlæbəreɪt/", "meaning": "phối hợp, cộng tác", "example": "Testers collaborate closely with developers to resolve bugs.", "note": "Đi với giới từ with.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_32", "word": "priority", "fullform": "", "pos": "noun", "phonetic": "/praɪˈɒrəti/", "meaning": "sự ưu tiên", "example": "Safety-critical bugs always take top priority.", "note": "Collocation: top priority / set priorities.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_33", "word": "obstacle", "fullform": "", "pos": "noun", "phonetic": "/ˈɒbstəkl/", "meaning": "trở ngại, rào cản", "example": "Lack of time is the biggest obstacle for full-time workers.", "note": "Hay dùng với overcome an obstacle.", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_34", "word": "efficient", "fullform": "", "pos": "adj", "phonetic": "/ɪˈfɪʃnt/", "meaning": "hiệu quả (tiết kiệm thời gian/công sức)", "example": "Automated test scripts make validation much more efficient.", "note": "Phân biệt với effective (đạt kết quả).", "tag": "IELTS_65", "week": 2, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w2_35", "word": "transmission", "fullform": "", "pos": "noun", "phonetic": "/trænzˈmɪʃn/", "meaning": "sự truyền dữ liệu / hộp số", "example": "CAN guarantees reliable data transmission between ECUs.", "note": "Từ vựng cốt lõi trong Vector CAN Module.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w2_36", "word": "latency", "fullform": "", "pos": "noun", "phonetic": "/ˈleɪtənsi/", "meaning": "độ trễ tín hiệu", "example": "Real-time HIL testing requires extremely low signal latency.", "note": "Quan trọng khi mô tả hiệu năng mạng CAN.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w2_37", "word": "diagnostic", "fullform": "", "pos": "adj/noun", "phonetic": "/ˌdaɪəɡˈnɒstɪk/", "meaning": "chẩn đoán lỗi (xe/ECU)", "example": "We check diagnostic trouble codes (DTCs) after each run.", "note": "Số nhiều diagnostics: hệ thống chẩn đoán.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w2_38", "word": "threshold", "fullform": "", "pos": "noun", "phonetic": "/ˈθreʃhəʊld/", "meaning": "ngưỡng giới hạn", "example": "An error is triggered if voltage exceeds the safety threshold.", "note": "Dùng được cho cả Writing Task 1 & kỹ thuật.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w2_39", "word": "architecture", "fullform": "", "pos": "noun", "phonetic": "/ˈɑːkɪtektʃə(r)/", "meaning": "kiến trúc hệ thống", "example": "Modern vehicles rely on a zonal E/E architecture.", "note": "Phát âm /ˈɑːkɪtektʃə/, không đọc âm /tʃ/ thành /k/.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w2_40", "word": "interface", "fullform": "", "pos": "noun/verb", "phonetic": "/ˈɪntəfeɪs/", "meaning": "giao diện kết nối / kết nối với", "example": "The test bench interfaces with the ECU via CANoe.", "note": "Hay dùng khi giải thích sơ đồ HIL.", "tag": "HIL_AUTO", "week": 2, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w3_41", "word": "deprivation", "fullform": "", "pos": "noun", "phonetic": "/ˌdeprɪˈveɪʃn/", "meaning": "sự thiếu hụt (ngủ, dinh dưỡng)", "example": "Chronic sleep deprivation negatively affects concentration.", "note": "Gặp trong bài Reading Importance of Sleep Tuần 3.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_42", "word": "cognitive", "fullform": "", "pos": "adj", "phonetic": "/ˈkɒɡnətɪv/", "meaning": "thuộc nhận thức, tư duy", "example": "Lack of rest impairs cognitive performance at work.", "note": "Collocation: cognitive function / ability.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_43", "word": "fluctuate", "fullform": "", "pos": "verb", "phonetic": "/ˈflʌktʃueɪt/", "meaning": "dao động lên xuống", "example": "Electricity demand tends to fluctuate throughout the day.", "note": "Từ tủ cho Writing Task 1 miêu tả biểu đồ.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_44", "word": "significant", "fullform": "", "pos": "adj", "phonetic": "/sɪɡˈnɪfɪkənt/", "meaning": "đáng kể, rõ rệt", "example": "There was a significant increase in EV adoption after 2022.", "note": "Trạng từ: significantly.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_45", "word": "predominantly", "fullform": "", "pos": "adv", "phonetic": "/prɪˈdɒmɪnəntli/", "meaning": "chủ yếu, phần lớn", "example": "The software is predominantly written in C and Python.", "note": "Nâng cấp cho từ \"mainly\".", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_46", "word": "integrate", "fullform": "", "pos": "verb", "phonetic": "/ˈɪntɪɡreɪt/", "meaning": "tích hợp, lồng ghép", "example": "We integrate automated checks into the daily build pipeline.", "note": "Danh từ: integration.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_47", "word": "mitigate", "fullform": "", "pos": "verb", "phonetic": "/ˈmɪtɪɡeɪt/", "meaning": "giảm thiểu (rủi ro, tác hại)", "example": "Early simulation helps mitigate costly hardware failures.", "note": "Collocation: mitigate risk / impact.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_48", "word": "evaluate", "fullform": "", "pos": "verb", "phonetic": "/ɪˈvæljueɪt/", "meaning": "đánh giá", "example": "Engineers evaluate system behavior under extreme conditions.", "note": "Rất hay dùng trong câu bị động Tuần 3.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_49", "word": "demonstrate", "fullform": "", "pos": "verb", "phonetic": "/ˈdemənstreɪt/", "meaning": "chứng minh, thể hiện rõ", "example": "The test logs demonstrate that the issue has been resolved.", "note": "Thay cho \"show\" trong Writing.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_50", "word": "maintain", "fullform": "", "pos": "verb", "phonetic": "/meɪnˈteɪn/", "meaning": "duy trì, bảo trì", "example": "It is essential to maintain a steady study routine.", "note": "Danh từ: maintenance (chú ý phát âm /ˈmeɪntənəns/).", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_51", "word": "feasible", "fullform": "", "pos": "adj", "phonetic": "/ˈfiːzəbl/", "meaning": "khả thi", "example": "Studying 40 minutes a day is feasible for busy engineers.", "note": "Danh từ: feasibility.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_52", "word": "attribute to", "fullform": "", "pos": "verb", "phonetic": "/əˈtrɪbjuːt tuː/", "meaning": "quy cho, cho là do nguyên nhân", "example": "The delay was attributed to a missing sensor signal.", "note": "Hay dùng ở dạng bị động: be attributed to.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_53", "word": "component", "fullform": "", "pos": "noun", "phonetic": "/kəmˈpəʊnənt/", "meaning": "linh kiện, thành phần", "example": "Every safety component must pass validation before release.", "note": "Dùng cho cả kỹ thuật & IELTS Writing.", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_54", "word": "comprehensive", "fullform": "", "pos": "adj", "phonetic": "/ˌkɒmprɪˈhensɪv/", "meaning": "toàn diện, đầy đủ chi tiết", "example": "The team delivered a comprehensive test summary.", "note": "Không nhầm với comprehensible (dễ hiểu).", "tag": "IELTS_65", "week": 3, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w3_55", "word": "fault injection", "fullform": "", "pos": "noun", "phonetic": "/fɔːlt ɪnˈdʒekʃn/", "meaning": "bơm lỗi / giả lập lỗi chủ động", "example": "Fault injection tests how the ECU reacts to broken wires.", "note": "Thuật ngữ đắt giá khi phỏng vấn HIL.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w3_56", "word": "calibration", "fullform": "", "pos": "noun", "phonetic": "/ˌkælɪˈbreɪʃn/", "meaning": "sự hiệu chỉnh thông số", "example": "Sensor calibration is verified during bench testing.", "note": "Động từ: calibrate.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w3_57", "word": "deviation", "fullform": "", "pos": "noun", "phonetic": "/ˌdiːviˈeɪʃn/", "meaning": "độ lệch so với chuẩn", "example": "Any deviation from the specification is logged as a defect.", "note": "Động từ: deviate from.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w3_58", "word": "traceability", "fullform": "", "pos": "noun", "phonetic": "/ˌtreɪsəˈbɪləti/", "meaning": "khả năng truy xuất nguồn gốc", "example": "Requirement traceability ensures every feature has test cases.", "note": "Từ khóa cốt lõi trong ASPICE & ISO 26262.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w3_59", "word": "regression", "fullform": "", "pos": "noun", "phonetic": "/rɪˈɡreʃn/", "meaning": "kiểm thử hồi quy (test lại sau sửa)", "example": "We run regression tests after every firmware update.", "note": "Collocation: regression suite / testing.", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w3_60", "word": "verification", "fullform": "", "pos": "noun", "phonetic": "/ˌverɪfɪˈkeɪʃn/", "meaning": "sự kiểm tra xác minh đúng spec", "example": "Verification confirms the software meets technical requirements.", "note": "Phân biệt với validation (đáp ứng nhu cầu thực tế).", "tag": "HIL_AUTO", "week": 3, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w4_61", "word": "nevertheless", "fullform": "", "pos": "adv", "phonetic": "/ˌnevəðəˈles/", "meaning": "tuy nhiên, dẫu vậy", "example": "EVs have heavy batteries; nevertheless, lifetime emissions are lower.", "note": "Dùng thay \"but\" ở đầu câu văn viết.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_62", "word": "consequently", "fullform": "", "pos": "adv", "phonetic": "/ˈkɒnsɪkwəntli/", "meaning": "do đó, kết quả là", "example": "Internet speeds dropped; consequently, the remote meeting stalled.", "note": "Từ nối chỉ kết quả band 7.0.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_63", "word": "moreover", "fullform": "", "pos": "adv", "phonetic": "/mɔːrˈəʊvə(r)/", "meaning": "hơn nữa, thêm vào đó", "example": "Moreover, on-site work reduces unexpected network disruptions.", "note": "Đặt đầu câu, theo sau bằng dấu phẩy.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_64", "word": "whereas", "fullform": "", "pos": "conj", "phonetic": "/ˌweərˈæz/", "meaning": "trong khi đó (đối lập)", "example": "Reading requires scanning, whereas Writing demands clear structure.", "note": "Rất mạnh để ghép câu phức đối chiếu.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_65", "word": "tendency", "fullform": "", "pos": "noun", "phonetic": "/ˈtendənsi/", "meaning": "xu hướng, khuynh hướng", "example": "There is a growing tendency for engineers to work in global teams.", "note": "Cấu trúc: have a tendency to V.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_66", "word": "substantial", "fullform": "", "pos": "adj", "phonetic": "/səbˈstænʃl/", "meaning": "lớn, đáng kể", "example": "Automated HIL rigs save a substantial amount of vehicle road-test cost.", "note": "Đồng nghĩa với significant, considerable.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_67", "word": "enhance", "fullform": "", "pos": "verb", "phonetic": "/ɪnˈhɑːns/", "meaning": "nâng cao, cải thiện", "example": "Daily flashcards steadily enhance vocabulary retention.", "note": "Thay cho \"make better / improve\".", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_68", "word": "acquire", "fullform": "", "pos": "verb", "phonetic": "/əˈkwaɪə(r)/", "meaning": "tiếp thu, đạt được (kỹ năng)", "example": "It takes consistent effort to acquire fluency in a second language.", "note": "Collocation: acquire knowledge / skills.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_69", "word": "disruption", "fullform": "", "pos": "noun", "phonetic": "/dɪsˈrʌpʃn/", "meaning": "sự gián đoạn", "example": "Working on-site avoids internet disruption during critical tests.", "note": "Thay cho \"false from internet\".", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_70", "word": "sustainable", "fullform": "", "pos": "adj", "phonetic": "/səˈsteɪnəbl/", "meaning": "bền vững, duy trì được lâu dài", "example": "A 40-minute daily plan is sustainable over two years.", "note": "Danh từ: sustainability.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_71", "word": "proficiency", "fullform": "", "pos": "noun", "phonetic": "/prəˈfɪʃnsi/", "meaning": "sự thành thạo, trình độ cao", "example": "English proficiency opens doors to international automotive roles.", "note": "Tính từ: proficient in.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_72", "word": "criteria", "fullform": "", "pos": "noun (pl)", "phonetic": "/kraɪˈtɪəriə/", "meaning": "các tiêu chí đánh giá", "example": "IELTS Writing is graded against four official criteria.", "note": "Số ít là criterion (không thêm -s vào criteria).", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_73", "word": "highlight", "fullform": "", "pos": "verb", "phonetic": "/ˈhaɪlaɪt/", "meaning": "làm nổi bật, nhấn mạnh", "example": "The chart highlights a sharp rise in urban electric transport.", "note": "Động từ đắt giá cho Writing Task 1.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_74", "word": "transition", "fullform": "", "pos": "noun/verb", "phonetic": "/trænˈzɪʃn/", "meaning": "sự chuyển đổi, bước chuyển", "example": "The automotive industry is undergoing a transition toward SDVs.", "note": "Collocation: smooth transition.", "tag": "IELTS_65", "week": 4, "domain": "ielts", "status": "learning", "user": "school" }, { "id": "ielts_w4_75", "word": "root cause", "fullform": "", "pos": "noun", "phonetic": "/ruːt kɔːz/", "meaning": "nguyên nhân gốc rễ (của lỗi)", "example": "We analyzed the CAN logs to identify the root cause of the timeout.", "note": "Cụm hay dùng: root cause analysis (RCA).", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w4_76", "word": "escalate", "fullform": "", "pos": "verb", "phonetic": "/ˈeskəleɪt/", "meaning": "báo cáo vượt cấp / đẩy mức độ khẩn", "example": "If the blocker persists, escalate it to the system architect.", "note": "Rất phổ biến khi làm việc với PM nước ngoài.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w4_77", "word": "throughput", "fullform": "", "pos": "noun", "phonetic": "/ˈθruːpʊt/", "meaning": "thông lượng xử lý dữ liệu", "example": "High bus load can reduce overall network throughput.", "note": "Từ chuyên môn CAN/Ethernet.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w4_78", "word": "redundancy", "fullform": "", "pos": "noun", "phonetic": "/rɪˈdʌndənsi/", "meaning": "cơ chế dự phòng an toàn", "example": "Autonomous driving ECUs require power and signal redundancy.", "note": "Khác nghĩa \"dư thừa\" thông thường.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w4_79", "word": "firmware", "fullform": "", "pos": "noun", "phonetic": "/ˈfɜːmweə(r)/", "meaning": "phần mềm nhúng trên vi điều khiển", "example": "Before running the bench test, flash the latest ECU firmware.", "note": "Động từ đi kèm: flash firmware.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school" }, { "id": "ielts_w4_80", "word": "bottleneck", "fullform": "", "pos": "noun", "phonetic": "/ˈbɒtlnek/", "meaning": "điểm nghẽn cổ chai", "example": "Manual report generation became a bottleneck in our workflow.", "note": "Dùng được cho cả phỏng vấn kỹ thuật & IELTS.", "tag": "HIL_AUTO", "week": 4, "domain": "hil", "status": "learning", "user": "school" }];
 
         let activeSection = 'personal'; // 'personal' | 'ielts' | 'ielts1000'
         let vocabItems = [];       // Kho của tôi (tự thêm)
@@ -1597,7 +1779,7 @@
             if (savedScope === 'all' || savedScope === 'learning' || savedScope === 'mastered') {
                 studyScope = savedScope;
             }
-        } catch (e) {}
+        } catch (e) { }
         let ieltsWeekFilter = 'all';
         let ieltsDomainFilter = 'all';
         let quick5MinIds = null;
@@ -1627,7 +1809,7 @@
             try {
                 if (!firebase.apps.length) firebase.initializeApp(window.firebaseConfig);
                 db = firebase.firestore();
-                db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+                db.enablePersistence({ synchronizeTabs: true }).catch(() => { });
             } catch (e) { console.warn('Firebase init error:', e); }
         }
 
@@ -1638,7 +1820,7 @@
             currentTheme = th;
             document.documentElement.setAttribute('data-theme', th);
             if (themeBtn) themeBtn.innerHTML = th === 'dark' ? '<i class="ri-moon-line"></i>' : '<i class="ri-sun-line"></i>';
-            try { localStorage.setItem('theme', th); } catch (e) {}
+            try { localStorage.setItem('theme', th); } catch (e) { }
         }
         applyTheme(currentTheme);
         themeBtn.onclick = () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
@@ -1659,7 +1841,7 @@
             let stored = localStorage.getItem(STORAGE_KEY);
             let parsed = null;
             if (stored) {
-                try { parsed = JSON.parse(stored); } catch (e) {}
+                try { parsed = JSON.parse(stored); } catch (e) { }
             }
             if ((!parsed || !Array.isArray(parsed) || parsed.length === 0)) {
                 let legacy = localStorage.getItem(LEGACY_KEY);
@@ -1670,7 +1852,7 @@
                             parsed = lp;
                             localStorage.setItem(STORAGE_KEY, legacy);
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                 }
             }
 
@@ -1767,21 +1949,29 @@
 
         function saveIelts1000Progress(item) {
             if (!item || !item.id) return;
+            const now = Date.now();
             if (item.status === 'mastered') {
-                ielts1000ProgressMap[item.id] = { status: 'mastered', updatedAt: Date.now() };
+                ielts1000ProgressMap[item.id] = { status: 'mastered', updatedAt: now };
             } else {
                 delete ielts1000ProgressMap[item.id];
             }
-            try { localStorage.setItem(IELTS1000_PROGRESS_KEY, JSON.stringify(ielts1000ProgressMap)); } catch (e) {}
+            try {
+                localStorage.setItem(IELTS1000_PROGRESS_KEY, JSON.stringify(ielts1000ProgressMap));
+            } catch (e) {
+                console.warn('localStorage save IELTS 1000 failed:', e);
+                showToast('⚠️ Bộ nhớ máy đầy, chỉ đồng bộ qua Cloud!');
+            }
             renderStats();
             if (db && navigator.onLine) {
                 clearTimeout(ielts1000SyncTimer);
                 ielts1000SyncTimer = setTimeout(() => {
-                    db.collection('school_ielts1000_state').doc('school').set({
+                    db.collection('ielts_vocab_items').doc('school_ielts1000_state').set({
+                        user: VOCAB_USER,
+                        kind: 'state_map',
                         progress: ielts1000ProgressMap,
                         updatedAt: Date.now()
-                    }, { merge: true }).catch(() => {});
-                }, 1000);
+                    }).catch(err => console.warn('Save IELTS 1000 cloud err:', err));
+                }, 800);
             }
         }
 
@@ -1809,7 +1999,7 @@
             let stored = localStorage.getItem(IELTS_STORAGE_KEY);
             let parsed = null;
             if (stored) {
-                try { parsed = JSON.parse(stored); } catch (e) {}
+                try { parsed = JSON.parse(stored); } catch (e) { }
             }
             const statusMap = new Map();
             if (Array.isArray(parsed)) {
@@ -1821,17 +2011,17 @@
                 const saved = statusMap.get(seed.id);
                 return saved ? Object.assign({}, seed, { status: saved.status || 'learning', updatedAt: saved.updatedAt || 0 }) : Object.assign({}, seed);
             });
-            try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) {}
+            try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) { }
         }
 
         function saveIeltsVocab(itemToSync = null) {
             try {
                 localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems));
-            } catch (e) {}
+            } catch (e) { }
             renderStats();
             if (db && itemToSync && itemToSync.id) {
                 const payload = Object.assign({}, itemToSync, { user: VOCAB_USER, updatedAt: Date.now() });
-                db.collection('ielts_vocab_items').doc(itemToSync.id).set(payload, { merge: true }).catch(() => {});
+                db.collection('ielts_vocab_items').doc(itemToSync.id).set(payload, { merge: true }).catch(() => { });
             }
         }
 
@@ -1867,7 +2057,7 @@
             quick5MinIds = null;
             ielts1000QuickIds = null;
             currentIndex = 0;
-            try { localStorage.setItem(SECTION_PREF_KEY, section); } catch (e) {}
+            try { localStorage.setItem(SECTION_PREF_KEY, section); } catch (e) { }
             updateSectionUI();
             filterDeck();
             renderStats();
@@ -1882,7 +2072,10 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabItems));
                 localStorage.setItem(LEGACY_KEY, JSON.stringify(vocabItems));
-            } catch (e) {}
+            } catch (e) {
+                console.warn('localStorage saveVocab failed:', e);
+                showToast('⚠️ Bộ nhớ trình duyệt đang đầy, đang đẩy lên Cloud...');
+            }
 
             renderStats();
 
@@ -1893,13 +2086,15 @@
                     bc.postMessage({ type: 'vocab-updated', count: vocabItems.length, user: VOCAB_USER });
                     bc.close();
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             // Sync to Firestore
             if (db) {
                 if (itemToSync && itemToSync.id) {
                     itemToSync.user = VOCAB_USER;
-                    db.collection('vocab_items').doc(itemToSync.id).set(itemToSync, { merge: true }).catch(() => {});
+                    itemToSync.updatedAt = Date.now();
+                    db.collection('vocab_items').doc(itemToSync.id).set(itemToSync, { merge: true })
+                        .catch(err => console.warn('Firestore saveVocab err:', err));
                 }
             }
         }
@@ -1945,36 +2140,27 @@
                     }
                 });
                 if (changed) {
-                    try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) {}
+                    try { localStorage.setItem(IELTS_STORAGE_KEY, JSON.stringify(ieltsItems)); } catch (e) { }
                     if (activeSection === 'ielts') {
                         filterDeck();
                         renderStats();
                     }
                 }
             }, err => console.warn('IELTS sync error:', err));
-            // Đồng bộ riêng tiến độ bộ IELTS 1000 của School (tách biệt hoàn toàn với Water)
-            db.collection('school_ielts1000_state').doc('school').onSnapshot(doc => {
+            // Đồng bộ riêng tiến độ bộ IELTS 1000 của School (lưu trong collection ielts_vocab_items sẵn có)
+            db.collection('ielts_vocab_items').doc('school_ielts1000_state').onSnapshot(doc => {
                 if (!doc || !doc.exists || (doc.metadata && doc.metadata.hasPendingWrites)) return;
                 const data = doc.data() || {};
                 if (data.progress && typeof data.progress === 'object') {
-                    let changed = false;
-                    Object.entries(data.progress).forEach(([id, rState]) => {
-                        const lState = ielts1000ProgressMap[id];
-                        if (!lState || (rState.updatedAt || 0) > (lState.updatedAt || 0)) {
-                            ielts1000ProgressMap[id] = rState;
-                            changed = true;
-                        }
+                    ielts1000ProgressMap = Object.assign({}, data.progress);
+                    try { localStorage.setItem(IELTS1000_PROGRESS_KEY, JSON.stringify(ielts1000ProgressMap)); } catch (e) {}
+                    ielts1000Items.forEach(item => {
+                        const st = ielts1000ProgressMap[item.id];
+                        item.status = (st && st.status === 'mastered') ? 'mastered' : 'learning';
                     });
-                    if (changed) {
-                        try { localStorage.setItem(IELTS1000_PROGRESS_KEY, JSON.stringify(ielts1000ProgressMap)); } catch (e) {}
-                        ielts1000Items.forEach(item => {
-                            const st = ielts1000ProgressMap[item.id];
-                            item.status = (st && st.status === 'mastered') ? 'mastered' : 'learning';
-                        });
-                        if (activeSection === 'ielts1000') {
-                            filterDeck();
-                            renderStats();
-                        }
+                    if (activeSection === 'ielts1000') {
+                        filterDeck();
+                        renderStats();
                     }
                 }
             }, err => console.warn('School IELTS 1000 sync error:', err));
@@ -2014,7 +2200,7 @@
         function setStudyScope(scope, silent = false) {
             if (scope !== 'all' && scope !== 'learning' && scope !== 'mastered') return;
             studyScope = scope;
-            try { localStorage.setItem('svocab_study_scope', scope); } catch (e) {}
+            try { localStorage.setItem('svocab_study_scope', scope); } catch (e) { }
             currentIndex = 0;
             filterDeck();
             if (currentMode === 'quiz') {
@@ -2042,8 +2228,8 @@
 
             if (searchQuery.trim()) {
                 const q = searchQuery.toLowerCase().trim();
-                filtered = filtered.filter(i => 
-                    (i.word && i.word.toLowerCase().includes(q)) || 
+                filtered = filtered.filter(i =>
+                    (i.word && i.word.toLowerCase().includes(q)) ||
                     (i.meaning && i.meaning.toLowerCase().includes(q)) ||
                     (i.fullform && i.fullform.toLowerCase().includes(q))
                 );
@@ -2248,6 +2434,7 @@
             if (activeDeck.length === 0) return;
             const item = activeDeck[currentIndex];
             item.status = isMastered ? 'mastered' : 'learning';
+            item.updatedAt = Date.now();
             if (activeSection === 'ielts1000') saveIelts1000Progress(item);
             else if (activeSection === 'ielts') saveIeltsVocab(item);
             else saveVocab(item);
@@ -2318,7 +2505,7 @@
             if (audioBlobCache.has(key)) {
                 const old = audioBlobCache.get(key);
                 if (old !== blobUrl) {
-                    try { URL.revokeObjectURL(old); } catch (e) {}
+                    try { URL.revokeObjectURL(old); } catch (e) { }
                 }
                 audioBlobCache.delete(key);
             } else if (audioBlobCache.size >= MAX_RAM_AUDIO_CACHE) {
@@ -2327,7 +2514,7 @@
                     const oldUrl = audioBlobCache.get(oldestKey);
                     audioBlobCache.delete(oldestKey);
                     if (oldUrl && sharedAudio.src !== oldUrl) {
-                        try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+                        try { URL.revokeObjectURL(oldUrl); } catch (e) { }
                     }
                 }
             }
@@ -2368,7 +2555,7 @@
                                     return blobUrl;
                                 }
                             }
-                        } catch (e) {}
+                        } catch (e) { }
                     }
 
                     // 2. Chưa có trên máy -> tải từ /api/tts khi online
@@ -2379,7 +2566,7 @@
                     if (!ct.includes('audio') && !ct.includes('mpeg') && !ct.includes('octet-stream')) return null;
 
                     if (diskCache) {
-                        try { diskCache.put(ttsPath, res.clone()).catch(() => {}); } catch (e) {}
+                        try { diskCache.put(ttsPath, res.clone()).catch(() => { }); } catch (e) { }
                     }
 
                     const blob = await res.blob();
@@ -2420,7 +2607,7 @@
 
         function ensureMediaAudioSession() {
             if ('audioSession' in navigator) {
-                try { navigator.audioSession.type = 'playback'; } catch (e) {}
+                try { navigator.audioSession.type = 'playback'; } catch (e) { }
             }
         }
 
@@ -2443,7 +2630,7 @@
                     safeVoices.find(v => v.lang && v.lang.startsWith('en') && v.localService) ||
                     (!isIOS ? safeVoices.find(v => v.lang === 'en-US' || v.lang === 'en_US') : null) ||
                     null;
-            } catch (e) {}
+            } catch (e) { }
         }
         if ('speechSynthesis' in window) {
             initSpeechVoices();
@@ -2497,9 +2684,9 @@
                 sharedAudio.onplaying = null;
                 sharedAudio.onloadedmetadata = null;
                 sharedAudio.pause();
-            } catch (e) {}
+            } catch (e) { }
             if ('speechSynthesis' in window) {
-                try { window.speechSynthesis.cancel(); } catch (e) {}
+                try { window.speechSynthesis.cancel(); } catch (e) { }
             }
             window.__activeSpeechUtterance = null;
             currentUtterance = null;
@@ -2577,7 +2764,7 @@
                 const rate = speechSpeed || 1.0;
                 let absoluteUrl = srcUrl;
                 if (!isBlobUrl) {
-                    try { absoluteUrl = new URL(srcUrl, window.location.href).href; } catch (e) {}
+                    try { absoluteUrl = new URL(srcUrl, window.location.href).href; } catch (e) { }
                 }
 
                 let settled = false;
@@ -2592,7 +2779,7 @@
                     settled = true;
                     sharedAudioBusy = false;
                     clearFallbackTimer();
-                    try { sharedAudio.pause(); } catch (e) {}
+                    try { sharedAudio.pause(); } catch (e) { }
                     if (reason) console.warn('Media TTS fallback:', reason);
                     speakWithWebSpeech(cleanText, onEndCallback, token);
                 };
@@ -2605,12 +2792,12 @@
 
                 sharedAudio.onloadedmetadata = () => {
                     if (token !== audioPlayToken) return;
-                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                    try { sharedAudio.playbackRate = rate; } catch (e) { }
                 };
                 sharedAudio.onplaying = () => {
                     if (token !== audioPlayToken) return;
                     clearFallbackTimer();
-                    try { sharedAudio.playbackRate = rate; } catch (e) {}
+                    try { sharedAudio.playbackRate = rate; } catch (e) { }
                 };
                 sharedAudio.onended = () => {
                     if (settled || token !== audioPlayToken) return;
@@ -2973,7 +3160,7 @@
                 }
                 quizStreak++;
                 if ('vibrate' in navigator) {
-                    try { navigator.vibrate([20, 50, 20]); } catch(e) {}
+                    try { navigator.vibrate([20, 50, 20]); } catch (e) { }
                 }
                 const fullHint = currentQuizItem.fullform ? ` (${currentQuizItem.fullform})` : '';
                 showToast(`🎉 Chính xác! +1 Streak${fullHint}`);
@@ -2985,7 +3172,7 @@
                 }
                 quizStreak = 0;
                 if ('vibrate' in navigator) {
-                    try { navigator.vibrate(80); } catch(e) {}
+                    try { navigator.vibrate(80); } catch (e) { }
                 }
                 // Highlight correct button
                 btns.forEach((b, i) => {
@@ -3433,9 +3620,9 @@
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <strong style="color: #f8fafc; font-size: 13px;">${idx + 1}. ${escapeHtml(item.word)}</strong>
                             ${isAcronymMode && item.fullform ? `<span style="color: #38bdf8; font-size: 11.5px; font-weight: 600;">(${escapeHtml(item.fullform)})</span>` : ''}
-                            ${item.phonetic 
-                                ? `<span style="font-family: monospace; color: #34d399; font-size: 11px; font-weight: 600; background: rgba(52,211,153,0.12); padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(52,211,153,0.25);">${escapeHtml(item.phonetic)}</span>` 
-                                : `<span style="color: var(--text-muted); font-size: 10.5px; font-style: italic;">(Chưa có IPA)</span>`}
+                            ${item.phonetic
+                    ? `<span style="font-family: monospace; color: #34d399; font-size: 11px; font-weight: 600; background: rgba(52,211,153,0.12); padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(52,211,153,0.25);">${escapeHtml(item.phonetic)}</span>`
+                    : `<span style="color: var(--text-muted); font-size: 10.5px; font-style: italic;">(Chưa có IPA)</span>`}
                         </div>
                         <div style="color: var(--text-secondary); font-size: 11.5px; margin-top: 2px;">${escapeHtml(item.meaning)}</div>
                     </div>
@@ -3586,7 +3773,7 @@
                             }
                         });
                         batch.commit().catch(e => console.warn('Sync err:', e));
-                    } catch (e) {}
+                    } catch (e) { }
                 }
                 filterDeck();
             }
@@ -3624,7 +3811,7 @@
         }
 
         // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
-        const APP_VERSION = '4.11.2';
+        const APP_VERSION = '4.11.3';
         let swRegistrationRef = null;
         let lastVersionCheckAt = 0;
         let vocabSyncInProgress = false;
@@ -3671,10 +3858,10 @@
 
             try {
                 if (swRegistrationRef && typeof swRegistrationRef.update === 'function') {
-                    await swRegistrationRef.update().catch(() => {});
+                    await swRegistrationRef.update().catch(() => { });
                     if (swRegistrationRef.waiting) hasUpdate = true;
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             try {
                 const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -3686,7 +3873,7 @@
                         notes = data.notes || '';
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             if (hasUpdate) {
                 showVocabUpdateBanner(remoteVersion, notes);
@@ -3803,9 +3990,41 @@
                     if (localChanged) {
                         try {
                             localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabItems));
-                        } catch (e) {}
+                        } catch (e) { }
                         filterDeck();
                         renderStats();
+                    }
+
+                    // 2b. Đồng bộ tiến độ bộ IELTS 1000 của School (ielts_vocab_items/school_ielts1000_state)
+                    try {
+                        const sDoc = await db.collection('ielts_vocab_items').doc('school_ielts1000_state').get({ source: 'server' })
+                            .catch(() => db.collection('ielts_vocab_items').doc('school_ielts1000_state').get());
+                        if (sDoc && sDoc.exists) {
+                            const rProg = (sDoc.data() || {}).progress || {};
+                            Object.entries(rProg).forEach(([id, rState]) => {
+                                const lState = ielts1000ProgressMap[id];
+                                if (!lState || (rState.updatedAt || 0) > (lState.updatedAt || 0)) {
+                                    ielts1000ProgressMap[id] = rState;
+                                }
+                            });
+                            try { localStorage.setItem(IELTS1000_PROGRESS_KEY, JSON.stringify(ielts1000ProgressMap)); } catch (e) {}
+                            ielts1000Items.forEach(item => {
+                                const st = ielts1000ProgressMap[item.id];
+                                item.status = (st && st.status === 'mastered') ? 'mastered' : 'learning';
+                            });
+                        }
+                        await db.collection('ielts_vocab_items').doc('school_ielts1000_state').set({
+                            user: VOCAB_USER,
+                            kind: 'state_map',
+                            progress: ielts1000ProgressMap,
+                            updatedAt: Date.now()
+                        });
+                        if (activeSection === 'ielts1000') {
+                            filterDeck();
+                            renderStats();
+                        }
+                    } catch (e) {
+                        console.warn('Manual IELTS 1000 sync warn:', e);
                     }
                 }
             } catch (err) {
@@ -3868,4 +4087,5 @@
         });
     </script>
 </body>
+
 </html>
