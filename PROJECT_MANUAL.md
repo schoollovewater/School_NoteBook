@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.8**  
+> *Phiên bản hiện tại:* **v4.9.9**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,19 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.8 (Hiện tại)
+### 🚀 Phiên bản v4.9.9 (Hiện tại)
+* **Debug & Nâng Cấp Toàn Diện Luồng Nhập Từ Vựng Hàng Loạt (Quizlet Bulk Import) Trên Cả S-Note & S-Vocab**:
+  - **Sửa lỗi nhận dạng tự động (`shared/note-schema.js`)**:
+    - Bảo toàn 100% các từ ghép có dấu gạch nối (`face-to-face`, `hands-on`, `Over-The-Air`, `real-time`...) không còn bị cắt gãy nhầm thành nhiều phần.
+    - Khắc phục lỗi trích nhầm IPA từ nghĩa tiếng Việt chứa nhiều dấu `/` (như `phần cứng/thiết bị/mạch`), chỉ nhận cặp `/.../` hoặc `[...]` khớp đúng chuẩn không chứa dấu tiếng Việt.
+    - Tự động bỏ số thứ tự đầu dòng (`1. `, `2) `) khi dán từ danh sách đánh số.
+  - **Bổ sung bộ tự quy định dấu tách Nghĩa & Phiên âm linh hoạt**:
+    - **Dấu tách Nghĩa**: Hỗ trợ đầy đủ `Gạch ngang (- / – / —)`, `Gạch đứng (|)`, `Tab`, `Hai chấm (:)`, `Chấm phẩy (;)`, `Phẩy (,)`, `Dấu chấm (.)`, `Gạch chéo (/)` và **✏️ Tự nhập dấu bất kỳ** (`=>`, `--`, `::`...).
+    - **Dấu tách Phiên âm (IPA)**: Hỗ trợ `Tự nhận /ipa/ hoặc [ipa]`, `Cột 2 (Từ - IPA - Nghĩa)`, `Cột 3 (Từ - Nghĩa - IPA)`, **✏️ Tự nhập dấu tách/bọc IPA riêng** (ví dụ `()`, `[]`, `|`, `.`, `:`, `-`...) và `Không tách phiên âm`.
+    - Báo ngay số dòng chưa tách được nghĩa trên thanh đếm để dễ debug trực quan.
+  - **Đồng bộ số hiệu phiên bản v4.9.9 cho toàn bộ hệ sinh thái**: Portal S-LABS, S-Note, S-Pad, S-Vocab, `version.json` và Service Worker Cache `schooldb-v4.9.9`.
+
+### 🚀 Phiên bản v4.9.8
 * **Áp Dụng Bộ Logo Chính Thức & Sửa Triệt Để Ghi Đè Tên/Avatar Trong Runtime JS**:
   - Xuất đầy đủ bộ PNG (`favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) từ 3 ảnh thiết kế chính thức của **S-Note**, **S-Pad** và **S-Vocab** (xử lý sạch watermark góc dưới-phải và đồng bộ về `icon.jpg`, `icons/icon-192.png`, `icons/icon-512.png`).
   - Loại bỏ toàn bộ đoạn JS cũ tự ghi đè lại `icon.jpg` và tên cũ (`School NoteBook`, `Mini Note`, `School Vocab`) trong `app.js`, `mini.html`, `vocab.html`, `app.html` và `index.html`.
@@ -488,4 +500,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.8).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.9).*

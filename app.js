@@ -6554,128 +6554,12 @@ function getAcronymLetterIPA(word) {
     return `/ˌ${parts.join('.')}ˈ${last}/`;
 }
 
-// Bộ phân tích văn bản danh sách từ vựng chuẩn Quizlet / Excel / Text (Hỗ trợ Phiên âm IPA & Chế độ Từ viết tắt riêng biệt)
-function parseQuizletVocabText(rawText, termSep = 'auto', rowSep = 'newline', defaultTag = 'auto', isAcronymMode = false) {
-    if (!rawText || !rawText.trim()) return [];
-
-    let rows = [];
-    if (rowSep === 'semicolon') {
-        rows = rawText.split(';');
-    } else {
-        rows = rawText.split(/\r?\n/);
+// Bộ phân tích văn bản danh sách từ vựng chuẩn Quizlet / Excel / Text (Ủy quyền sang NoteSchema dùng chung)
+function parseQuizletVocabText(rawText, termSepOrOpts = 'auto', rowSep = 'newline', defaultTag = 'auto', isAcronymMode = false) {
+    if (typeof NoteSchema !== 'undefined' && typeof NoteSchema.parseQuizletVocabText === 'function') {
+        return NoteSchema.parseQuizletVocabText(rawText, termSepOrOpts, rowSep, defaultTag, isAcronymMode);
     }
-
-    const results = [];
-
-    rows.forEach(row => {
-        let line = row.trim();
-        if (!line) return;
-        if (line.startsWith('//') || line.startsWith('#')) return;
-
-        // 1. Trích xuất phiên âm IPA từ bất kỳ vị trí nào trong dòng: /.../ hoặc [...]
-        let phonetic = '';
-        const ipaMatch = line.match(/[\/\[]([^\/\]]{2,50})[\/\]]/);
-        if (ipaMatch) {
-            phonetic = '/' + ipaMatch[1].trim() + '/';
-            // Thay thế đoạn phiên âm bằng khoảng trắng để không ảnh hưởng phân tách các phần còn lại
-            line = line.replace(ipaMatch[0], ' ');
-        }
-
-        // 2. Chuẩn hóa khoảng trắng quanh dấu gạch nối, ví dụ "(n)- Ngành" -> "(n) - Ngành"
-        let normLine = line.replace(/([^\s])[-–—]/g, '$1 - ').replace(/[-–—]([^\s])/g, ' - $1');
-
-        let rawParts = [];
-        if (termSep === 'tab') {
-            rawParts = line.split('\t');
-        } else if (termSep === 'dash') {
-            rawParts = normLine.split(/\s+[-–—]\s+/);
-        } else if (termSep === 'colon') {
-            rawParts = normLine.split(/\s*[:]\s*/);
-        } else if (termSep === 'comma') {
-            rawParts = normLine.split(/\s*[,]\s*/);
-        } else {
-            // Tự động nhận diện (Ưu tiên Tab -> Spaced Dash -> Colon -> Unspaced Dash -> Comma)
-            if (line.includes('\t')) {
-                rawParts = line.split('\t');
-            } else if (/\s+[-–—]\s+/.test(normLine)) {
-                rawParts = normLine.split(/\s+[-–—]\s+/);
-            } else if (normLine.includes(':')) {
-                rawParts = normLine.split(/\s*[:]\s*/);
-            } else if (/\s*[-–—]\s*/.test(normLine)) {
-                rawParts = normLine.split(/\s*[-–—]\s*/);
-            } else if (normLine.includes(',')) {
-                rawParts = normLine.split(/\s*[,]\s*/);
-            } else {
-                rawParts = [normLine];
-            }
-        }
-
-        rawParts = rawParts.map(p => p.trim()).filter(Boolean);
-        if (rawParts.length === 0) return;
-
-        let word = rawParts[0];
-        let fullform = '';
-        let meaning = '';
-
-        // Tự động nhận diện từ viết tắt nếu word là 2-7 chữ cái hoa viết liền (ví dụ: MHU, ECU, OTA) VÀ có từ 3 phần trở lên
-        const isUpperAcronym = /^[A-Z0-9]{2,7}$/.test(word) && word === word.toUpperCase();
-        const shouldBeAcronym = isAcronymMode || (isUpperAcronym && rawParts.length >= 3);
-
-        if (shouldBeAcronym) {
-            // Luồng từ viết tắt: Đẩy từ viết tắt lên trước, full form là từ chính đi kèm
-            if (rawParts.length >= 3) {
-                word = rawParts[0];
-                fullform = rawParts[1];
-                meaning = rawParts.slice(2).join(' - ');
-            } else if (rawParts.length === 2) {
-                word = rawParts[0];
-                fullform = rawParts[1];
-                meaning = '';
-            } else {
-                word = rawParts[0];
-            }
-        } else {
-            // Luồng từ vựng thông thường (không bao giờ gán Full Form tránh nhầm lẫn)
-            if (rawParts.length >= 2) {
-                word = rawParts[0];
-                meaning = rawParts.slice(1).join(' - ');
-            } else {
-                word = rawParts[0];
-                meaning = '';
-            }
-        }
-
-        // Xóa dấu gạch nối thừa ở đầu câu nghĩa nếu có
-        meaning = meaning.replace(/^[\s\-–—]+/, '').trim();
-
-        let tag = defaultTag;
-        if (tag === 'auto') {
-            if (shouldBeAcronym || fullform || isUpperAcronym) {
-                tag = 'Acronym';
-            } else {
-                tag = 'TechCommon';
-            }
-        }
-
-        // 3. Nếu là từ viết tắt mà chưa có phiên âm, tự động sinh phiên âm chuẩn từng chữ cái
-        if (!phonetic && (tag === 'Acronym' || isUpperAcronym)) {
-            phonetic = getAcronymLetterIPA(word);
-        }
-
-        if (word) {
-            results.push({
-                word,
-                phonetic: phonetic || '',
-                fullform: fullform || '',
-                meaning: meaning || 'Chưa có nghĩa',
-                example: '',
-                tag,
-                status: 'learning'
-            });
-        }
-    });
-
-    return results;
+    return [];
 }
 
 const vocab = {
@@ -7199,20 +7083,47 @@ const vocab = {
         }
     },
 
+    _getImportOptions: () => {
+        const termSep = document.getElementById('import-term-sep')?.value || 'auto';
+        const customTermEl = document.getElementById('import-custom-term-sep');
+        if (customTermEl) customTermEl.style.display = termSep === 'custom' ? 'block' : 'none';
+
+        const phoneticMode = document.getElementById('import-phonetic-mode')?.value || 'auto';
+        const customPhEl = document.getElementById('import-custom-phonetic-sep');
+        if (customPhEl) customPhEl.style.display = phoneticMode === 'custom_sep' ? 'block' : 'none';
+
+        const rowSep = document.getElementById('import-row-sep')?.value || 'newline';
+        const customRowEl = document.getElementById('import-custom-row-sep');
+        if (customRowEl) customRowEl.style.display = rowSep === 'custom' ? 'block' : 'none';
+
+        return {
+            termSep,
+            customTermSep: customTermEl?.value || '',
+            phoneticMode,
+            customPhoneticSep: customPhEl?.value || '',
+            rowSep,
+            customRowSep: customRowEl?.value || '',
+            defaultTag: document.getElementById('import-default-tag')?.value || 'auto',
+            isAcronymMode: document.getElementById('import-is-acronym-mode')?.checked ?? false
+        };
+    },
+
     updateImportPreview: () => {
         const raw = document.getElementById('import-raw-text')?.value || '';
-        const termSep = document.getElementById('import-term-sep')?.value || 'auto';
-        const rowSep = document.getElementById('import-row-sep')?.value || 'newline';
-        const defaultTag = document.getElementById('import-default-tag')?.value || 'auto';
-        const isAcronymMode = document.getElementById('import-is-acronym-mode')?.checked ?? false;
+        const opts = vocab._getImportOptions();
 
-        const parsed = parseQuizletVocabText(raw, termSep, rowSep, defaultTag, isAcronymMode);
+        const parsed = parseQuizletVocabText(raw, opts);
         vocab._currentImportList = parsed;
 
         const countEl = document.getElementById('import-detected-count');
         const submitBtn = document.getElementById('btn-submit-import');
 
-        if (countEl) countEl.textContent = `${parsed.length} thẻ được phát hiện`;
+        const missingMeaningCount = parsed.filter(i => !i.meaning || i.meaning === 'Chưa có nghĩa').length;
+        if (countEl) {
+            countEl.textContent = missingMeaningCount > 0
+                ? `${parsed.length} thẻ (${missingMeaningCount} chưa tách được nghĩa)`
+                : `${parsed.length} thẻ được phát hiện`;
+        }
         if (submitBtn) {
             submitBtn.disabled = parsed.length === 0;
             submitBtn.innerHTML = `<i class="ri-download-2-line"></i> Nhập ${parsed.length} từ vào kho`;
@@ -7311,10 +7222,7 @@ const vocab = {
         let parsed = vocab._currentImportList;
         if (!parsed || parsed.length === 0) {
             const raw = document.getElementById('import-raw-text')?.value || '';
-            const termSep = document.getElementById('import-term-sep')?.value || 'auto';
-            const rowSep = document.getElementById('import-row-sep')?.value || 'newline';
-            const defaultTag = document.getElementById('import-default-tag')?.value || 'auto';
-            parsed = parseQuizletVocabText(raw, termSep, rowSep, defaultTag);
+            parsed = parseQuizletVocabText(raw, vocab._getImportOptions());
         }
 
         if (parsed.length === 0) {

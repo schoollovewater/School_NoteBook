@@ -29,8 +29,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.8"></script>
-    <script src="shared/ai-service.js?v=4.9.8"></script>
+    <script src="shared/note-schema.js?v=4.9.9"></script>
+    <script src="shared/ai-service.js?v=4.9.9"></script>
 
     <style>
         :root {
@@ -1091,7 +1091,7 @@
                     <img src="/s-labs/s-vocab/icon-192.png" alt="S-Vocab" style="width:34px;height:34px;border-radius:9px;flex-shrink:0;">
                     <div class="brand-title">
                         <h1>
-                            S-Vocab <span class="brand-badge">v4.9.8</span>
+                            S-Vocab <span class="brand-badge">v4.9.9</span>
                         </h1>
                         <span class="brand-sub">Tiếng Anh bỏ túi • Đi đường rảnh tay</span>
                     </div>
@@ -1434,15 +1434,32 @@
             </div>
             
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                <div class="form-group" style="flex: 1; min-width: 130px;">
-                    <label class="form-label">Phân tách từ & nghĩa</label>
+                <div class="form-group" style="flex: 1; min-width: 140px;">
+                    <label class="form-label">Dấu tách Nghĩa</label>
                     <select class="form-input" id="pocket-import-term-sep" onchange="updatePocketImportPreview()">
                         <option value="auto" selected>✨ Tự động nhận diện</option>
-                        <option value="dash">Dấu gạch nối ( - )</option>
+                        <option value="dash">Gạch ngang ( - / – / — )</option>
+                        <option value="pipe">Gạch đứng ( | )</option>
                         <option value="tab">Dấu Tab (Excel/Sheets)</option>
                         <option value="colon">Dấu hai chấm ( : )</option>
+                        <option value="semicolon">Dấu chấm phẩy ( ; )</option>
                         <option value="comma">Dấu phẩy ( , )</option>
+                        <option value="dot">Dấu chấm ( . )</option>
+                        <option value="slash">Dấu gạch chéo ( / )</option>
+                        <option value="custom">✏️ Tự nhập dấu bất kỳ...</option>
                     </select>
+                    <input type="text" class="form-input" id="pocket-import-custom-term-sep" placeholder="VD: | hoặc . hoặc =>" oninput="updatePocketImportPreview()" style="display: none; margin-top: 5px; font-family: monospace; font-size: 12px;">
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 145px;">
+                    <label class="form-label">Dấu tách Phiên âm</label>
+                    <select class="form-input" id="pocket-import-phonetic-mode" onchange="updatePocketImportPreview()">
+                        <option value="auto" selected>✨ Tự nhận /ipa/ hoặc [ipa]</option>
+                        <option value="col2">Cột 2: Từ [dấu] IPA [dấu] Nghĩa</option>
+                        <option value="col3">Cột 3: Từ [dấu] Nghĩa [dấu] IPA</option>
+                        <option value="custom_sep">✏️ Tự nhập dấu tách/bọc IPA...</option>
+                        <option value="none">🚫 Không tách phiên âm</option>
+                    </select>
+                    <input type="text" class="form-input" id="pocket-import-custom-phonetic-sep" placeholder="VD: () hoặc | hoặc . hoặc :" oninput="updatePocketImportPreview()" style="display: none; margin-top: 5px; font-family: monospace; font-size: 12px;">
                 </div>
                 <div class="form-group" style="flex: 1; min-width: 130px;">
                     <label class="form-label">Chủ đề mặc định</label>
@@ -2786,100 +2803,11 @@
 
         let _pocketCurrentImportList = [];
 
-        function parseQuizletVocabText(rawText, termSep = 'auto', rowSep = 'newline', defaultTag = 'auto', isAcronymMode = false) {
-            if (!rawText || !rawText.trim()) return [];
-            let rows = (rowSep === 'semicolon') ? rawText.split(';') : rawText.split(/\r?\n/);
-            const results = [];
-
-            rows.forEach(row => {
-                let line = row.trim();
-                if (!line || line.startsWith('//') || line.startsWith('#')) return;
-
-                // 1. Trích xuất phiên âm IPA từ bất kỳ vị trí nào: /.../ hoặc [...]
-                let phonetic = '';
-                const ipaMatch = line.match(/[\/\[]([^\/\]]{2,50})[\/\]]/);
-                if (ipaMatch) {
-                    phonetic = '/' + ipaMatch[1].trim() + '/';
-                    line = line.replace(ipaMatch[0], ' ');
-                }
-
-                // 2. Chuẩn hóa khoảng trắng quanh dấu gạch nối, ví dụ "(n)- Ngành" -> "(n) - Ngành"
-                let normLine = line.replace(/([^\s])[-–—]/g, '$1 - ').replace(/[-–—]([^\s])/g, ' - $1');
-
-                let rawParts = [];
-                if (termSep === 'tab') {
-                    rawParts = line.split('\t');
-                } else if (termSep === 'dash') {
-                    rawParts = normLine.split(/\s+[-–—]\s+/);
-                } else if (termSep === 'colon') {
-                    rawParts = normLine.split(/\s*[:]\s*/);
-                } else if (termSep === 'comma') {
-                    rawParts = normLine.split(/\s*[,]\s*/);
-                } else {
-                    if (line.includes('\t')) rawParts = line.split('\t');
-                    else if (/\s+[-–—]\s+/.test(normLine)) rawParts = normLine.split(/\s+[-–—]\s+/);
-                    else if (normLine.includes(':')) rawParts = normLine.split(/\s*[:]\s*/);
-                    else if (/\s*[-–—]\s*/.test(normLine)) rawParts = normLine.split(/\s*[-–—]\s*/);
-                    else if (normLine.includes(',')) rawParts = normLine.split(/\s*[,]\s*/);
-                    else rawParts = [normLine];
-                }
-
-                rawParts = rawParts.map(p => p.trim()).filter(Boolean);
-                if (rawParts.length === 0) return;
-
-                let word = rawParts[0];
-                let fullform = '';
-                let meaning = '';
-
-                const isUpperAcronym = /^[A-Z0-9]{2,7}$/.test(word) && word === word.toUpperCase();
-                const shouldBeAcronym = isAcronymMode || (isUpperAcronym && rawParts.length >= 3);
-
-                if (shouldBeAcronym) {
-                    if (rawParts.length >= 3) {
-                        word = rawParts[0];
-                        fullform = rawParts[1];
-                        meaning = rawParts.slice(2).join(' - ');
-                    } else if (rawParts.length === 2) {
-                        word = rawParts[0];
-                        fullform = rawParts[1];
-                        meaning = '';
-                    } else {
-                        word = rawParts[0];
-                    }
-                } else {
-                    if (rawParts.length >= 2) {
-                        word = rawParts[0];
-                        meaning = rawParts.slice(1).join(' - ');
-                    } else {
-                        word = rawParts[0];
-                        meaning = '';
-                    }
-                }
-
-                meaning = meaning.replace(/^[\s\-–—]+/, '').trim();
-
-                let tag = defaultTag;
-                if (tag === 'auto') {
-                    tag = (shouldBeAcronym || fullform || isUpperAcronym) ? 'Acronym' : 'TechCommon';
-                }
-
-                if (!phonetic && (tag === 'Acronym' || isUpperAcronym)) {
-                    phonetic = getAcronymLetterIPA(word);
-                }
-
-                if (word) {
-                    results.push({
-                        word,
-                        fullform,
-                        phonetic,
-                        meaning: meaning || 'Chưa có nghĩa',
-                        example: '',
-                        tag,
-                        status: 'learning'
-                    });
-                }
-            });
-            return results;
+        function parseQuizletVocabText(rawText, termSepOrOpts = 'auto', rowSep = 'newline', defaultTag = 'auto', isAcronymMode = false) {
+            if (typeof NoteSchema !== 'undefined' && typeof NoteSchema.parseQuizletVocabText === 'function') {
+                return NoteSchema.parseQuizletVocabText(rawText, termSepOrOpts, rowSep, defaultTag, isAcronymMode);
+            }
+            return [];
         }
 
         function pastePocketSampleImport() {
@@ -2906,13 +2834,31 @@
             updatePocketImportPreview();
         }
 
+        function getPocketImportOptions() {
+            const termSep = document.getElementById('pocket-import-term-sep')?.value || 'auto';
+            const customTermEl = document.getElementById('pocket-import-custom-term-sep');
+            if (customTermEl) customTermEl.style.display = termSep === 'custom' ? 'block' : 'none';
+
+            const phoneticMode = document.getElementById('pocket-import-phonetic-mode')?.value || 'auto';
+            const customPhEl = document.getElementById('pocket-import-custom-phonetic-sep');
+            if (customPhEl) customPhEl.style.display = phoneticMode === 'custom_sep' ? 'block' : 'none';
+
+            return {
+                termSep,
+                customTermSep: customTermEl?.value || '',
+                phoneticMode,
+                customPhoneticSep: customPhEl?.value || '',
+                rowSep: 'newline',
+                defaultTag: document.getElementById('pocket-import-default-tag')?.value || 'auto',
+                isAcronymMode: document.getElementById('pocket-import-is-acronym')?.checked ?? false
+            };
+        }
+
         function updatePocketImportPreview(keepCachedPhonetics = false) {
             const raw = document.getElementById('pocket-import-raw-text')?.value || '';
-            const termSep = document.getElementById('pocket-import-term-sep')?.value || 'auto';
-            const defaultTag = document.getElementById('pocket-import-default-tag')?.value || 'auto';
-            const isAcronymMode = document.getElementById('pocket-import-is-acronym')?.checked ?? false;
+            const opts = getPocketImportOptions();
 
-            const freshList = parseQuizletVocabText(raw, termSep, 'newline', defaultTag, isAcronymMode);
+            const freshList = parseQuizletVocabText(raw, opts);
 
             if (keepCachedPhonetics && _pocketCurrentImportList && _pocketCurrentImportList.length === freshList.length) {
                 freshList.forEach((item, idx) => {
@@ -3030,10 +2976,7 @@
             let parsed = _pocketCurrentImportList;
             if (!parsed || parsed.length === 0) {
                 const raw = document.getElementById('pocket-import-raw-text')?.value || '';
-                const termSep = document.getElementById('pocket-import-term-sep')?.value || 'auto';
-                const defaultTag = document.getElementById('pocket-import-default-tag')?.value || 'auto';
-                const isAcronymMode = document.getElementById('pocket-import-is-acronym')?.checked ?? false;
-                parsed = parseQuizletVocabText(raw, termSep, 'newline', defaultTag, isAcronymMode);
+                parsed = parseQuizletVocabText(raw, getPocketImportOptions());
             }
 
             if (parsed.length === 0) {
@@ -3146,7 +3089,7 @@
         }
 
         // --- SERVICE WORKER, AUTO UPDATE NOTIFICATION & MANUAL CLOUD SYNC ---
-        const APP_VERSION = '4.9.8';
+        const APP_VERSION = '4.9.9';
         let swRegistrationRef = null;
         let lastVersionCheckAt = 0;
         let vocabSyncInProgress = false;

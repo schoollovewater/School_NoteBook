@@ -1,5 +1,5 @@
 {
-  "version": "4.9.8",
-  "updatedAt": "2026-12-09",
-  "notes": "Áp dụng bộ logo chính thức S-LABS (S-Note, S-Pad, S-Vocab) và sửa toàn bộ tên/avatar ghi đè trong JS/HTML"
+  "version": "4.9.9",
+  "updatedAt": "2026-12-18",
+  "notes": "Debug luồng nhập hàng loạt Quizlet: giữ nguyên từ ghép gạch nối, không nhận nhầm dấu / tiếng Việt, thêm tự quy định dấu tách Nghĩa và Phiên âm (gạch đứng |, chấm ., hai chấm :, tự nhập bất kỳ)"
 }

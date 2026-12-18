@@ -30,7 +30,7 @@
     <!-- KaTeX CSS for Math Equations (LaTeX) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     
-    <link rel="stylesheet" href="styles.css?v=4.9.8">
+    <link rel="stylesheet" href="styles.css?v=4.9.9">
 </head>
 <body>
     <div class="app-background">
@@ -52,7 +52,7 @@
                         <span class="workspace-name" id="current-workspace-name">S-Note</span>
                         <div class="workspace-meta">
                             <span class="workspace-plan" id="current-workspace-badge">🏫 SCHOOL</span>
-                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.9.8</span>
+                            <span class="workspace-version-badge" id="app-version-badge" title="Phiên bản School NoteBook hiện tại">v4.9.9</span>
                         </div>
                     </div>
                     <i class="ri-expand-up-down-line text-muted"></i>
@@ -848,7 +848,7 @@
                 <div class="version-info-box">
                     <div class="version-info-row">
                         <span>Phiên bản đang chạy:</span>
-                        <strong class="version-number-tag" id="setting-app-version">v4.9.8</strong>
+                        <strong class="version-number-tag" id="setting-app-version">v4.9.9</strong>
                     </div>
                     <div class="version-info-row">
                         <span>Trạng thái:</span>
@@ -1178,23 +1178,43 @@
             </div>
             
             <div class="import-modal-body">
-                <div class="import-controls-row">
-                    <div class="form-group" style="flex: 1; min-width: 140px; margin-bottom: 0;">
-                        <label style="font-size: 11.5px; font-weight: 600;">Phân tách từ & nghĩa</label>
+                <div class="import-controls-row" style="flex-wrap: wrap; gap: 8px;">
+                    <div class="form-group" style="flex: 1; min-width: 155px; margin-bottom: 0;">
+                        <label style="font-size: 11.5px; font-weight: 600;">Dấu tách Nghĩa</label>
                         <select id="import-term-sep" onchange="vocab.updateImportPreview()">
                             <option value="auto" selected>✨ Tự động nhận diện</option>
-                            <option value="dash">Dấu gạch nối ( - )</option>
+                            <option value="dash">Gạch ngang ( - / – / — )</option>
+                            <option value="pipe">Gạch đứng ( | )</option>
                             <option value="tab">Dấu Tab (Excel/Sheets)</option>
                             <option value="colon">Dấu hai chấm ( : )</option>
+                            <option value="semicolon">Dấu chấm phẩy ( ; )</option>
                             <option value="comma">Dấu phẩy ( , )</option>
+                            <option value="dot">Dấu chấm ( . )</option>
+                            <option value="slash">Dấu gạch chéo ( / )</option>
+                            <option value="custom">✏️ Tự nhập dấu bất kỳ...</option>
                         </select>
+                        <input type="text" id="import-custom-term-sep" placeholder="VD: | hoặc . hoặc => hoặc --" oninput="vocab.updateImportPreview()" style="display: none; margin-top: 5px; font-family: monospace; font-size: 12px;">
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 165px; margin-bottom: 0;">
+                        <label style="font-size: 11.5px; font-weight: 600;">Dấu tách Phiên âm (IPA)</label>
+                        <select id="import-phonetic-mode" onchange="vocab.updateImportPreview()">
+                            <option value="auto" selected>✨ Tự nhận /ipa/ hoặc [ipa]</option>
+                            <option value="col2">Cột 2: Từ [dấu] IPA [dấu] Nghĩa</option>
+                            <option value="col3">Cột 3: Từ [dấu] Nghĩa [dấu] IPA</option>
+                            <option value="custom_sep">✏️ Tự nhập dấu tách/bọc IPA...</option>
+                            <option value="none">🚫 Không tách phiên âm</option>
+                        </select>
+                        <input type="text" id="import-custom-phonetic-sep" placeholder="VD: () hoặc [] hoặc | hoặc . hoặc :" oninput="vocab.updateImportPreview()" style="display: none; margin-top: 5px; font-family: monospace; font-size: 12px;">
                     </div>
                     <div class="form-group" style="flex: 1; min-width: 140px; margin-bottom: 0;">
                         <label style="font-size: 11.5px; font-weight: 600;">Phân tách các thẻ</label>
                         <select id="import-row-sep" onchange="vocab.updateImportPreview()">
                             <option value="newline" selected>Xuống dòng (Mỗi dòng 1 từ)</option>
                             <option value="semicolon">Dấu chấm phẩy ( ; )</option>
+                            <option value="blankline">Cách nhau 1 dòng trống</option>
+                            <option value="custom">✏️ Tự nhập dấu tách thẻ...</option>
                         </select>
+                        <input type="text" id="import-custom-row-sep" placeholder="VD: ;;; hoặc ---" oninput="vocab.updateImportPreview()" style="display: none; margin-top: 5px; font-family: monospace; font-size: 12px;">
                     </div>
                     <div class="form-group" style="flex: 1; min-width: 140px; margin-bottom: 0;">
                         <label style="font-size: 11.5px; font-weight: 600;">Chủ đề mặc định</label>
@@ -1381,8 +1401,8 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
     <script src="firebase-config.js"></script>
-    <script src="shared/note-schema.js?v=4.9.8"></script>
-    <script src="shared/ai-service.js?v=4.9.8"></script>
-    <script src="app.js?v=4.9.8"></script>
+    <script src="shared/note-schema.js?v=4.9.9"></script>
+    <script src="shared/ai-service.js?v=4.9.9"></script>
+    <script src="app.js?v=4.9.9"></script>
 </body>
 </html>
