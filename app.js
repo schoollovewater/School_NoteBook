@@ -337,6 +337,13 @@ function updateWorkspaceProfileUI() {
         nameEl.textContent = (!savedName || savedName === 'School NoteBook' || savedName === 'Water NoteBook') ? defaultName : savedName;
     }
 
+    const vocabSideLabel = document.getElementById('open-vocab-eb-label');
+    const vocabHeaderLabel = document.getElementById('vocab-mobile-header-label');
+    const vocabHeaderLink = document.getElementById('vocab-mobile-header-link');
+    if (vocabSideLabel) vocabSideLabel.textContent = isWater ? 'Bạn Thủy Học Tiếng 💧' : 'S-Vocab (Từ vựng) 🎧';
+    if (vocabHeaderLabel) vocabHeaderLabel.textContent = isWater ? 'Bạn Thủy Học Tiếng 💧' : 'S-Vocab Mobile 🎧';
+    if (vocabHeaderLink) vocabHeaderLink.href = isWater ? '/water/vocab' : '/school/vocab';
+
     if (typeof document !== 'undefined') {
         document.title = isWater ? 'S-Note (Water) 💧 — Sổ tay & Từ vựng' : 'S-Note — Sổ tay học tập & Flashcard';
     }
@@ -500,7 +507,9 @@ function initApp() {
                 if ('caches' in window) {
                     const keys = await caches.keys();
                     for (let key of keys) {
-                        await caches.delete(key);
+                        if (key !== 'school-tts-cache-v1') {
+                            await caches.delete(key);
+                        }
                     }
                 }
                 showToast('🔄 Đã dọn dẹp cache, đang nạp bản mới nhất...');
@@ -2925,6 +2934,13 @@ const app = {
         renderSidebar();
         openPage(page.id);
         showToast('✅ Đã chuyển vào sổ tay');
+    },
+    getVocabMobileUrl: () => {
+        const u = appState ? (appState.currentUser || 'school') : 'school';
+        if (location.protocol === 'file:') {
+            return u === 'water' ? 'water/vocab/index.html' : 'vocab.html';
+        }
+        return u === 'water' ? '/water/vocab' : '/school/vocab';
     },
     openMiniNote: () => {
         const u = appState ? (appState.currentUser || 'school') : 'school';
@@ -7322,32 +7338,188 @@ const vocab = {
         vocab.renderGrid();
     },
 
+    _audioEl: null,
+    _audioToken: 0,
+    _audioFallbackTimer: null,
+    _audioBlobCache: new Map(),
+    _audioInFlight: new Map(),
+
+    _getAudioEl: () => {
+        if (!vocab._audioEl) {
+            const el = new Audio();
+            el.setAttribute('playsinline', '');
+            el.playsInline = true;
+            el.preload = 'auto';
+            vocab._audioEl = el;
+        }
+        return vocab._audioEl;
+    },
+
+    prefetchWord: (rawText) => {
+        const cleanWord = String(rawText || '').replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleanWord || location.protocol === 'file:') return Promise.resolve(null);
+        const key = cleanWord.toLowerCase();
+        if (vocab._audioBlobCache.has(key)) return Promise.resolve(vocab._audioBlobCache.get(key));
+        if (vocab._audioInFlight.has(key)) return vocab._audioInFlight.get(key);
+
+        const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanWord)}`;
+        const task = (async () => {
+            try {
+                let diskCache = null;
+                if ('caches' in window) {
+                    try {
+                        diskCache = await caches.open('school-tts-cache-v1');
+                        const cached = await diskCache.match(ttsPath);
+                        if (cached && cached.ok) {
+                            const blob = await cached.blob();
+                            if (blob && blob.size > 64) {
+                                const url = URL.createObjectURL(blob);
+                                vocab._audioBlobCache.set(key, url);
+                                return url;
+                            }
+                        }
+                    } catch (e) {}
+                }
+                if (!navigator.onLine) return null;
+                const res = await fetch(ttsPath, { credentials: 'same-origin' });
+                if (!res || !res.ok) return null;
+                const ct = (res.headers.get('content-type') || '').toLowerCase();
+                if (!ct.includes('audio') && !ct.includes('mpeg') && !ct.includes('octet-stream')) return null;
+                if (diskCache) {
+                    try { diskCache.put(ttsPath, res.clone()).catch(() => {}); } catch (e) {}
+                }
+                const blob = await res.blob();
+                if (!blob || blob.size <= 64) return null;
+                if (vocab._audioBlobCache.size >= 100) {
+                    const oldest = vocab._audioBlobCache.keys().next().value;
+                    if (oldest !== undefined) {
+                        const oldUrl = vocab._audioBlobCache.get(oldest);
+                        vocab._audioBlobCache.delete(oldest);
+                        try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+                    }
+                }
+                const url = URL.createObjectURL(blob);
+                vocab._audioBlobCache.set(key, url);
+                return url;
+            } catch (e) {
+                return null;
+            } finally {
+                vocab._audioInFlight.delete(key);
+            }
+        })();
+        vocab._audioInFlight.set(key, task);
+        return task;
+    },
+
     speakWord: (text) => {
         const targetText = text || (vocab.flashcardDeck[vocab.flashcardIndex] ? vocab.flashcardDeck[vocab.flashcardIndex].word : '');
         if (!targetText) return;
-        const cleanWord = targetText.replace(/[/\\#,+()$~%.'":*?<>{}]/g, ' ').trim();
+        const cleanWord = targetText.replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleanWord) return;
 
-        // Ưu tiên 1: Stream âm thanh bản xứ trực tuyến chất lượng cao (hoạt động 100% trên điện thoại & máy tính)
-        if (navigator.onLine) {
-            try {
-                if (window.__currentVocabAudio) {
-                    window.__currentVocabAudio.pause();
-                    window.__currentVocabAudio = null;
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+
+        const token = ++vocab._audioToken;
+        if (vocab._audioFallbackTimer) {
+            clearTimeout(vocab._audioFallbackTimer);
+            vocab._audioFallbackTimer = null;
+        }
+
+        const audio = vocab._getAudioEl();
+        try {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onplaying = null;
+            audio.onloadedmetadata = null;
+            audio.pause();
+        } catch (e) {}
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+
+        const key = cleanWord.toLowerCase();
+        const cachedBlobUrl = vocab._audioBlobCache.get(key);
+        const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(cleanWord)}`;
+
+        const playSrc = (srcUrl, isBlob) => {
+            if (token !== vocab._audioToken) return;
+            let absoluteUrl = srcUrl;
+            if (!isBlob) {
+                try { absoluteUrl = new URL(srcUrl, window.location.href).href; } catch (e) {}
+            }
+
+            let settled = false;
+            const clearTimer = () => {
+                if (vocab._audioFallbackTimer) {
+                    clearTimeout(vocab._audioFallbackTimer);
+                    vocab._audioFallbackTimer = null;
                 }
-                const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(cleanWord)}`;
-                const audio = new Audio(audioUrl);
-                audio.playbackRate = 0.95;
-                window.__currentVocabAudio = audio;
-                audio.onended = () => { window.__currentVocabAudio = null; };
+            };
+            const fallback = () => {
+                if (settled || token !== vocab._audioToken) return;
+                settled = true;
+                clearTimer();
+                if (isBlob) vocab._audioBlobCache.delete(key);
+                try { audio.pause(); } catch (e) {}
+                vocab.speakWithWebSpeech(cleanWord);
+            };
+
+            audio.muted = false;
+            audio.volume = 1.0;
+            audio.defaultPlaybackRate = 0.95;
+            audio.playbackRate = 0.95;
+            audio.onloadedmetadata = () => {
+                if (token !== vocab._audioToken) return;
+                try { audio.playbackRate = 0.95; } catch (e) {}
+            };
+            audio.onplaying = () => {
+                if (token !== vocab._audioToken) return;
+                clearTimer();
+                try { audio.playbackRate = 0.95; } catch (e) {}
+            };
+            audio.onended = () => {
+                if (token !== vocab._audioToken) return;
+                settled = true;
+                clearTimer();
+            };
+            audio.onerror = fallback;
+
+            try {
+                if (audio.src === absoluteUrl && audio.readyState >= 2 && !audio.error) {
+                    audio.currentTime = 0;
+                } else {
+                    audio.src = srcUrl;
+                }
+                if (!isBlob) {
+                    vocab._audioFallbackTimer = setTimeout(fallback, 3500);
+                }
                 const p = audio.play();
                 if (p !== undefined) {
-                    p.catch(() => {
-                        window.__currentVocabAudio = null;
-                        vocab.speakWithWebSpeech(cleanWord);
+                    p.catch((err) => {
+                        if (token !== vocab._audioToken) return;
+                        if (err && err.name === 'AbortError') return;
+                        fallback();
                     });
                 }
-                return;
-            } catch (e) {}
+            } catch (e) {
+                fallback();
+            }
+        };
+
+        if (cachedBlobUrl) {
+            playSrc(cachedBlobUrl, true);
+            return;
+        }
+
+        // Ưu tiên 1: Stream MP3 qua /api/tts + lưu cache ngầm cho các lần bấm sau
+        if (navigator.onLine && location.protocol !== 'file:') {
+            playSrc(ttsPath, false);
+            setTimeout(() => {
+                if (!vocab._audioBlobCache.has(key)) vocab.prefetchWord(cleanWord);
+            }, 250);
+            return;
         }
 
         // Ưu tiên 2: Fallback Web Speech API khi ngoại tuyến
@@ -7373,13 +7545,43 @@ const vocab = {
     },
 
     // --- FLASHCARD METHODS ---
+    studyScope: 'all', // 'all' (Học full từ) | 'learning' (Chỉ từ chưa nhớ)
+
+    setStudyScope: (scope) => {
+        vocab.studyScope = scope === 'learning' ? 'learning' : 'all';
+        vocab.initDeck();
+        showToast(vocab.studyScope === 'learning'
+            ? `🔄 Chế độ chỉ học Từ chưa nhớ (${vocab.flashcardDeck.length} từ)`
+            : `📚 Chế độ Học Full từ (${vocab.flashcardDeck.length} từ)`);
+    },
+
     initDeck: () => {
+        let baseDeck;
         if (vocab.currentTagFilter && vocab.currentTagFilter !== 'all') {
-            vocab.flashcardDeck = vocab.items.filter(i => i.tag === vocab.currentTagFilter || (vocab.currentTagFilter === 'Acronym' && (i.tag === 'Acronym' || i.fullform)));
+            baseDeck = vocab.items.filter(i => i.tag === vocab.currentTagFilter || (vocab.currentTagFilter === 'Acronym' && (i.tag === 'Acronym' || i.fullform)));
         } else {
-            vocab.flashcardDeck = [...vocab.items];
+            baseDeck = [...vocab.items];
         }
-        vocab.flashcardIndex = 0;
+
+        const totalCount = baseDeck.length;
+        const learningCount = baseDeck.filter(i => i.status !== 'mastered').length;
+        const btnAll = document.getElementById('fc-scope-all');
+        const btnLearning = document.getElementById('fc-scope-learning');
+        if (btnAll) {
+            btnAll.classList.toggle('active', vocab.studyScope === 'all');
+            btnAll.textContent = `📚 Học Full từ (${totalCount})`;
+        }
+        if (btnLearning) {
+            btnLearning.classList.toggle('active', vocab.studyScope === 'learning');
+            btnLearning.textContent = `🔄 Chỉ từ chưa nhớ (${learningCount})`;
+        }
+
+        vocab.flashcardDeck = vocab.studyScope === 'learning'
+            ? baseDeck.filter(i => i.status !== 'mastered')
+            : baseDeck;
+        if (vocab.flashcardIndex >= vocab.flashcardDeck.length) {
+            vocab.flashcardIndex = 0;
+        }
         vocab.renderFlashcard();
     },
 
@@ -7391,9 +7593,10 @@ const vocab = {
             const frontWord = document.getElementById('fc-front-word');
             const frontPhonetic = document.getElementById('fc-front-phonetic');
             const backMeaning = document.getElementById('fc-back-meaning');
-            if (frontWord) frontWord.textContent = 'Trống';
-            if (frontPhonetic) frontPhonetic.textContent = '';
-            if (backMeaning) backMeaning.textContent = 'Chưa có từ vựng nào trong kho.';
+            const isDoneLearning = vocab.studyScope === 'learning' && vocab.items.length > 0;
+            if (frontWord) frontWord.textContent = isDoneLearning ? '🎉 Đã thuộc hết!' : 'Trống';
+            if (frontPhonetic) frontPhonetic.textContent = isDoneLearning ? 'Chuyển sang "Học Full từ" để ôn lại tất cả' : '';
+            if (backMeaning) backMeaning.textContent = isDoneLearning ? 'Bạn đã nhớ toàn bộ từ trong danh sách này!' : 'Chưa có từ vựng nào trong kho.';
             document.getElementById('flashcard-counter').textContent = '0 / 0';
             document.getElementById('flashcard-progress-fill').style.width = '0%';
             return;
@@ -7441,6 +7644,17 @@ const vocab = {
         document.getElementById('fc-back-example').textContent = item.example ? `"${item.example}"` : 'Chưa có câu ví dụ';
 
         document.getElementById('flashcard-counter').textContent = `Thẻ ${current} / ${total}`;
+
+        // Tải trước âm thanh thẻ hiện tại + thẻ tiếp theo để phát ngay 0ms delay
+        if (typeof vocab.prefetchWord === 'function') {
+            if (item.word) vocab.prefetchWord(item.word);
+            if (item.fullform) vocab.prefetchWord(item.fullform);
+            if (item.example) vocab.prefetchWord(item.example);
+            if (total > 1) {
+                const nextItem = vocab.flashcardDeck[(vocab.flashcardIndex + 1) % total];
+                if (nextItem && nextItem.word) vocab.prefetchWord(nextItem.word);
+            }
+        }
         document.getElementById('flashcard-progress-fill').style.width = `${(current / total) * 100}%`;
     },
 
@@ -7479,8 +7693,17 @@ const vocab = {
         if (orig) orig.status = currentItem.status;
         vocab.save(orig || currentItem);
 
-        showToast(isMastered ? `✅ Đã đánh dấu "${currentItem.word}" là ĐÃ NHỚ!` : `⏳ Sẽ ôn lại "${currentItem.word}"!`);
-        vocab.nextCard();
+        if (vocab.studyScope === 'learning' && isMastered) {
+            vocab.initDeck();
+            if (vocab.flashcardDeck.length === 0) {
+                showToast('🎉 Tuyệt vời! Bạn đã nhớ hết tất cả từ chưa thuộc!');
+            } else {
+                showToast(`✅ Đã nhớ "${currentItem.word}" (còn ${vocab.flashcardDeck.length} từ chưa nhớ)`);
+            }
+        } else {
+            showToast(isMastered ? `✅ Đã đánh dấu "${currentItem.word}" là ĐÃ NHỚ!` : `⏳ Sẽ ôn lại "${currentItem.word}"!`);
+            vocab.nextCard();
+        }
     },
 
     shuffleDeck: () => {

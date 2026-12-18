@@ -8,6 +8,29 @@
 const MAX_TEXT_LENGTH = 500;
 const MAX_CHUNK_LENGTH = 180;
 const MAX_CHUNKS = 3;
+const MAX_MEMORY_CACHE_ITEMS = 250;
+
+// In-memory LRU cache trong warm Vercel instance:
+// Tránh gọi Google TTS 2 lần khi Safari iOS gửi Range: bytes=0-1 rồi Range: bytes=0-...
+const memoryAudioCache = new Map();
+
+function getCachedAudio(cacheKey) {
+    if (!memoryAudioCache.has(cacheKey)) return null;
+    const val = memoryAudioCache.get(cacheKey);
+    memoryAudioCache.delete(cacheKey);
+    memoryAudioCache.set(cacheKey, val);
+    return val;
+}
+
+function setCachedAudio(cacheKey, buffer) {
+    if (memoryAudioCache.has(cacheKey)) {
+        memoryAudioCache.delete(cacheKey);
+    } else if (memoryAudioCache.size >= MAX_MEMORY_CACHE_ITEMS) {
+        const oldestKey = memoryAudioCache.keys().next().value;
+        if (oldestKey !== undefined) memoryAudioCache.delete(oldestKey);
+    }
+    memoryAudioCache.set(cacheKey, buffer);
+}
 
 const UPSTREAM_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
@@ -136,14 +159,16 @@ module.exports = async function handler(req, res) {
     const lang = /^[a-zA-Z]{2,5}(-[a-zA-Z]{2,4})?$/.test(rawLang) ? rawLang : 'en';
 
     try {
-        const chunks = splitIntoChunks(text);
-        const buffers = [];
-        for (const chunk of chunks) {
-            const mp3 = await fetchChunkMp3(chunk, lang);
-            buffers.push(mp3);
+        const cacheKey = `${lang.toLowerCase()}::${text}`;
+        let audioBuffer = getCachedAudio(cacheKey);
+        if (!audioBuffer) {
+            const chunks = splitIntoChunks(text);
+            const buffers = chunks.length === 1
+                ? [await fetchChunkMp3(chunks[0], lang)]
+                : await Promise.all(chunks.map(chunk => fetchChunkMp3(chunk, lang)));
+            audioBuffer = buffers.length === 1 ? buffers[0] : Buffer.concat(buffers);
+            setCachedAudio(cacheKey, audioBuffer);
         }
-
-        const audioBuffer = buffers.length === 1 ? buffers[0] : Buffer.concat(buffers);
         const totalLength = audioBuffer.length;
 
         res.setHeader('Content-Type', 'audio/mpeg');

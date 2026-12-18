@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script>
+        if (location.protocol.startsWith('http')) {
+            document.write('<base href="/">');
+        }
+    </script>
+    <title>Bạn Thủy Học Tiếng 💧 — IELTS 6.5</title>
+    <meta name="description" content="App học 1.000 từ vựng IELTS 6.5 dễ thương dành riêng cho Thủy cùng Bé Giọt Nước — Flashcard SRS, Bài học 5 từ, Quiz phản xạ & Đi đường rảnh tay.">
+
+    <!-- PWA Manifest & Meta (Bạn Thủy Học Tiếng) -->
+    <link rel="manifest" href="/manifest-w-vocab.json">
+    <meta name="theme-color" content="#FFFDF9">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Thủy Học Tiếng">
+    <link rel="icon" type="image/svg+xml" href="/water/vocab/icon-192.svg">
+    <link rel="apple-touch-icon" href="/water/vocab/icon-192.svg">
+
+    <!-- Nunito Rounded Font & RemixIcon -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="shared/note-schema.js?v=4.11.0"></script>
+    <script src="shared/ai-service.js?v=4.11.0"></script>
+
+    <style>
+        :root {
+            --bg-cream: #FFFDF9;
+            --bg-blush: #FFF3F6;
+            --bg-card: #FFFFFF;
+            --pink-primary: #FF85A1;
+            --pink-deep: #F45B84;
+            --pink-soft: #FFE4EC;
+            --pink-tint: #FFF0F5;
+            --drop-blue: #38BDF8;
+            --drop-soft: #E0F2FE;
+            --mint-soft: #DCFCE7;
+            --mint-deep: #059669;
+            --amber-soft: #FEF3C7;
+            --amber-deep: #D97706;
+            --lavender-soft: #F3E8FF;
+            --ink-main: #3D3340;
+            --ink-muted: #847789;
+            --border-soft: #F5E3EB;
+            --border-pink: #FACBDD;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #FFFDF9 0%, #FFF7FA 55%, #FFF2F6 100%);
+            color: var(--ink-main);
+            min-height: 100dvh;
+            overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Animations from LuyenAnhTrung */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes jellyBoing {
+            0% { transform: scale(1, 1); }
+            25% { transform: scale(1.16, 0.84) translateY(3px); }
+            48% { transform: scale(0.9, 1.12) translateY(-6px); }
+            70% { transform: scale(1.06, 0.95); }
+            86% { transform: scale(0.98, 1.02); }
+            100% { transform: scale(1, 1); }
+        }
+        @keyframes mascotBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+        @keyframes celebrateBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-9px) scale(1.06, 0.96); }
+            60% { transform: translateY(-3px) scale(0.97, 1.04); }
+        }
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translate(0, 6px) scale(0.5); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--tx, 0px), -34px) scale(1.15); }
+        }
+        @keyframes petalFall {
+            0% { opacity: 0; transform: translateY(-20px) translateX(0px) rotate(0deg) scale(0.6); }
+            12% { opacity: 1; }
+            80% { opacity: 0.95; }
+            100% { opacity: 0; transform: translateY(72vh) translateX(var(--drift, 24px)) rotate(320deg) scale(1.05); }
+        }
+        @keyframes radialBurst {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+            45% { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -60px))) scale(1.15) rotate(var(--br, 45deg)); }
+        }
+        @keyframes toastPopBounce {
+            0% { opacity: 0; transform: translate(-50%, 14px) scale(0.75); }
+            20% { opacity: 1; transform: translate(-50%, -4px) scale(1.06); }
+            32% { transform: translate(-50%, 0px) scale(1); }
+            82% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -14px) scale(0.92); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes spin360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .animate-float-soft { animation: floatSoft 3.2s ease-in-out infinite; }
+        .animate-jelly-boing { animation: jellyBoing 0.56s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .animate-mascot-blink { transform-box: fill-box; transform-origin: center; animation: mascotBlink 4.6s ease-in-out infinite; }
+        .animate-celebrate-bounce { animation: celebrateBounce 0.85s ease-in-out infinite; }
+        .animate-pop-in { animation: popIn 0.24s ease-out both; }
+        .is-spinning { animation: spin360 0.85s linear infinite; }
+
+        /* Shell */
+        .app-shell {
+            width: 100%;
+            max-width: 448px;
+            margin: 0 auto;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .cute-card {
+            background: var(--bg-card);
+            border: 1.5px solid #F7E6ED;
+            box-shadow: 0 8px 24px -10px rgba(255, 133, 161, 0.18), 0 2px 6px -2px rgba(61, 51, 64, 0.04);
+        }
+
+        /* Sticky Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 253, 249, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1.5px solid #F7E6ED;
+            padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .btn-back-water {
+            width: 32px;
+            height: 32px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1.5px solid #F3DCE6;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .header-titles {
+            min-width: 0;
+            line-height: 1.2;
+        }
+        .header-titles h1 {
+            font-size: 14.5px;
+            font-weight: 900;
+            color: var(--ink-main);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .ver-pill {
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #FF85A1, #F45B84);
+            color: #fff;
+        }
+        .header-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--pink-primary);
+            white-space: nowrap;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .streak-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #FFFBEB;
+            border: 1.5px solid #FDE68A;
+            color: #D97706;
+            font-size: 12px;
+            font-weight: 900;
+        }
+        .icon-circle-btn {
+            position: relative;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1.5px solid #F3DCE6;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+        }
+        .icon-circle-btn:active { transform: scale(0.92); }
+        .icon-circle-btn.has-update::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--pink-deep);
+            border: 2px solid #fff;
+        }
+
+        /* Update Banner (Cute Pink from Trường) */
+        .update-banner {
+            display: none;
+            margin: 12px 14px 0;
+            padding: 12px 14px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #FFF0F6, #FFF6FA 60%, #F0F9FF);
+            border: 1.5px solid var(--border-pink);
+            box-shadow: 0 6px 18px -8px rgba(244, 91, 132, 0.28);
+        }
+        .update-banner.active { display: block; animation: popIn 0.25s ease-out; }
+        .update-banner-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .update-banner-btn {
+            width: 100%;
+            margin-top: 9px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #FF85A1, #F45B84);
+            color: #fff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 12px 14px 104px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Compact Mascot & Goal Strip */
+        .mascot-strip {
+            border-radius: 24px;
+            padding: 12px 14px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF8FA 60%, #FFF0F5 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mascot-strip-top {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .mascot-trigger {
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .wardrobe-mini-btn {
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid #F5DCE6;
+            color: var(--pink-deep);
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .strip-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .strip-greeting {
+            font-size: 14.5px;
+            font-weight: 900;
+            color: var(--ink-main);
+            line-height: 1.25;
+        }
+        .strip-sub {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+        .goal-bar-wrap {
+            margin-top: 7px;
+        }
+        .goal-bar-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--ink-muted);
+            margin-bottom: 4px;
+        }
+        .goal-bar-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #FFEAF0;
+            overflow: hidden;
+        }
+        .goal-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #FF9BB3, #FF6B93);
+            transition: width 0.45s ease;
+        }
+        .pat-bubble {
+            display: none;
+            padding: 8px 12px;
+            border-radius: 16px;
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-pink);
+            font-size: 12px;
+            font-weight: 800;
+            color: #E14B75;
+            line-height: 1.4;
+        }
+        .pat-bubble.show { display: block; animation: popIn 0.2s ease-out; }
+
+        /* Filters & Scope Pills */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .topic-select {
+            flex: 1;
+            min-width: 170px;
+            padding: 8px 12px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            color: var(--ink-main);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 800;
+            outline: none;
+            cursor: pointer;
+        }
+        .topic-select:focus { border-color: var(--pink-primary); }
+
+        .scope-pills {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .scope-pills::-webkit-scrollbar { display: none; }
+        .scope-pill {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            color: var(--ink-muted);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .scope-pill.active[data-scope="learning"] {
+            background: #FFFBEB;
+            border-color: #F59E0B;
+            color: #B45309;
+        }
+        .scope-pill.active[data-scope="due"] {
+            background: var(--pink-tint);
+            border-color: var(--pink-primary);
+            color: var(--pink-deep);
+        }
+        .scope-pill.active[data-scope="all"] {
+            background: var(--drop-soft);
+            border-color: var(--drop-blue);
+            color: #0369A1;
+        }
+        .scope-pill.active[data-scope="mastered"] {
+            background: var(--mint-soft);
+            border-color: #34D399;
+            color: var(--mint-deep);
+        }
+
+        /* Walk Mode Banner */
+        .walk-banner {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #38BDF8, #0EA5E9);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.45);
+        }
+        .walk-banner.active { display: flex; }
+
+        /* Flashcard (Cute Pastel Card) */
+        .fc-card {
+            border-radius: 28px;
+            padding: 18px 18px 16px;
+            min-height: 295px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.16s ease;
+        }
+        .fc-card:active { transform: scale(0.992); }
+        .fc-top-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .fc-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--pink-tint);
+            color: var(--pink-deep);
+        }
+        .fc-badge-blue {
+            background: var(--drop-soft);
+            color: #0284C7;
+        }
+        .fc-progress {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--ink-muted);
+        }
+
+        .fc-body {
+            text-align: center;
+            padding: 16px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .fc-word {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--ink-main);
+            line-height: 1.2;
+            word-break: break-word;
+        }
+        .fc-pos-ipa {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .fc-pos {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #F3E8FF;
+            color: #7E22CE;
+        }
+        .fc-ipa {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0284C7;
+        }
+
+        .fc-audio-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .btn-audio-main {
+            width: 50px;
+            height: 50px;
+            border-radius: 18px;
+            border: none;
+            background: linear-gradient(135deg, #FF85A1, #F45B84);
+            color: #fff;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 18px -5px rgba(244, 91, 132, 0.45);
+        }
+        .btn-audio-sub {
+            width: 42px;
+            height: 42px;
+            border-radius: 15px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFF7FA;
+            color: var(--pink-deep);
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn-audio-mic {
+            padding: 0 14px;
+            height: 42px;
+            border-radius: 15px;
+            border: 1.5px solid #BAE6FD;
+            background: #F0F9FF;
+            color: #0284C7;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .btn-audio-mic.recording {
+            background: #FFE4E6;
+            border-color: #FB7185;
+            color: #E11D48;
+            animation: celebrateBounce 0.9s infinite;
+        }
+
+        .spoken-feedback {
+            display: none;
+            margin-top: 4px;
+            padding: 7px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 800;
+            width: 100%;
+            text-align: center;
+        }
+        .spoken-feedback.pass { display: block; background: var(--mint-soft); color: var(--mint-deep); }
+        .spoken-feedback.retry { display: block; background: #FFF0F5; color: #D8436E; }
+
+        /* Back Answer Reveal */
+        .fc-answer {
+            display: none;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1.5px dashed #F5DCE6;
+            width: 100%;
+            text-align: left;
+            animation: popIn 0.2s ease-out;
+        }
+        .fc-answer.open { display: block; }
+        .fc-meaning {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--ink-main);
+            text-align: center;
+            line-height: 1.35;
+        }
+        .fc-colloc-box {
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: 16px;
+            background: #F0F9FF;
+            border: 1px solid #BAE6FD;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0369A1;
+            line-height: 1.45;
+        }
+        .fc-example-box {
+            margin-top: 8px;
+            padding: 9px 12px;
+            border-radius: 16px;
+            background: #FFF7FA;
+            border: 1px solid #F7DCE6;
+            font-size: 12px;
+            font-weight: 700;
+            color: #5C4E60;
+            line-height: 1.45;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .fc-tap-hint {
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #B4A2B8;
+            margin-top: 4px;
+        }
+
+        /* SRS 4-Button Rating Bar */
+        .srs-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+        .srs-btn {
+            border-radius: 18px;
+            padding: 9px 4px;
+            border: 1.5px solid transparent;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: transform 0.12s ease;
+        }
+        .srs-btn:active { transform: scale(0.95); }
+        .srs-btn strong { font-size: 12.5px; font-weight: 900; }
+        .srs-btn span { font-size: 10px; font-weight: 700; opacity: 0.85; }
+        .srs-again { background: #FFF1F2; border-color: #FECDD3; color: #E11D48; }
+        .srs-hard { background: #FFFBEB; border-color: #FDE68A; color: #D97706; }
+        .srs-good { background: #ECFDF5; border-color: #A7F3D0; color: #059669; }
+        .srs-easy { background: #F0F9FF; border-color: #BAE6FD; color: #0284C7; }
+
+        /* Utility Actions Row */
+        .util-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+        }
+        .util-btn {
+            flex: 1;
+            padding: 9px 8px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            color: var(--ink-main);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .util-btn.active {
+            background: #E0F2FE;
+            border-color: #38BDF8;
+            color: #0284C7;
+        }
+
+        /* Topics Deck List */
+        .topic-card {
+            border-radius: 24px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .topic-card-top {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .topic-emoji {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            background: #FFF3F7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+        .topic-meta { flex: 1; min-width: 0; }
+        .topic-meta h3 {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--ink-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .topic-meta p {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--ink-muted);
+        }
+        .topic-prog-track {
+            height: 7px;
+            border-radius: 999px;
+            background: #FFF0F5;
+            overflow: hidden;
+        }
+        .topic-prog-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #FF9BB3, #FF6B93);
+        }
+        .topic-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-pink-soft {
+            padding: 9px 10px;
+            border-radius: 15px;
+            border: none;
+            background: var(--pink-tint);
+            color: var(--pink-deep);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-blue-soft {
+            padding: 9px 10px;
+            border-radius: 15px;
+            border: none;
+            background: var(--drop-soft);
+            color: #0284C7;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* Quiz & Mini Lesson */
+        .quiz-opt-btn {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 18px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            color: var(--ink-main);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+        .quiz-opt-btn.correct { background: #ECFDF5; border-color: #10B981; color: #047857; }
+        .quiz-opt-btn.wrong { background: #FFF1F2; border-color: #FB7185; color: #BE123C; }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .match-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .match-item {
+            padding: 11px 10px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--ink-main);
+            cursor: pointer;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .match-item.selected { background: var(--pink-tint); border-color: var(--pink-primary); color: var(--pink-deep); }
+        .match-item.matched { background: #ECFDF5; border-color: #34D399; color: #059669; opacity: 0.6; pointer-events: none; }
+
+        /* Notebook / Search List */
+        .search-box {
+            position: relative;
+        }
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: 16px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 11px 14px 11px 38px;
+            border-radius: 18px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink-main);
+            outline: none;
+        }
+        .search-input:focus { border-color: var(--pink-primary); }
+
+        .word-row {
+            border-radius: 20px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .word-row-main { flex: 1; min-width: 0; }
+        .word-row-title {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .word-row-title strong { font-size: 15px; font-weight: 900; color: var(--ink-main); }
+        .word-row-title .pos { font-size: 11px; font-weight: 800; color: #7E22CE; }
+        .word-row-title .ipa { font-size: 11.5px; font-weight: 700; color: #0284C7; }
+        .word-row-meaning { font-size: 12.5px; font-weight: 700; color: #5C4E60; margin-top: 2px; }
+        .word-row-colloc { font-size: 11px; font-weight: 700; color: #0369A1; margin-top: 3px; }
+        .word-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .row-mini-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFF9FB;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .row-mini-btn.active-pink { background: var(--pink-tint); border-color: var(--pink-primary); color: var(--pink-deep); }
+        .row-mini-btn.active-green { background: var(--mint-soft); border-color: #34D399; color: var(--mint-deep); }
+
+        /* Floating Bottom Navigation (LuyenAnhTrung exact style) */
+        .bottom-nav-wrap {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 448px;
+            z-index: 40;
+            padding: 8px 12px max(env(safe-area-inset-bottom, 0px), 12px);
+            background: linear-gradient(to top, #FFFDF9 72%, rgba(255, 253, 249, 0));
+        }
+        .bottom-nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid #F7E0E9;
+            border-radius: 26px;
+            padding: 6px;
+            box-shadow: 0 10px 30px -8px rgba(244, 91, 132, 0.24);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        .nav-tab {
+            border: none;
+            background: transparent;
+            border-radius: 20px;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: #9B8DA0;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nav-tab i { font-size: 19px; line-height: 1; }
+        .nav-tab.active {
+            background: var(--pink-tint);
+            color: var(--pink-deep);
+            font-weight: 900;
+        }
+
+        /* Floating Mascot Buddy */
+        .floating-buddy {
+            position: fixed;
+            bottom: 88px;
+            right: 12px;
+            z-index: 35;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .floating-buddy.left { right: auto; left: 12px; flex-direction: row-reverse; }
+        .buddy-bubble {
+            pointer-events: auto;
+            max-width: 215px;
+            padding: 9px 12px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #F5D6E3;
+            box-shadow: 0 8px 20px -6px rgba(61, 51, 64, 0.16);
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #4B3F50;
+            line-height: 1.4;
+            display: none;
+        }
+        .buddy-bubble.show { display: block; animation: popIn 0.2s ease-out; }
+        .buddy-bubble.celebrate { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+        .buddy-bubble.encourage { background: #FFF2F6; border-color: #FF9BB3; color: #D8436E; }
+        .buddy-btn {
+            pointer-events: auto;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #FAD4E2;
+            box-shadow: 0 8px 22px -6px rgba(244, 91, 132, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .buddy-mini-btn {
+            pointer-events: auto;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #FACBDD;
+            box-shadow: 0 4px 12px rgba(244, 91, 132, 0.25);
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        /* Celebration Overlay */
+        .celebration-layer {
+            position: fixed;
+            inset: 0;
+            margin: 0 auto;
+            max-width: 448px;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+        .celeb-toast {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px 6px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid var(--pink-primary);
+            box-shadow: 0 10px 28px -6px rgba(244, 91, 132, 0.42);
+            white-space: nowrap;
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #E14B75;
+            animation: toastPopBounce 1.25s ease-out forwards;
+        }
+
+        /* Modal Sheet */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: rgba(61, 51, 64, 0.36);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-sheet {
+            width: 100%;
+            max-width: 448px;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: #FFFDF9;
+            border-radius: 28px 28px 0 0;
+            border: 1.5px solid #F7E6ED;
+            padding: 18px 18px max(env(safe-area-inset-bottom, 0px), 22px);
+            box-shadow: 0 -10px 35px rgba(61, 51, 64, 0.16);
+            animation: popIn 0.22s ease-out;
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .modal-head h2 { font-size: 16px; font-weight: 900; color: var(--ink-main); }
+        .form-label { display: block; font-size: 12px; font-weight: 800; color: var(--ink-muted); margin-bottom: 4px; }
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink-main);
+            outline: none;
+            margin-bottom: 10px;
+        }
+        .form-input:focus { border-color: var(--pink-primary); }
+        .btn-primary-pink {
+            width: 100%;
+            padding: 12px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #FF85A1, #F45B84);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 18px -6px rgba(244, 91, 132, 0.42);
+        }
+
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .wardrobe-item {
+            padding: 12px;
+            border-radius: 18px;
+            border: 1.5px solid var(--border-soft);
+            background: #FFFFFF;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .wardrobe-item.active {
+            background: var(--pink-tint);
+            border-color: var(--pink-primary);
+            box-shadow: 0 0 0 3px rgba(255, 133, 161, 0.2);
+        }
+        .wardrobe-item:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* Simple Toast */
+        .mini-toast {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            background: var(--ink-main);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.22s ease;
+            z-index: 80;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .mini-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .view-pane { display: none; flex-direction: column; gap: 12px; }
+        .view-pane.active { display: flex; animation: popIn 0.2s ease-out; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sticky Cute Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <a href="/water" class="btn-back-water" title="Về S-Note (Water)">
+                    <i class="ri-arrow-left-s-line"></i>
+                </a>
+                <div id="header-mascot-slot" style="width:36px;height:36px;flex-shrink:0;"></div>
+                <div class="header-titles">
+                    <h1>Bạn Thủy Học Tiếng <span class="ver-pill">v4.11.3</span></h1>
+                    <div class="header-sub" id="header-sub-text">IELTS 6.5 • 1.000 từ cốt lõi 💧</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="streak-pill" title="Chuỗi ngày học liên tiếp">
+                    🔥 <span id="streak-count">1</span>
+                </div>
+                <button type="button" class="icon-circle-btn" id="btn-sync-cloud" onclick="syncWaterCloud()" title="Đồng bộ Cloud & kiểm tra bản mới">
+                    <i class="ri-refresh-line" id="sync-icon"></i>
+                </button>
+                <button type="button" class="icon-circle-btn" onclick="openWardrobeModal()" title="Tủ đồ của Bé Giọt Nước">
+                    🎀
+                </button>
+            </div>
+        </header>
+
+        <!-- Cute Live Update Banner from Trường -->
+        <div class="update-banner" id="update-banner">
+            <div class="update-banner-row">
+                <div id="update-mascot-slot" style="width:36px;height:36px;flex-shrink:0;"></div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:12.5px;font-weight:900;color:#E14B75;" id="update-banner-title">Trường vừa cập nhật bản mới cho Thủy nè! 💖</div>
+                    <div style="font-size:11px;font-weight:700;color:var(--ink-muted);" id="update-banner-sub">Nhấn cập nhật để nhận tính năng mới nhé!</div>
+                </div>
+                <button type="button" onclick="document.getElementById('update-banner').classList.remove('active')" style="border:none;background:none;color:#B8A4B0;font-size:18px;cursor:pointer;">&times;</button>
+            </div>
+            <button type="button" class="update-banner-btn" id="btn-apply-update" onclick="applyWaterUpdate()">
+                <i class="ri-refresh-line"></i> Cập nhật ngay ✨
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- TAB 1: ÔN THẺ (FLASHCARD + SRS + ĐI ĐƯỜNG) -->
+            <section class="view-pane active" id="pane-study">
+                <!-- Streamlined Mascot & Daily Goal Strip -->
+                <div class="cute-card mascot-strip">
+                    <div class="mascot-strip-top">
+                        <div class="mascot-trigger" onclick="patMascot()" title="Chạm vào Bé Giọt Nước!">
+                            <div id="main-mascot-slot" style="width:62px;height:62px;"></div>
+                        </div>
+                        <div class="strip-info">
+                            <div class="strip-greeting" id="greeting-title">Chào Thủy nha! 🌷</div>
+                            <div class="strip-sub" id="greeting-sub">Chạm vào Bé Giọt Nước để nhận lời cổ vũ nhé 💧</div>
+                            <div class="goal-bar-wrap">
+                                <div class="goal-bar-head">
+                                    <span>Mục tiêu hôm nay</span>
+                                    <span style="color:var(--pink-deep);" id="goal-progress-text">0 / 20 từ</span>
+                                </div>
+                                <div class="goal-bar-track">
+                                    <div class="goal-bar-fill" id="goal-progress-fill" style="width:0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pat-bubble" id="pat-bubble"></div>
+                </div>
+
+                <!-- Topic & Scope Filter -->
+                <div class="filter-row">
+                    <select class="topic-select" id="study-topic-select" onchange="onTopicSelectChange(this.value)">
+                        <option value="all">🎯 Tất cả 20 chủ đề IELTS 6.5 (1.000 từ)</option>
+                    </select>
+                    <button type="button" class="btn-pink-soft" style="padding:8px 11px;" onclick="startQuick10Session()" title="Chọn nhanh 10 từ chưa nhớ">
+                        ⚡ 10 từ
+                    </button>
+                </div>
+
+                <div class="scope-pills" id="study-scope-pills">
+                    <button type="button" class="scope-pill active" data-scope="learning" onclick="setStudyScope('learning')">🔄 Chưa nhớ (<span id="cnt-learning">0</span>)</button>
+                    <button type="button" class="scope-pill" data-scope="due" onclick="setStudyScope('due')">⏰ Đến hạn (<span id="cnt-due">0</span>)</button>
+                    <button type="button" class="scope-pill" data-scope="all" onclick="setStudyScope('all')">📚 Full (<span id="cnt-all">0</span>)</button>
+                    <button type="button" class="scope-pill" data-scope="mastered" onclick="setStudyScope('mastered')">✅ Đã nhớ (<span id="cnt-mastered">0</span>)</button>
+                </div>
+
+                <!-- Walk Mode Banner -->
+                <div class="walk-banner" id="walk-banner">
+                    <i class="ri-walk-line" style="font-size:18px;"></i>
+                    <span style="flex:1;">Chế độ Đi Đường đang bật: Tự đọc & chuyển thẻ...</span>
+                    <button type="button" onclick="stopWalkMode()" style="border:none;background:none;color:#fff;font-size:18px;cursor:pointer;">&times;</button>
+                </div>
+
+                <!-- Flashcard -->
+                <div class="cute-card fc-card" id="flashcard-box" onclick="toggleCardFlip()">
+                    <div class="fc-top-meta">
+                        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                            <span class="fc-badge" id="fc-topic-badge">🎓 Education</span>
+                            <span class="fc-badge fc-badge-blue" id="fc-status-badge">🔄 Chưa nhớ</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span class="fc-progress" id="fc-progress">0 / 0</span>
+                            <button type="button" class="row-mini-btn" id="fc-bookmark-btn" style="width:28px;height:28px;font-size:13px;" onclick="event.stopPropagation(); toggleCurrentBookmark()" title="Lưu vào Sổ từ">
+                                <i class="ri-bookmark-line"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="fc-body">
+                        <div class="fc-word" id="fc-word">Đang tải 1.000 từ...</div>
+                        <div class="fc-pos-ipa">
+                            <span class="fc-pos" id="fc-pos" style="display:none;"></span>
+                            <span class="fc-ipa" id="fc-ipa" style="display:none;"></span>
+                        </div>
+
+                        <div class="fc-audio-row" onclick="event.stopPropagation()">
+                            <button type="button" class="btn-audio-sub" onclick="playCurrentWord(0.7)" title="Nghe chậm 0.7x">🐢</button>
+                            <button type="button" class="btn-audio-main" onclick="playCurrentWord(1.0)" title="Nghe phát âm chuẩn">
+                                <i class="ri-volume-up-fill"></i>
+                            </button>
+                            <button type="button" class="btn-audio-mic" id="fc-mic-btn" onclick="toggleFlashcardSpeakCheck()" title="Đọc to để chấm phát âm 0 giây">
+                                <i class="ri-mic-line"></i> Đọc to
+                            </button>
+                        </div>
+
+                        <div class="spoken-feedback" id="fc-spoken-feedback"></div>
+
+                        <div class="fc-answer" id="fc-answer">
+                            <div class="fc-meaning" id="fc-meaning"></div>
+                            <div class="fc-colloc-box" id="fc-colloc-box" style="display:none;">
+                                💡 <strong>Collocations:</strong> <span id="fc-colloc-text"></span>
+                            </div>
+                            <div class="fc-example-box" id="fc-example-box" style="display:none;" onclick="event.stopPropagation(); playCurrentExample()">
+                                <span id="fc-example-text"></span>
+                                <i class="ri-volume-up-line" style="color:var(--pink-deep);font-size:16px;flex-shrink:0;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fc-tap-hint" id="fc-tap-hint">Chạm vào thẻ để xem nghĩa & collocations 👇</div>
+                </div>
+
+                <!-- SRS 4-Level Rating Buttons -->
+                <div class="srs-bar" id="srs-rating-bar">
+                    <button type="button" class="srs-btn srs-again" onclick="rateCurrentCard('again')">
+                        <strong>Quên</strong><span id="srs-lbl-again">10 phút</span>
+                    </button>
+                    <button type="button" class="srs-btn srs-hard" onclick="rateCurrentCard('hard')">
+                        <strong>Khó</strong><span id="srs-lbl-hard">12 giờ</span>
+                    </button>
+                    <button type="button" class="srs-btn srs-good" onclick="rateCurrentCard('good')">
+                        <strong>Tốt</strong><span id="srs-lbl-good">1 ngày</span>
+                    </button>
+                    <button type="button" class="srs-btn srs-easy" onclick="rateCurrentCard('easy')">
+                        <strong>Dễ</strong><span id="srs-lbl-easy">3 ngày</span>
+                    </button>
+                </div>
+
+                <!-- Utility Bar: Prev / Walk Mode / Shuffle / Next -->
+                <div class="util-row">
+                    <button type="button" class="util-btn" onclick="prevCard()"><i class="ri-arrow-left-s-line"></i> Trước</button>
+                    <button type="button" class="util-btn" id="btn-walk-mode" onclick="toggleWalkMode()"><i class="ri-walk-line"></i> Đi đường</button>
+                    <button type="button" class="util-btn" onclick="shuffleActiveDeck()"><i class="ri-shuffle-line"></i> Xáo</button>
+                    <button type="button" class="util-btn" onclick="nextCard()">Sau <i class="ri-arrow-right-s-line"></i></button>
+                </div>
+            </section>
+
+            <!-- TAB 2: 20 CHỦ ĐỀ IELTS 6.5 & BÀI HỌC NGẮN 5 TỪ -->
+            <section class="view-pane" id="pane-topics">
+                <div id="topics-list-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+                <div id="mini-lesson-container" style="display:none;"></div>
+            </section>
+
+            <!-- TAB 3: QUIZ 4 ĐÁP ÁN PHẢN XẠ -->
+            <section class="view-pane" id="pane-quiz">
+                <div class="cute-card" style="border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span class="fc-badge" id="quiz-topic-label">🎯 IELTS 6.5 Quiz</span>
+                        <span style="font-size:12px;font-weight:900;color:#D97706;">🔥 Chuỗi đúng: <span id="quiz-streak-num">0</span></span>
+                    </div>
+                    <div style="text-align:center;padding:8px 0;">
+                        <div style="font-size:26px;font-weight:900;color:var(--ink-main);" id="quiz-word">...</div>
+                        <div style="font-size:13px;font-weight:700;color:#0284C7;margin-top:3px;" id="quiz-ipa"></div>
+                        <div style="margin-top:10px;display:flex;justify-content:center;gap:8px;">
+                            <button type="button" class="btn-audio-sub" onclick="playQuizAudio(0.7)" title="Nghe chậm">🐢</button>
+                            <button type="button" class="btn-audio-main" style="width:44px;height:44px;font-size:19px;" onclick="playQuizAudio(1.0)" title="Nghe phát âm"><i class="ri-volume-up-fill"></i></button>
+                        </div>
+                    </div>
+                    <div id="quiz-options" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SỔ TỪ & TRA NHANH 1.000 TỪ -->
+            <section class="view-pane" id="pane-notebook">
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <div class="search-box" style="flex:1;">
+                        <i class="ri-search-line"></i>
+                        <input type="text" class="search-input" id="notebook-search" placeholder="Tìm nhanh trong 1.000 từ IELTS (từ, nghĩa, collocation)..." oninput="debouncedNotebookSearch()">
+                    </div>
+                    <button type="button" class="btn-pink-soft" style="padding:10px 12px;" onclick="openAddModal()" title="Thêm từ mới">
+                        <i class="ri-add-line"></i> Thêm
+                    </button>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                    <div class="scope-pills" id="nb-filter-pills" style="flex:1;">
+                        <button type="button" class="scope-pill active" data-scope="all" onclick="setNotebookFilter('all', this)">Tất cả</button>
+                        <button type="button" class="scope-pill" data-scope="due" onclick="setNotebookFilter('saved', this)">🔖 Đã lưu</button>
+                        <button type="button" class="scope-pill" data-scope="learning" onclick="setNotebookFilter('learning', this)">🔄 Chưa nhớ</button>
+                        <button type="button" class="scope-pill" data-scope="mastered" onclick="setNotebookFilter('mastered', this)">✅ Đã nhớ</button>
+                        <button type="button" class="scope-pill" data-scope="all" onclick="setNotebookFilter('custom', this)">✨ Tự thêm</button>
+                    </div>
+                    <button type="button" class="wardrobe-mini-btn" style="padding:5px 10px;font-size:11px;" onclick="openImportModal()">📥 Quizlet</button>
+                </div>
+
+                <div style="font-size:11.5px;font-weight:800;color:var(--ink-muted);padding:0 4px;" id="nb-count-label">Hiển thị 0 từ</div>
+                <div id="notebook-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </section>
+        </main>
+
+        <!-- Floating Bé Giọt Nước Companion -->
+        <div class="floating-buddy" id="floating-buddy">
+            <div class="buddy-bubble" id="buddy-bubble"></div>
+            <button type="button" class="buddy-btn animate-float-soft" id="buddy-btn" onclick="tapFloatingBuddy()" title="Bé Giọt Nước đồng hành">
+                <div id="buddy-mascot-slot" style="width:44px;height:44px;"></div>
+            </button>
+        </div>
+
+        <!-- Floating 4-Tab Bottom Navigation -->
+        <nav class="bottom-nav-wrap" aria-label="Điều hướng chính">
+            <div class="bottom-nav">
+                <button type="button" class="nav-tab active" id="nav-study" onclick="switchTab('study')">
+                    <i class="ri-book-open-line"></i><span>Ôn thẻ</span>
+                </button>
+                <button type="button" class="nav-tab" id="nav-topics" onclick="switchTab('topics')">
+                    <i class="ri-compass-3-line"></i><span>Chủ đề</span>
+                </button>
+                <button type="button" class="nav-tab" id="nav-quiz" onclick="switchTab('quiz')">
+                    <i class="ri-sparkling-line"></i><span>Quiz</span>
+                </button>
+                <button type="button" class="nav-tab" id="nav-notebook" onclick="switchTab('notebook')">
+                    <i class="ri-bookmark-3-line"></i><span>Sổ từ</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Celebration Layer -->
+    <div class="celebration-layer" id="celebration-layer"></div>
+
+    <!-- Simple Toast -->
+    <div class="mini-toast" id="mini-toast"></div>
+
+    <!-- Modal: Tủ đồ của Bé Giọt Nước -->
+    <div class="modal-overlay" id="wardrobe-modal" onclick="if(event.target===this) closeWardrobeModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div>
+                    <h2>🎀 Tủ đồ của Bé Giọt Nước</h2>
+                    <div style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">Học thêm từ & giữ Streak để mở khóa phụ kiện xinh!</div>
+                </div>
+                <button type="button" class="icon-circle-btn" onclick="closeWardrobeModal()">&times;</button>
+            </div>
+            <div style="display:flex;justify-content:center;padding:6px 0;">
+                <div id="wardrobe-preview-slot" style="width:92px;height:92px;"></div>
+            </div>
+            <div class="wardrobe-grid" id="wardrobe-grid"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Thêm từ mới -->
+    <div class="modal-overlay" id="add-word-modal" onclick="if(event.target===this) closeAddModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <h2>✨ Thêm từ vựng mới cho Thủy</h2>
+                <button type="button" class="icon-circle-btn" onclick="closeAddModal()">&times;</button>
+            </div>
+            <label class="form-label">Từ tiếng Anh (*)</label>
+            <input type="text" class="form-input" id="add-word" placeholder="Ví dụ: articulate, resilient...">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                    <label class="form-label">Từ loại</label>
+                    <input type="text" class="form-input" id="add-pos" placeholder="n / v / adj...">
+                </div>
+                <div>
+                    <label class="form-label">Phiên âm IPA</label>
+                    <input type="text" class="form-input" id="add-ipa" placeholder="/ɑːˈtɪkjələt/">
+                </div>
+            </div>
+            <label class="form-label">Nghĩa tiếng Việt (*)</label>
+            <input type="text" class="form-input" id="add-meaning" placeholder="diễn đạt rõ ràng, mạch lạc...">
+            <label class="form-label">Collocations / Ghi chú</label>
+            <input type="text" class="form-input" id="add-colloc" placeholder="articulate an idea clearly...">
+            <label class="form-label">Câu ví dụ</label>
+            <input type="text" class="form-input" id="add-example" placeholder="She can articulate her views fluently.">
+            <button type="button" class="btn-primary-pink" onclick="submitNewWord()">💖 Lưu vào kho từ của Thủy</button>
+        </div>
+    </div>
+
+    <!-- Modal: Nhập hàng loạt Quizlet -->
+    <div class="modal-overlay" id="import-modal" onclick="if(event.target===this) closeImportModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <h2>📥 Nhập hàng loạt kiểu Quizlet</h2>
+                <button type="button" class="icon-circle-btn" onclick="closeImportModal()">&times;</button>
+            </div>
+            <label class="form-label">Dán mỗi dòng 1 từ (dạng: Từ - Nghĩa | Collocations):</label>
+            <textarea class="form-input" id="import-raw-text" rows="6" placeholder="curriculum (n) - chương trình giảng dạy | national curriculum&#10;sustainable (adj) - bền vững | sustainable development"></textarea>
+            <button type="button" class="btn-primary-pink" onclick="submitBulkImport()">✨ Nhập vào Kho từ của Thủy</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // BẠN THỦY HỌC TIẾNG 💧 — IELTS 6.5 (1.000 TỪ + SRS + BE GIOT NUOC)
+        // ============================================================
+        const APP_VERSION = '4.11.3';
+        const VOCAB_USER = 'water';
+        const PROGRESS_KEY = 'thuy_ielts1000_progress_v1';
+        const CUSTOM_KEY = 'schooldb_water_vocab_items';
+        const SETTINGS_KEY = 'thuy_vocab_settings_v1';
+        const STATS_KEY = 'thuy_vocab_daily_stats_v1';
+        const TTS_DISK_CACHE = 'school-tts-cache-v1';
+
+        // --- STATE ---
+        let topicsMeta = [];
+        let baseIeltsWords = [];
+        let customWords = [];
+        let progressMap = {}; // id -> { status, saved, srs: { interval, easeFactor, repetitions, nextReviewAt, lastReviewedAt }, updatedAt }
+        let allWords = [];
+        let activeDeck = [];
+        let currentIndex = 0;
+        let cardFlipped = false;
+        let currentTab = 'study';
+        let selectedTopic = 'all';
+        let studyScope = 'learning'; // learning | due | all | mastered
+        let quickSessionIds = null;
+        let notebookFilter = 'all';
+        let walkModeActive = false;
+        let walkTimer = null;
+        let currentQuizItem = null;
+        let quizStreak = 0;
+        let quizLocked = false;
+        let activeMiniLesson = null;
+
+        let userSettings = {
+            accessory: 'bow',
+            dailyGoal: 20,
+            streak: 1,
+            lastStudyDate: '',
+            buddySide: 'right',
+            buddyMinimized: false
+        };
+        let dailyStats = { date: todayStr(), reviewed: 0 };
+
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // --- FIREBASE INIT (ISOLATED FOR WATER) ---
+        let db = null;
+        if (typeof window.USE_FIREBASE !== 'undefined' && window.USE_FIREBASE && window.firebaseConfig) {
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(window.firebaseConfig);
+                db = firebase.firestore();
+                db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+            } catch (e) { console.warn('Firebase init err:', e); }
+        }
+
+        // --- CUTE SOUND EFFECTS (FROM LUYENANHTRUNG) ---
+        let fxAudioCtx = null;
+        function playCuteSound(kind) {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!fxAudioCtx) fxAudioCtx = new AC();
+                if (fxAudioCtx.state === 'suspended') fxAudioCtx.resume();
+                const now = fxAudioCtx.currentTime;
+
+                const tone = (freq, start, dur, type = 'sine', gainVal = 0.08, endFreq = null) => {
+                    const osc = fxAudioCtx.createOscillator();
+                    const g = fxAudioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now + start);
+                    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+                    g.gain.setValueAtTime(0.001, now + start);
+                    g.gain.linearRampToValueAtTime(gainVal, now + start + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+                    osc.connect(g);
+                    g.connect(fxAudioCtx.destination);
+                    osc.start(now + start);
+                    osc.stop(now + start + dur + 0.02);
+                };
+
+                if (kind === 'waterdrop') {
+                    tone(520, 0, 0.13, 'sine', 0.08, 980);
+                } else if (kind === 'success') {
+                    tone(523.25, 0, 0.14, 'triangle', 0.09);
+                    tone(659.25, 0.08, 0.16, 'triangle', 0.09);
+                    tone(783.99, 0.16, 0.24, 'triangle', 0.1);
+                } else if (kind === 'pop') {
+                    tone(420, 0, 0.08, 'sine', 0.07, 640);
+                } else if (kind === 'retry') {
+                    tone(320, 0, 0.14, 'sine', 0.06, 250);
+                }
+            } catch (e) {}
+        }
+
+        // --- DROPLET MASCOT SVG RENDERER (100% FROM LUYENANHTRUNG) ---
+        const PAT_MESSAGES = [
+            'Hihi, Thủy vỗ đầu êm quá đi! Hôm nay học IELTS thật vui nhé 💧💖',
+            'Bí mật nè: Trường làm app này chỉ để thấy Thủy cười mỗi ngày đó 🌸',
+            'Mỗi ngày 10–20 từ thôi cũng siêu giỏi rồi, Bé Giọt Nước tự hào về Thủy! ✨',
+            'Trường nhắn là Thủy học xong nhớ uống đủ nước và ngủ sớm nha 🫧',
+            'Chạm nữa đi, Bé Giọt Nước thích được Thủy cù lét lắm á 🎀',
+            'Thủy phát âm tiếng Anh nghe ngọt xỉu luôn, IELTS 6.5+ nằm trong tay! 🌷',
+            'Nhắn nhỏ nè: Có ai đó luôn âm thầm cổ vũ bạn Thủy học mỗi ngày đó 💌',
+            'Đừng ngại sai nhé, đọc to lên là Bé Giọt Nước thả tim liền! 💖'
+        ];
+        let patCounter = 0;
+
+        function renderDropletSvg(size = 64, mood = 'happy', accessory = null, timeAware = false) {
+            const acc = accessory || userSettings.accessory || 'bow';
+            const hour = new Date().getHours();
+            const effMood = (timeAware && hour >= 22 && mood === 'happy') ? 'sleepy' : mood;
+            const gid = `dg_${effMood}_${size}_${acc}_${Math.floor(Math.random()*9999)}`;
+            const showSun = timeAware && hour >= 5 && hour < 11;
+            const showMoon = timeAware && (hour >= 21 || hour < 5);
+            const blinkClass = (effMood === 'happy' || effMood === 'encouraging' || effMood === 'pleading') ? 'animate-mascot-blink' : '';
+
+            let eyes = `
+                <circle cx="46" cy="75" r="4.4" fill="#3D3340"/>
+                <circle cx="74" cy="75" r="4.4" fill="#3D3340"/>
+                <circle cx="44.5" cy="73.5" r="1.6" fill="#FFFFFF"/>
+                <circle cx="72.5" cy="73.5" r="1.6" fill="#FFFFFF"/>`;
+            if (effMood === 'cheering' || effMood === 'proud') {
+                eyes = `<path d="M41 75 Q46 69 51 75" stroke="#3D3340" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M69 75 Q74 69 79 75" stroke="#3D3340" stroke-width="3.2" stroke-linecap="round"/>`;
+            } else if (effMood === 'sleepy') {
+                eyes = `<path d="M41 76 Q46 80 51 76" stroke="#3D3340" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M69 76 Q74 80 79 76" stroke="#3D3340" stroke-width="2.8" stroke-linecap="round"/>`;
+            } else if (effMood === 'pleading') {
+                eyes = `<circle cx="46" cy="75" r="5.4" fill="#3D3340"/><circle cx="74" cy="75" r="5.4" fill="#3D3340"/>
+                        <circle cx="44" cy="73" r="2.2" fill="#FFFFFF"/><circle cx="72" cy="73" r="2.2" fill="#FFFFFF"/>`;
+            }
+
+            let mouth = `<path d="M53 83 Q60 90 67 83" stroke="#3D3340" stroke-width="3" stroke-linecap="round"/>`;
+            if (effMood === 'listening') mouth = `<ellipse cx="60" cy="85" rx="4.2" ry="5" fill="#F45B84"/>`;
+            else if (effMood === 'cheering') mouth = `<path d="M52 82 Q60 93 68 82 Z" fill="#F45B84" stroke="#3D3340" stroke-width="2" stroke-linejoin="round"/>`;
+            else if (effMood === 'pleading' || effMood === 'thinking') mouth = `<path d="M55 86 Q60 83 65 86" stroke="#3D3340" stroke-width="2.8" stroke-linecap="round"/>`;
+            else if (effMood === 'sleepy') mouth = `<circle cx="60" cy="86" r="2.6" fill="#F45B84" opacity="0.8"/>`;
+
+            const bunnyBack = acc === 'bunny' ? `
+                <g>
+                    <ellipse cx="45" cy="24" rx="6.5" ry="16" transform="rotate(-14 45 24)" fill="#FFFFFF" stroke="#F9C6D7" stroke-width="2"/>
+                    <ellipse cx="45" cy="25" rx="3" ry="10" transform="rotate(-14 45 25)" fill="#FFB3C6"/>
+                    <ellipse cx="75" cy="24" rx="6.5" ry="16" transform="rotate(14 75 24)" fill="#FFFFFF" stroke="#F9C6D7" stroke-width="2"/>
+                    <ellipse cx="75" cy="25" rx="3" ry="10" transform="rotate(14 75 25)" fill="#FFB3C6"/>
+                </g>` : '';
+
+            let topAcc = '';
+            if (acc === 'bow') {
+                topAcc = `<g transform="translate(72, 34) rotate(24)"><ellipse cx="-6" cy="0" rx="6" ry="4" fill="#FF85A1"/><ellipse cx="6" cy="0" rx="6" ry="4" fill="#FF85A1"/><circle cx="0" cy="0" r="3.2" fill="#FFF0F3"/></g>`;
+            } else if (acc === 'flower') {
+                topAcc = `<g transform="translate(73, 35)"><circle cx="0" cy="-5.5" r="4.2" fill="#FFB3C6"/><circle cx="5.2" cy="-1.5" r="4.2" fill="#FF85A1"/><circle cx="3.2" cy="4.6" r="4.2" fill="#FFB3C6"/><circle cx="-3.2" cy="4.6" r="4.2" fill="#FF85A1"/><circle cx="-5.2" cy="-1.5" r="4.2" fill="#FFB3C6"/><circle cx="0" cy="0" r="3.2" fill="#FEF08A"/></g>`;
+            } else if (acc === 'crown') {
+                topAcc = `<g transform="translate(60, 21)"><path d="M-12 5 L-14 -7 L-5 -1 L0 -10 L5 -1 L14 -7 L12 5 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0" cy="0" r="2.2" fill="#FF85A1"/></g>`;
+            }
+
+            const glasses = acc === 'glasses' ? `
+                <g><rect x="35" y="68" width="21" height="13" rx="6" fill="#F472B6" fill-opacity="0.82" stroke="#3D3340" stroke-width="2"/>
+                <rect x="64" y="68" width="21" height="13" rx="6" fill="#F472B6" fill-opacity="0.82" stroke="#3D3340" stroke-width="2"/>
+                <line x1="56" y1="74" x2="64" y2="74" stroke="#3D3340" stroke-width="2"/></g>` : '';
+
+            const milktea = acc === 'milktea' ? `
+                <g transform="translate(86, 80)"><rect x="4" y="-6" width="3" height="10" rx="1.5" fill="#FF85A1"/>
+                <path d="M0 3 L12 3 L10 20 Q6 22 2 20 Z" fill="#FDE6C4" stroke="#B45309" stroke-width="1.4"/>
+                <ellipse cx="6" cy="3" rx="6.2" ry="2.2" fill="#FFFFFF"/><circle cx="4" cy="17" r="1.4" fill="#451A03"/><circle cx="8" cy="17" r="1.4" fill="#451A03"/></g>` : '';
+
+            const sparkles = (effMood === 'cheering' || effMood === 'proud')
+                ? `<path d="M18 32 L20 26 L22 32 L28 34 L22 36 L20 42 L18 36 L12 34 Z" fill="#FF85A1"/><path d="M98 26 L100 21 L102 26 L107 28 L102 30 L100 35 L98 30 L93 28 Z" fill="#FBBF24"/>` : '';
+            const sunMoon = showSun
+                ? `<g transform="translate(16, 18)"><circle cx="6" cy="6" r="5" fill="#FDE047"/><circle cx="6" cy="6" r="8" fill="#FEF08A" opacity="0.45"/></g>`
+                : (showMoon ? `<g transform="translate(14, 15)"><path d="M9 2 A7 7 0 1 0 14 12 A5.2 5.2 0 1 1 9 2 Z" fill="#FDE68A"/></g>` : '');
+
+            return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="${gid}" x1="0.25" y1="0.1" x2="0.85" y2="1">
+                    <stop offset="0%" stop-color="#E0F2FE"/><stop offset="45%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#38BDF8"/>
+                </linearGradient></defs>
+                <circle cx="60" cy="68" r="44" fill="#FFE4EC" opacity="0.55"/>
+                ${sunMoon}${bunnyBack}${sparkles}
+                <path d="M60 16 C60 16 24 55 24 78 C24 98 40 110 60 110 C80 110 96 98 96 78 C96 55 60 16 60 16 Z" fill="url(#${gid})" stroke="#FFFFFF" stroke-width="2.5"/>
+                <ellipse cx="44" cy="60" rx="5.5" ry="11" transform="rotate(-22 44 60)" fill="#FFFFFF" opacity="0.72"/>
+                <circle cx="38" cy="74" r="2.5" fill="#FFFFFF" opacity="0.65"/>
+                ${topAcc}
+                <g class="${blinkClass}">${eyes}</g>
+                ${glasses}
+                <ellipse cx="37" cy="83" rx="6.2" ry="3.5" fill="#FF85A1" opacity="0.6"/>
+                <ellipse cx="83" cy="83" rx="6.2" ry="3.5" fill="#FF85A1" opacity="0.6"/>
+                ${mouth}${milktea}
+            </svg>`;
+        }
+
+        function refreshMascotSlots(mainMood = 'happy', buddyMood = 'happy') {
+            const hSlot = document.getElementById('header-mascot-slot');
+            const mSlot = document.getElementById('main-mascot-slot');
+            const bSlot = document.getElementById('buddy-mascot-slot');
+            const uSlot = document.getElementById('update-mascot-slot');
+            if (hSlot) hSlot.innerHTML = renderDropletSvg(36, 'happy', userSettings.accessory, false);
+            if (mSlot) mSlot.innerHTML = renderDropletSvg(62, mainMood, userSettings.accessory, true);
+            if (bSlot) bSlot.innerHTML = renderDropletSvg(44, buddyMood, userSettings.accessory, false);
+            if (uSlot) uSlot.innerHTML = renderDropletSvg(36, 'cheering', userSettings.accessory, false);
+        }
+
+        function patMascot() {
+            playCuteSound('waterdrop');
+            const mSlot = document.getElementById('main-mascot-slot');
+            if (mSlot) {
+                mSlot.classList.remove('animate-jelly-boing');
+                void mSlot.offsetWidth;
+                mSlot.classList.add('animate-jelly-boing');
+                mSlot.innerHTML = renderDropletSvg(62, 'cheering', userSettings.accessory, false);
+                setTimeout(() => {
+                    mSlot.innerHTML = renderDropletSvg(62, 'happy', userSettings.accessory, true);
+                }, 1300);
+            }
+            const bubble = document.getElementById('pat-bubble');
+            if (bubble) {
+                bubble.textContent = '💧 ' + PAT_MESSAGES[patCounter % PAT_MESSAGES.length];
+                patCounter++;
+                bubble.classList.add('show');
+            }
+        }
+
+        // --- FLOATING BUDDY & CELEBRATION BURST ---
+        let buddyHideTimer = null;
+        function reactBuddy(emotion, message, sticky = false) {
+            const bubble = document.getElementById('buddy-bubble');
+            const btn = document.getElementById('buddy-btn');
+            const slot = document.getElementById('buddy-mascot-slot');
+            if (!bubble || !slot) return;
+
+            clearTimeout(buddyHideTimer);
+            const mood = emotion === 'celebrate' ? 'cheering'
+                : emotion === 'encourage' ? 'pleading'
+                : emotion === 'listening' ? 'listening' : 'happy';
+            slot.innerHTML = renderDropletSvg(44, mood, userSettings.accessory, false);
+
+            bubble.className = 'buddy-bubble show ' + (emotion === 'celebrate' ? 'celebrate' : emotion === 'encourage' ? 'encourage' : '');
+            bubble.textContent = message;
+
+            if (btn) {
+                btn.classList.remove('animate-jelly-boing');
+                void btn.offsetWidth;
+                btn.classList.add('animate-jelly-boing');
+            }
+            if (!sticky) {
+                buddyHideTimer = setTimeout(() => {
+                    bubble.classList.remove('show');
+                    slot.innerHTML = renderDropletSvg(44, 'happy', userSettings.accessory, false);
+                }, 2600);
+            }
+        }
+
+        const BUDDY_TIPS = [
+            'Mẹo nhỏ: Bấm 🐢 để nghe phát âm chậm 0.7x cực rõ nha Thủy! 💧',
+            'Bấm 🎙️ Đọc to trên thẻ Flashcard để máy chấm phát âm tức thì 0 giây! ⚡',
+            'Vào tab 🎯 Chủ đề để chơi Bài học ngắn 5 từ siêu nhẹ nhàng nhé 🌸',
+            'Trường nhắn là Thủy học đều mỗi ngày 15–20 từ là IELTS 6.5+ chắc chắn luôn 💖'
+        ];
+        let buddyTipIdx = 0;
+        function tapFloatingBuddy() {
+            playCuteSound('waterdrop');
+            reactBuddy('happy', BUDDY_TIPS[buddyTipIdx % BUDDY_TIPS.length], false);
+            buddyTipIdx++;
+        }
+
+        function triggerCelebration(variant = 'mini', label = 'Giỏi quá Thủy ơi! ✨') {
+            const layer = document.getElementById('celebration-layer');
+            if (!layer) return;
+            if ('vibrate' in navigator) {
+                try { navigator.vibrate(variant === 'big' ? [25, 40, 30] : 18); } catch (e) {}
+            }
+            const radials = [
+                ['💖', '-90px', '-70px', '-20deg'], ['✨', '-50px', '-110px', '20deg'],
+                ['💧', '0px', '-120px', '0deg'], ['🌸', '55px', '-108px', '30deg'],
+                ['💖', '95px', '-68px', '25deg'], ['🫧', '105px', '-10px', '15deg'],
+                ['✨', '-105px', '-12px', '-20deg'], ['⭐', '-30px', '-80px', '-15deg'],
+                ['⭐', '34px', '-78px', '20deg']
+            ];
+            let html = `<div class="celeb-toast">${renderDropletSvg(32, 'cheering', userSettings.accessory, false)}<span>${escapeHtml(label)}</span></div>`;
+            html += `<div style="position:absolute;top:35%;left:50%;">`;
+            radials.forEach(([em, bx, by, br]) => {
+                html += `<span style="position:absolute;font-size:20px;animation:radialBurst 0.9s cubic-bezier(0.16,1,0.3,1) forwards;--bx:${bx};--by:${by};--br:${br};">${em}</span>`;
+            });
+            html += `</div>`;
+            if (variant === 'big') {
+                const shower = ['🌸', '💧', '✨', '💖', '🫧', '🌸', '⭐', '💧', '💖', '✨', '🌸'];
+                shower.forEach((em, idx) => {
+                    const left = 6 + idx * 8.5;
+                    const delay = (idx * 55) % 280;
+                    const drift = idx % 2 === 0 ? '18px' : '-16px';
+                    html += `<span style="position:absolute;top:0;left:${left}%;font-size:22px;animation:petalFall 1.8s ease-out ${delay}ms forwards;--drift:${drift};">${em}</span>`;
+                });
+            }
+            layer.innerHTML = html;
+            setTimeout(() => { layer.innerHTML = ''; }, variant === 'big' ? 2000 : 1250);
+        }
+
+        // --- MASCOT WARDROBE (6 ACCESSORIES FROM LUYENANHTRUNG) ---
+        const WARDROBE_ITEMS = [
+            { id: 'bow', name: 'Nơ hồng pastel', emoji: '🎀', hint: 'Mở sẵn cho Thủy', check: () => true },
+            { id: 'flower', name: 'Hoa anh đào', emoji: '🌸', hint: 'Mở sẵn cho Thủy', check: () => true },
+            { id: 'bunny', name: 'Tai thỏ xinh', emoji: '🐰', hint: 'Nhớ 10 từ hoặc Streak 2', check: (m, s) => m >= 10 || s >= 2 },
+            { id: 'glasses', name: 'Kính râm hồng', emoji: '😎', hint: 'Nhớ 25 từ hoặc Streak 3', check: (m, s) => m >= 25 || s >= 3 },
+            { id: 'milktea', name: 'Ly trà sữa', emoji: '🧋', hint: 'Nhớ 50 từ hoặc Streak 5', check: (m, s) => m >= 50 || s >= 5 },
+            { id: 'crown', name: 'Vương miện Thủy', emoji: '👑', hint: 'Nhớ 100 từ hoặc Streak 7', check: (m, s) => m >= 100 || s >= 7 }
+        ];
+
+        function openWardrobeModal() {
+            const mastered = allWords.filter(w => getWordState(w.id).status === 'mastered').length;
+            const preview = document.getElementById('wardrobe-preview-slot');
+            if (preview) preview.innerHTML = renderDropletSvg(92, 'happy', userSettings.accessory, false);
+
+            const grid = document.getElementById('wardrobe-grid');
+            if (grid) {
+                grid.innerHTML = WARDROBE_ITEMS.map(item => {
+                    const unlocked = item.check(mastered, userSettings.streak);
+                    const active = userSettings.accessory === item.id;
+                    return `<button type="button" class="wardrobe-item ${active ? 'active' : ''}" ${unlocked ? '' : 'disabled'} onclick="selectAccessory('${item.id}')">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-size:20px;">${item.emoji}</span>
+                            <span style="font-size:12px;">${active ? '✅' : (unlocked ? '' : '🔒')}</span>
+                        </div>
+                        <div style="font-size:12.5px;font-weight:900;color:var(--ink-main);margin-top:4px;">${item.name}</div>
+                        <div style="font-size:10.5px;font-weight:700;color:var(--ink-muted);margin-top:2px;">${item.hint}</div>
+                    </button>`;
+                }).join('');
+            }
+            document.getElementById('wardrobe-modal').classList.add('open');
+        }
+        function closeWardrobeModal() {
+            document.getElementById('wardrobe-modal').classList.remove('open');
+        }
+        function selectAccessory(id) {
+            playCuteSound('waterdrop');
+            userSettings.accessory = id;
+            saveSettings();
+            refreshMascotSlots('cheering', 'cheering');
+            openWardrobeModal();
+            showToast('🎀 Đã thay phụ kiện mới cho Bé Giọt Nước!');
+        }
+
+        // --- SRS SM-2 ALGORITHM (EXACT PORT FROM LUYENANHTRUNG/src/lib/srs.ts) ---
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const MINUTE_MS = 60 * 1000;
+        function createInitialSRS(now = Date.now()) {
+            return { interval: 0, easeFactor: 2.5, repetitions: 0, nextReviewAt: now, lastReviewedAt: 0 };
+        }
+        function calculateNextSRS(current, rating, now = Date.now()) {
+            const cur = current || createInitialSRS(now);
+            let interval = cur.interval || 0;
+            let easeFactor = cur.easeFactor || 2.5;
+            let repetitions = cur.repetitions || 0;
+
+            if (rating === 'again') {
+                return {
+                    interval: 0,
+                    easeFactor: Number(Math.max(1.3, easeFactor - 0.2).toFixed(2)),
+                    repetitions: 0,
+                    nextReviewAt: now + 10 * MINUTE_MS,
+                    lastReviewedAt: now
+                };
+            }
+            if (rating === 'hard') {
+                interval = repetitions === 0 ? 0.5 : Math.max(1, Math.round(interval * 1.2));
+                repetitions += 1;
+                easeFactor = Math.max(1.3, easeFactor - 0.15);
+            } else if (rating === 'good') {
+                interval = repetitions === 0 ? 1 : (repetitions === 1 ? 3 : Math.round(interval * easeFactor));
+                repetitions += 1;
+            } else if (rating === 'easy') {
+                interval = repetitions === 0 ? 3 : (repetitions === 1 ? 6 : Math.round(interval * easeFactor * 1.3));
+                repetitions += 1;
+                easeFactor = Math.min(3.0, easeFactor + 0.15);
+            }
+            return {
+                interval,
+                easeFactor: Number(easeFactor.toFixed(2)),
+                repetitions,
+                nextReviewAt: now + Math.round(interval * DAY_MS),
+                lastReviewedAt: now
+            };
+        }
+        function previewIntervalLabel(current, rating) {
+            const next = calculateNextSRS(current, rating, 0);
+            const diff = next.nextReviewAt;
+            if (diff < 60 * MINUTE_MS) return `${Math.round(diff / MINUTE_MS)} phút`;
+            if (diff < DAY_MS) return `${Math.round(diff / (60 * MINUTE_MS))} giờ`;
+            const days = Math.round(diff / DAY_MS);
+            return days < 30 ? `${days} ngày` : `${Math.round(days / 30)} tháng`;
+        }
+        function isDueForReview(srs, now = Date.now()) {
+            return Boolean(srs && srs.lastReviewedAt && srs.nextReviewAt <= now);
+        }
+
+        // --- ZERO-DELAY MP3 AUDIO ENGINE (IOS SILENT-MODE BYPASS + PREFETCH) ---
+        const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const sharedAudio = new Audio();
+        sharedAudio.setAttribute('playsinline', '');
+        sharedAudio.playsInline = true;
+        sharedAudio.preload = 'auto';
+
+        const audioBlobCache = new Map();
+        const audioInFlight = new Map();
+        let audioUnlocked = false;
+        let sharedAudioBusy = false;
+        let audioPlayToken = 0;
+        let audioFallbackTimer = null;
+
+        function ensureMediaSession() {
+            if ('audioSession' in navigator) {
+                try { navigator.audioSession.type = 'playback'; } catch (e) {}
+            }
+        }
+        function normalizeTtsText(t) {
+            return String(t || '').replace(/[/\\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+        function unlockMobileAudio() {
+            ensureMediaSession();
+            if (audioUnlocked) return;
+            audioUnlocked = true;
+            if (!sharedAudioBusy && !sharedAudio.src) {
+                try {
+                    sharedAudio.muted = true;
+                    sharedAudio.src = SILENT_WAV;
+                    const p = sharedAudio.play();
+                    if (p && p.then) {
+                        p.then(() => { if (!sharedAudioBusy) { sharedAudio.pause(); sharedAudio.muted = false; } })
+                         .catch(() => { sharedAudio.muted = false; });
+                    } else { sharedAudio.muted = false; }
+                } catch (e) { sharedAudio.muted = false; }
+            }
+        }
+        ['pointerdown', 'touchstart', 'click'].forEach(ev => window.addEventListener(ev, unlockMobileAudio, { once: true, passive: true }));
+
+        function prefetchAudio(rawText) {
+            const clean = normalizeTtsText(rawText);
+            if (!clean || location.protocol === 'file:') return Promise.resolve(null);
+            const key = clean.toLowerCase();
+            if (audioBlobCache.has(key)) return Promise.resolve(audioBlobCache.get(key));
+            if (audioInFlight.has(key)) return audioInFlight.get(key);
+
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(clean)}`;
+            const task = (async () => {
+                try {
+                    let diskCache = null;
+                    if ('caches' in window) {
+                        try {
+                            diskCache = await caches.open(TTS_DISK_CACHE);
+                            const cached = await diskCache.match(ttsPath);
+                            if (cached && cached.ok) {
+                                const b = await cached.blob();
+                                if (b && b.size > 64) {
+                                    const url = URL.createObjectURL(b);
+                                    audioBlobCache.set(key, url);
+                                    return url;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                    if (!navigator.onLine) return null;
+                    const res = await fetch(ttsPath, { credentials: 'same-origin' });
+                    if (!res || !res.ok) return null;
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (!ct.includes('audio') && !ct.includes('mpeg') && !ct.includes('octet-stream')) return null;
+                    if (diskCache) { try { diskCache.put(ttsPath, res.clone()).catch(() => {}); } catch (e) {} }
+                    const blob = await res.blob();
+                    if (!blob || blob.size <= 64) return null;
+                    if (audioBlobCache.size >= 120) {
+                        const oldest = audioBlobCache.keys().next().value;
+                        if (oldest !== undefined) {
+                            const oldUrl = audioBlobCache.get(oldest);
+                            audioBlobCache.delete(oldest);
+                            if (oldUrl !== sharedAudio.src) { try { URL.revokeObjectURL(oldUrl); } catch (e) {} }
+                        }
+                    }
+                    const url = URL.createObjectURL(blob);
+                    audioBlobCache.set(key, url);
+                    return url;
+                } catch (e) { return null; }
+                finally { audioInFlight.delete(key); }
+            })();
+            audioInFlight.set(key, task);
+            return task;
+        }
+
+        function stopAllAudio() {
+            audioPlayToken++;
+            sharedAudioBusy = false;
+            if (audioFallbackTimer) { clearTimeout(audioFallbackTimer); audioFallbackTimer = null; }
+            try { sharedAudio.onended = sharedAudio.onerror = sharedAudio.onplaying = sharedAudio.onloadedmetadata = null; sharedAudio.pause(); } catch (e) {}
+            if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        }
+
+        function speakWebSpeechFallback(text, rate, onEnd, token) {
+            if (token !== audioPlayToken) return;
+            if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
+            try {
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+                window.speechSynthesis.resume();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = rate || 1.0;
+                window.__activeUtter = u;
+                const done = () => { if (token === audioPlayToken && onEnd) setTimeout(onEnd, 60); };
+                u.onend = done;
+                u.onerror = done;
+                window.speechSynthesis.speak(u);
+            } catch (e) { if (onEnd) onEnd(); }
+        }
+
+        function playWordAudio(text, rate = 1.0, onEnd = null) {
+            const clean = normalizeTtsText(text);
+            if (!clean) { if (onEnd) onEnd(); return; }
+            const wasUnlocked = audioUnlocked;
+            stopAllAudio();
+            const token = audioPlayToken;
+            ensureMediaSession();
+            audioUnlocked = true;
+
+            const key = clean.toLowerCase();
+            const blobUrl = audioBlobCache.get(key);
+            const ttsPath = `/api/tts?tl=en&q=${encodeURIComponent(clean)}`;
+
+            const startPlay = (src, isBlob) => {
+                if (token !== audioPlayToken) return;
+                let settled = false;
+                const clearT = () => { if (audioFallbackTimer) { clearTimeout(audioFallbackTimer); audioFallbackTimer = null; } };
+                const fail = () => {
+                    if (settled || token !== audioPlayToken) return;
+                    settled = true; sharedAudioBusy = false; clearT();
+                    if (isBlob) audioBlobCache.delete(key);
+                    try { sharedAudio.pause(); } catch (e) {}
+                    speakWebSpeechFallback(clean, rate, onEnd, token);
+                };
+                sharedAudioBusy = true;
+                sharedAudio.muted = false;
+                sharedAudio.volume = 1.0;
+                sharedAudio.defaultPlaybackRate = rate;
+                sharedAudio.playbackRate = rate;
+                sharedAudio.onloadedmetadata = () => { if (token === audioPlayToken) try { sharedAudio.playbackRate = rate; } catch (e) {} };
+                sharedAudio.onplaying = () => { if (token === audioPlayToken) { clearT(); try { sharedAudio.playbackRate = rate; } catch (e) {} } };
+                sharedAudio.onended = () => { if (!settled && token === audioPlayToken) { settled = true; sharedAudioBusy = false; clearT(); if (onEnd) setTimeout(onEnd, 60); } };
+                sharedAudio.onerror = fail;
+                try {
+                    const abs = isBlob ? src : new URL(src, location.href).href;
+                    if (sharedAudio.src === abs && sharedAudio.readyState >= 2 && !sharedAudio.error) {
+                        sharedAudio.currentTime = 0;
+                    } else {
+                        sharedAudio.src = src;
+                    }
+                    if (!isBlob) audioFallbackTimer = setTimeout(fail, 3500);
+                    const p = sharedAudio.play();
+                    if (p && p.catch) p.catch(err => { if (token === audioPlayToken && (!err || err.name !== 'AbortError')) fail(); });
+                } catch (e) { fail(); }
+            };
+
+            if (blobUrl) { startPlay(blobUrl, true); return; }
+            if (wasUnlocked && audioInFlight.has(key)) {
+                audioInFlight.get(key).then(url => {
+                    if (token !== audioPlayToken) return;
+                    if (url) startPlay(url, true);
+                    else if (navigator.onLine && location.protocol !== 'file:') startPlay(ttsPath, false);
+                    else speakWebSpeechFallback(clean, rate, onEnd, token);
+                });
+                return;
+            }
+            if (navigator.onLine && location.protocol !== 'file:') {
+                startPlay(ttsPath, false);
+                setTimeout(() => { if (!audioBlobCache.has(key)) prefetchAudio(clean); }, 250);
+                return;
+            }
+            speakWebSpeechFallback(clean, rate, onEnd, token);
+        }
+
+        function prefetchAroundCard() {
+            if (!activeDeck.length) return;
+            const cur = activeDeck[currentIndex];
+            if (cur) {
+                prefetchAudio(cur.word);
+                if (cur.example) prefetchAudio(cur.example);
+            }
+            if (activeDeck.length > 1) prefetchAudio(activeDeck[(currentIndex + 1) % activeDeck.length].word);
+            if (activeDeck.length > 2) prefetchAudio(activeDeck[(currentIndex + 2) % activeDeck.length].word);
+        }
+
+        // --- INSTANT 0ms PRONUNCIATION CHECK (WEB SPEECH RECOGNITION) ---
+        let activeRec = null;
+        function normalizeForMatch(s) {
+            return String(s || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+        function scoreSpoken(target, heard) {
+            const tWords = normalizeForMatch(target).split(' ').filter(Boolean);
+            const hWords = normalizeForMatch(heard).split(' ').filter(Boolean);
+            if (!tWords.length || !hWords.length) return 0;
+            let matched = 0;
+            tWords.forEach(tw => {
+                if (hWords.some(hw => hw === tw || (tw.length >= 4 && (hw.includes(tw) || tw.includes(hw))))) matched++;
+            });
+            return Math.round((matched / tWords.length) * 100);
+        }
+
+        function toggleFlashcardSpeakCheck() {
+            const btn = document.getElementById('fc-mic-btn');
+            const fb = document.getElementById('fc-spoken-feedback');
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast('Trình duyệt này chưa hỗ trợ nhận giọng nói, hãy bấm loa nghe & đọc theo nhé!');
+                return;
+            }
+            if (activeRec) {
+                try { activeRec.stop(); } catch (e) {}
+                activeRec = null;
+                if (btn) btn.classList.remove('recording');
+                return;
+            }
+            const item = activeDeck[currentIndex];
+            if (!item) return;
+
+            playCuteSound('pop');
+            const rec = new SpeechRec();
+            rec.lang = 'en-US';
+            rec.interimResults = true;
+            rec.maxAlternatives = 3;
+            activeRec = rec;
+            if (btn) btn.classList.add('recording');
+            if (fb) { fb.className = 'spoken-feedback'; fb.textContent = ''; }
+            reactBuddy('listening', `Đọc to "${item.word}" nhé Thủy! 🎙️`, true);
+
+            let finished = false;
+            const finishCheck = (heard) => {
+                if (finished) return;
+                finished = true;
+                activeRec = null;
+                if (btn) btn.classList.remove('recording');
+                const sc = scoreSpoken(item.word, heard);
+                if (sc >= 65) {
+                    playCuteSound('success');
+                    triggerCelebration('mini', `Phát âm chuẩn ${sc}%! ✨`);
+                    reactBuddy('celebrate', `Chuẩn quá Thủy ơi (${sc}%)! 💖`);
+                    if (fb) { fb.className = 'spoken-feedback pass'; fb.textContent = `✨ Chuẩn ${sc}%! Máy nghe: "${heard}"`; }
+                    cardFlipped = true;
+                    document.getElementById('fc-answer').classList.add('open');
+                    document.getElementById('fc-tap-hint').style.display = 'none';
+                } else {
+                    playCuteSound('retry');
+                    reactBuddy('encourage', 'Chưa rõ lắm nè, bấm 🐢 nghe chậm rồi đọc lại thử nha 💧');
+                    if (fb) { fb.className = 'spoken-feedback retry'; fb.textContent = heard ? `Máy nghe "${heard}" — thử đọc chậm rõ lại chút nha!` : 'Chưa nghe rõ giọng Thủy — thử bấm lại nhé!'; }
+                }
+            };
+
+            let lastTranscript = '';
+            rec.onresult = (ev) => {
+                let txt = '';
+                for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+                lastTranscript = txt.trim();
+                if (scoreSpoken(item.word, lastTranscript) >= 70) {
+                    try { rec.stop(); } catch (e) {}
+                    finishCheck(lastTranscript);
+                }
+            };
+            rec.onerror = () => finishCheck(lastTranscript);
+            rec.onend = () => finishCheck(lastTranscript);
+            try { rec.start(); } catch (e) { finishCheck(''); }
+        }
+
+        // --- DATA MANAGEMENT (NON-MUTATING READS + O(1) TOPIC INDEX) ---
+        const DEFAULT_WORD_STATE = Object.freeze({
+            status: 'learning',
+            saved: false,
+            srs: Object.freeze({ interval: 0, easeFactor: 2.5, repetitions: 0, nextReviewAt: 0, lastReviewedAt: 0 }),
+            updatedAt: 0
+        });
+        let wordsByTopic = new Map();
+
+        function getWordState(id) {
+            return progressMap[id] || DEFAULT_WORD_STATE;
+        }
+        function ensureWordState(id) {
+            if (!progressMap[id]) {
+                progressMap[id] = { status: 'learning', saved: false, srs: createInitialSRS(), updatedAt: 0 };
+            }
+            return progressMap[id];
+        }
+        function pruneEmptyProgress() {
+            Object.keys(progressMap).forEach(id => {
+                const st = progressMap[id];
+                if (!st || (!st.saved && st.status !== 'mastered' && (!st.srs || !st.srs.lastReviewedAt))) {
+                    delete progressMap[id];
+                }
+            });
+        }
+        function saveProgressLocal() {
+            try {
+                localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap));
+            } catch (e) {
+                console.warn('saveProgressLocal failed:', e);
+                showToast('⚠️ Bộ nhớ trình duyệt đang đầy, dữ liệu sẽ đồng bộ qua Cloud!');
+            }
+        }
+        function saveSettings() {
+            try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings)); } catch (e) {}
+        }
+        function saveDailyStats() {
+            try { localStorage.setItem(STATS_KEY, JSON.stringify(dailyStats)); } catch (e) {}
+        }
+        function recordReviewActivity() {
+            const today = todayStr();
+            if (dailyStats.date !== today) {
+                dailyStats = { date: today, reviewed: 0 };
+            }
+            dailyStats.reviewed++;
+            saveDailyStats();
+
+            if (userSettings.lastStudyDate !== today) {
+                const yesterday = new Date(Date.now() - DAY_MS);
+                const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+                userSettings.streak = (userSettings.lastStudyDate === yStr) ? (userSettings.streak + 1) : 1;
+                userSettings.lastStudyDate = today;
+                saveSettings();
+            }
+            updateGreetingAndGoal();
+        }
+
+        function rebuildAllWords() {
+            allWords = [...customWords, ...baseIeltsWords];
+            wordsByTopic = new Map();
+            for (let i = 0; i < baseIeltsWords.length; i++) {
+                const w = baseIeltsWords[i];
+                let list = wordsByTopic.get(w.topic);
+                if (!list) { list = []; wordsByTopic.set(w.topic, list); }
+                list.push(w);
+            }
+        }
+
+        function getTopicFilteredWords() {
+            if (quickSessionIds) {
+                return allWords.filter(w => quickSessionIds.has(w.id));
+            }
+            if (selectedTopic === 'all') return allWords;
+            if (selectedTopic === 'custom') return customWords;
+            return wordsByTopic.get(selectedTopic) || [];
+        }
+
+        function rebuildActiveDeck() {
+            const scoped = getTopicFilteredWords();
+            const now = Date.now();
+
+            let cntMastered = 0;
+            let cntDue = 0;
+            const nextDeck = [];
+            for (let i = 0; i < scoped.length; i++) {
+                const w = scoped[i];
+                const st = getWordState(w.id);
+                const isMastered = st.status === 'mastered';
+                const isDue = isDueForReview(st.srs, now);
+                if (isMastered) cntMastered++;
+                if (isDue) cntDue++;
+
+                if (studyScope === 'all' ||
+                    (studyScope === 'learning' && !isMastered) ||
+                    (studyScope === 'mastered' && isMastered) ||
+                    (studyScope === 'due' && isDue)) {
+                    nextDeck.push(w);
+                }
+            }
+
+            const cntAll = scoped.length;
+            const cntLearning = cntAll - cntMastered;
+
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setText('cnt-all', cntAll);
+            setText('cnt-mastered', cntMastered);
+            setText('cnt-learning', cntLearning);
+            setText('cnt-due', cntDue);
+
+            document.querySelectorAll('#study-scope-pills .scope-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.scope === studyScope);
+            });
+
+            activeDeck = nextDeck;
+            if (currentIndex >= activeDeck.length) currentIndex = 0;
+            renderCurrentCard();
+        }
+
+        // --- UI RENDERERS ---
+        function updateGreetingAndGoal() {
+            const h = new Date().getHours();
+            const greet = h < 11 ? 'Chào buổi sáng Thủy nha! 🌷'
+                : h < 14 ? 'Nghỉ trưa nhẹ nhàng nhé Thủy! ☁️'
+                : h < 18 ? 'Chiều vui vẻ nha Thủy ơi! 🌸'
+                : 'Tối thư giãn ôn vài từ nhé Thủy! ✨';
+            document.getElementById('greeting-title').textContent = greet;
+            document.getElementById('streak-count').textContent = userSettings.streak || 1;
+
+            const pct = Math.min(100, Math.round((dailyStats.reviewed / Math.max(1, userSettings.dailyGoal)) * 100));
+            document.getElementById('goal-progress-text').textContent = `${dailyStats.reviewed} / ${userSettings.dailyGoal} từ`;
+            document.getElementById('goal-progress-fill').style.width = `${pct}%`;
+
+            const sub = document.getElementById('greeting-sub');
+            if (sub) {
+                const mastered = allWords.filter(w => getWordState(w.id).status === 'mastered').length;
+                sub.textContent = pct >= 100
+                    ? 'Xuất sắc quá! Thủy hoàn thành mục tiêu hôm nay rồi nè 💖'
+                    : `Đã nhớ ${mastered}/${allWords.length} từ • Chạm Bé Giọt Nước nhận cổ vũ 💧`;
+            }
+        }
+
+        function populateTopicSelect() {
+            const sel = document.getElementById('study-topic-select');
+            if (!sel) return;
+            let opts = `<option value="all">🎯 Tất cả 20 chủ đề IELTS 6.5 (${allWords.length} từ)</option>`;
+            if (customWords.length > 0) {
+                opts += `<option value="custom">✨ Từ Thủy tự thêm (${customWords.length} từ)</option>`;
+            }
+            topicsMeta.forEach(t => {
+                opts += `<option value="${t.id}">${t.emoji} ${t.title} (${t.count} từ)</option>`;
+            });
+            sel.innerHTML = opts;
+            sel.value = selectedTopic;
+        }
+
+        function getTopicMeta(topicId) {
+            return topicsMeta.find(t => t.id === topicId) || { emoji: '✨', title: 'Từ tự thêm', subtitle: 'Kho cá nhân của Thủy' };
+        }
+
+        function renderCurrentCard() {
+            const wordEl = document.getElementById('fc-word');
+            const posEl = document.getElementById('fc-pos');
+            const ipaEl = document.getElementById('fc-ipa');
+            const ansEl = document.getElementById('fc-answer');
+            const hintEl = document.getElementById('fc-tap-hint');
+            const fbEl = document.getElementById('fc-spoken-feedback');
+            const progEl = document.getElementById('fc-progress');
+            const topicBadge = document.getElementById('fc-topic-badge');
+            const statusBadge = document.getElementById('fc-status-badge');
+            const bmBtn = document.getElementById('fc-bookmark-btn');
+
+            cardFlipped = false;
+            ansEl.classList.remove('open');
+            hintEl.style.display = 'block';
+            fbEl.className = 'spoken-feedback';
+            fbEl.textContent = '';
+
+            if (activeDeck.length === 0) {
+                const msg = studyScope === 'learning' ? '🎉 Đã nhớ hết bộ này!'
+                    : studyScope === 'due' ? '✨ Không còn thẻ đến hạn!'
+                    : 'Chưa có từ nào';
+                wordEl.textContent = msg;
+                posEl.style.display = 'none';
+                ipaEl.style.display = 'none';
+                topicBadge.textContent = '💧 Bé Giọt Nước';
+                statusBadge.textContent = 'Hoàn thành';
+                progEl.textContent = '0 / 0';
+                hintEl.textContent = 'Chuyển sang tab "📚 Full" hoặc chọn chủ đề khác nhé Thủy!';
+                return;
+            }
+
+            const item = activeDeck[currentIndex];
+            const st = getWordState(item.id);
+            const tm = getTopicMeta(item.topic);
+
+            topicBadge.textContent = `${tm.emoji} ${tm.title}`;
+            statusBadge.textContent = st.status === 'mastered' ? '✅ Đã nhớ' : '🔄 Chưa nhớ';
+            progEl.textContent = `${currentIndex + 1} / ${activeDeck.length}`;
+            wordEl.textContent = item.word;
+
+            if (item.pos) { posEl.style.display = 'inline-block'; posEl.textContent = item.pos; }
+            else { posEl.style.display = 'none'; }
+            if (item.phonetic) { ipaEl.style.display = 'inline-block'; ipaEl.textContent = item.phonetic; }
+            else { ipaEl.style.display = 'none'; }
+
+            document.getElementById('fc-meaning').textContent = item.meaning || '';
+            const cBox = document.getElementById('fc-colloc-box');
+            if (item.collocations) {
+                cBox.style.display = 'block';
+                document.getElementById('fc-colloc-text').textContent = item.collocations;
+            } else { cBox.style.display = 'none'; }
+
+            const eBox = document.getElementById('fc-example-box');
+            if (item.example) {
+                eBox.style.display = 'flex';
+                document.getElementById('fc-example-text').textContent = `"${item.example}"`;
+            } else { eBox.style.display = 'none'; }
+
+            bmBtn.innerHTML = st.saved ? '<i class="ri-bookmark-fill"></i>' : '<i class="ri-bookmark-line"></i>';
+            bmBtn.classList.toggle('active-pink', Boolean(st.saved));
+
+            // Preview next SRS intervals
+            ['again', 'hard', 'good', 'easy'].forEach(r => {
+                const el = document.getElementById(`srs-lbl-${r}`);
+                if (el) el.textContent = previewIntervalLabel(st.srs, r);
+            });
+
+            prefetchAroundCard();
+        }
+
+        function toggleCardFlip() {
+            if (!activeDeck.length) return;
+            cardFlipped = !cardFlipped;
+            document.getElementById('fc-answer').classList.toggle('open', cardFlipped);
+            document.getElementById('fc-tap-hint').style.display = cardFlipped ? 'none' : 'block';
+        }
+        function playCurrentWord(rate = 1.0) {
+            if (!activeDeck.length) return;
+            playWordAudio(activeDeck[currentIndex].word, rate);
+        }
+        function playCurrentExample() {
+            if (!activeDeck.length) return;
+            const ex = activeDeck[currentIndex].example;
+            if (ex) playWordAudio(ex, 0.95);
+        }
+        function toggleCurrentBookmark() {
+            if (!activeDeck.length) return;
+            const item = activeDeck[currentIndex];
+            const st = ensureWordState(item.id);
+            st.saved = !st.saved;
+            st.updatedAt = Date.now();
+            saveProgressLocal();
+            queueCloudProgressSync();
+            renderCurrentCard();
+            showToast(st.saved ? `🔖 Đã lưu "${item.word}" vào Sổ từ!` : `Đã bỏ lưu "${item.word}"`);
+        }
+
+        function rateCurrentCard(rating) {
+            if (!activeDeck.length) return;
+            const item = activeDeck[currentIndex];
+            const st = ensureWordState(item.id);
+            st.srs = calculateNextSRS(st.srs, rating);
+            st.status = (rating === 'good' || rating === 'easy') ? 'mastered' : 'learning';
+            st.updatedAt = Date.now();
+            saveProgressLocal();
+            recordReviewActivity();
+            queueCloudProgressSync();
+
+            if (rating === 'good' || rating === 'easy') {
+                playCuteSound(rating === 'easy' ? 'success' : 'waterdrop');
+                const isLast = (studyScope === 'learning' || studyScope === 'due') && activeDeck.length === 1;
+                triggerCelebration(isLast ? 'big' : 'mini', isLast ? 'Hoàn thành xuất sắc! 🎉' : (rating === 'easy' ? 'Quá dễ với Thủy! 💖' : 'Nhớ siêu tốt! 💧'));
+                reactBuddy('celebrate', rating === 'easy' ? 'Quá dễ với Thủy luôn! 💖' : 'Nhớ chắc quá Thủy ơi! ✨');
+            } else {
+                playCuteSound('retry');
+                reactBuddy('encourage', 'Không sao nha, bé sẽ nhắc Thủy ôn lại từ này sớm hơn! 💧');
+            }
+
+            const leavesScope = (studyScope === 'learning' && st.status === 'mastered') ||
+                                (studyScope === 'mastered' && st.status !== 'mastered') ||
+                                (studyScope === 'due' && !isDueForReview(st.srs));
+            if (leavesScope) {
+                rebuildActiveDeck();
+                if (activeDeck.length === 0 && walkModeActive) stopWalkMode();
+            } else {
+                currentIndex = (currentIndex + 1) % activeDeck.length;
+                rebuildActiveDeck();
+            }
+        }
+
+        function nextCard() {
+            if (!activeDeck.length) return;
+            currentIndex = (currentIndex + 1) % activeDeck.length;
+            renderCurrentCard();
+        }
+        function prevCard() {
+            if (!activeDeck.length) return;
+            currentIndex = (currentIndex - 1 + activeDeck.length) % activeDeck.length;
+            renderCurrentCard();
+        }
+        function shuffleActiveDeck() {
+            if (activeDeck.length <= 1) return;
+            for (let i = activeDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeDeck[i], activeDeck[j]] = [activeDeck[j], activeDeck[i]];
+            }
+            currentIndex = 0;
+            renderCurrentCard();
+            showToast('🔀 Đã xáo trộn bộ thẻ!');
+        }
+        function onTopicSelectChange(val) {
+            quickSessionIds = null;
+            selectedTopic = val;
+            currentIndex = 0;
+            rebuildActiveDeck();
+            if (currentTab === 'quiz') loadNextQuiz();
+        }
+        function setStudyScope(scope) {
+            studyScope = scope;
+            currentIndex = 0;
+            rebuildActiveDeck();
+            if (currentTab === 'quiz') loadNextQuiz();
+        }
+        function startQuick10Session() {
+            const pool = selectedTopic === 'all' ? allWords : (selectedTopic === 'custom' ? customWords : allWords.filter(w => w.topic === selectedTopic));
+            const learning = pool.filter(w => getWordState(w.id).status !== 'mastered').sort(() => Math.random() - 0.5);
+            const mastered = pool.filter(w => getWordState(w.id).status === 'mastered').sort(() => Math.random() - 0.5);
+            const picked = [...learning, ...mastered].slice(0, 10);
+            quickSessionIds = new Set(picked.map(w => w.id));
+            studyScope = 'all';
+            currentIndex = 0;
+            rebuildActiveDeck();
+            showToast(`⚡ Phiên nhanh ${picked.length} từ IELTS (ưu tiên từ chưa nhớ)!`);
+        }
+
+        // --- WALK MODE (CHẾ ĐỘ ĐI ĐƯỜNG RẢNH TAY) ---
+        function toggleWalkMode() {
+            walkModeActive = !walkModeActive;
+            document.getElementById('walk-banner').classList.toggle('active', walkModeActive);
+            document.getElementById('btn-walk-mode').classList.toggle('active', walkModeActive);
+            if (walkModeActive) {
+                showToast('🎧 Chế độ Đi Đường ĐANG BẬT');
+                runWalkStep();
+            } else {
+                clearTimeout(walkTimer);
+                stopAllAudio();
+                showToast('⏸ Đã dừng Chế độ Đi Đường');
+            }
+        }
+        function stopWalkMode() { if (walkModeActive) toggleWalkMode(); }
+        function runWalkStep() {
+            if (!walkModeActive || !activeDeck.length) return;
+            const item = activeDeck[currentIndex];
+            cardFlipped = false;
+            document.getElementById('fc-answer').classList.remove('open');
+            playWordAudio(item.word, 1.0, () => {
+                if (!walkModeActive) return;
+                walkTimer = setTimeout(() => {
+                    if (!walkModeActive) return;
+                    cardFlipped = true;
+                    document.getElementById('fc-answer').classList.add('open');
+                    document.getElementById('fc-tap-hint').style.display = 'none';
+                    walkTimer = setTimeout(() => {
+                        if (!walkModeActive) return;
+                        currentIndex = (currentIndex + 1) % activeDeck.length;
+                        renderCurrentCard();
+                        runWalkStep();
+                    }, 2600);
+                }, 1800);
+            });
+        }
+
+        // --- TAB 2: 20 TOPICS + MINI LESSON (5 WORDS, 4 STEPS FROM LUYENANHTRUNG) ---
+        function renderTopicsList() {
+            const box = document.getElementById('topics-list-container');
+            const lessonBox = document.getElementById('mini-lesson-container');
+            if (activeMiniLesson) {
+                box.style.display = 'none';
+                lessonBox.style.display = 'block';
+                renderMiniLessonStep();
+                return;
+            }
+            box.style.display = 'flex';
+            lessonBox.style.display = 'none';
+
+            box.innerHTML = topicsMeta.map(t => {
+                const words = wordsByTopic.get(t.id) || [];
+                let mastered = 0;
+                for (let i = 0; i < words.length; i++) {
+                    if (getWordState(words[i].id).status === 'mastered') mastered++;
+                }
+                const pct = words.length ? Math.round((mastered / words.length) * 100) : 0;
+                return `<div class="cute-card topic-card">
+                    <div class="topic-card-top">
+                        <div class="topic-emoji">${t.emoji}</div>
+                        <div class="topic-meta">
+                            <h3>${escapeHtml(t.title)}</h3>
+                            <p>${escapeHtml(t.subtitle)} • <strong style="color:var(--pink-deep);">${mastered}/${words.length} đã nhớ</strong></p>
+                        </div>
+                    </div>
+                    <div class="topic-prog-track"><div class="topic-prog-fill" style="width:${pct}%;"></div></div>
+                    <div class="topic-actions">
+                        <button type="button" class="btn-pink-soft" onclick="startMiniLesson('${t.id}')"><i class="ri-play-fill"></i> Học 5 từ mới</button>
+                        <button type="button" class="btn-blue-soft" onclick="openTopicInStudy('${t.id}')"><i class="ri-stack-line"></i> Ôn Flashcard</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openTopicInStudy(topicId) {
+            quickSessionIds = null;
+            selectedTopic = topicId;
+            document.getElementById('study-topic-select').value = topicId;
+            currentIndex = 0;
+            rebuildActiveDeck();
+            switchTab('study');
+        }
+
+        function startMiniLesson(topicId) {
+            const tm = getTopicMeta(topicId);
+            const pool = baseIeltsWords.filter(w => w.topic === topicId);
+            const unlearned = pool.filter(w => getWordState(w.id).status !== 'mastered');
+            const picked = (unlearned.length >= 4 ? unlearned : pool).slice(0, 5);
+            if (picked.length < 2) { showToast('Chủ đề cần ít nhất 2 từ!'); return; }
+
+            picked.forEach(w => prefetchAudio(w.word));
+            const shuffledMeanings = [...picked].sort(() => Math.random() - 0.5);
+            activeMiniLesson = {
+                topic: tm,
+                items: picked,
+                step: 'listen', // listen -> match -> done
+                listenIdx: 0,
+                selectedWordId: null,
+                matchedIds: [],
+                shuffledMeanings
+            };
+            renderTopicsList();
+            playWordAudio(picked[0].word, 1.0);
+        }
+
+        function closeMiniLesson() {
+            activeMiniLesson = null;
+            renderTopicsList();
+        }
+
+        function renderMiniLessonStep() {
+            const ml = activeMiniLesson;
+            const box = document.getElementById('mini-lesson-container');
+            if (!ml || !box) return;
+
+            if (ml.step === 'listen') {
+                const cur = ml.items[ml.listenIdx];
+                const opts = [...ml.items].sort(() => Math.random() - 0.5);
+                box.innerHTML = `<div class="cute-card" style="border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="fc-badge">Bước 1/2 • Nghe chọn nghĩa (${ml.listenIdx + 1}/${ml.items.length})</span>
+                        <button type="button" class="icon-circle-btn" style="width:30px;height:30px;" onclick="closeMiniLesson()">&times;</button>
+                    </div>
+                    <div style="text-align:center;padding:6px 0;">
+                        <div style="font-size:24px;font-weight:900;color:var(--ink-main);">${escapeHtml(cur.word)}</div>
+                        <div style="font-size:12px;font-weight:700;color:#0284C7;margin-top:2px;">${escapeHtml(cur.phonetic || cur.pos || '')}</div>
+                        <div style="margin-top:10px;display:flex;justify-content:center;gap:8px;">
+                            <button type="button" class="btn-audio-sub" onclick="playWordAudio('${escapeJs(cur.word)}', 0.7)">🐢</button>
+                            <button type="button" class="btn-audio-main" style="width:44px;height:44px;font-size:19px;" onclick="playWordAudio('${escapeJs(cur.word)}', 1.0)"><i class="ri-volume-up-fill"></i></button>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        ${opts.map((o, idx) => `<button type="button" class="quiz-opt-btn" onclick="pickMiniListen('${o.id}', this)"><span>${escapeHtml(o.meaning)}</span></button>`).join('')}
+                    </div>
+                </div>`;
+            } else if (ml.step === 'match') {
+                box.innerHTML = `<div class="cute-card" style="border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="fc-badge">Bước 2/2 • Ghép cặp từ & nghĩa (${ml.matchedIds.length}/${ml.items.length})</span>
+                        <button type="button" class="icon-circle-btn" style="width:30px;height:30px;" onclick="closeMiniLesson()">&times;</button>
+                    </div>
+                    <div class="match-grid">
+                        <div class="match-col">
+                            ${ml.items.map(it => {
+                                const m = ml.matchedIds.includes(it.id);
+                                const sel = ml.selectedWordId === it.id;
+                                return `<button type="button" class="match-item ${m ? 'matched' : ''} ${sel ? 'selected' : ''}" onclick="selectMatchWord('${it.id}')">${escapeHtml(it.word)}</button>`;
+                            }).join('')}
+                        </div>
+                        <div class="match-col">
+                            ${ml.shuffledMeanings.map(it => {
+                                const m = ml.matchedIds.includes(it.id);
+                                return `<button type="button" class="match-item ${m ? 'matched' : ''}" style="font-size:11.5px;" onclick="selectMatchMeaning('${it.id}')">${escapeHtml(it.meaning)}</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            } else if (ml.step === 'done') {
+                box.innerHTML = `<div class="cute-card" style="border-radius:28px;padding:24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                    ${renderDropletSvg(84, 'proud', userSettings.accessory, false)}
+                    <h2 style="font-size:18px;font-weight:900;color:var(--ink-main);">Hoàn thành bài 5 từ! 🎉</h2>
+                    <p style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">Thủy siêu giỏi luôn! 5 từ mới trong <strong>${escapeHtml(ml.topic.title)}</strong> đã được đánh dấu vào lộ trình SRS của Thủy 💧</p>
+                    <button type="button" class="btn-primary-pink" style="margin-top:6px;" onclick="closeMiniLesson()">Quay về danh sách chủ đề ✨</button>
+                </div>`;
+            }
+        }
+
+        function pickMiniListen(pickedId, btnEl) {
+            const ml = activeMiniLesson;
+            if (!ml) return;
+            const cur = ml.items[ml.listenIdx];
+            if (pickedId === cur.id) {
+                btnEl.classList.add('correct');
+                playCuteSound('success');
+                triggerCelebration('mini', 'Nghe chuẩn quá Thủy ơi! ✨');
+                setTimeout(() => {
+                    if (ml.listenIdx + 1 < ml.items.length) {
+                        ml.listenIdx++;
+                        renderMiniLessonStep();
+                        playWordAudio(ml.items[ml.listenIdx].word, 1.0);
+                    } else {
+                        ml.step = 'match';
+                        renderMiniLessonStep();
+                    }
+                }, 650);
+            } else {
+                btnEl.classList.add('wrong');
+                playCuteSound('retry');
+                reactBuddy('encourage', 'Suýt đúng rồi nè, bấm 🐢 nghe lại chút nha Thủy 💧');
+            }
+        }
+
+        function selectMatchWord(id) {
+            if (!activeMiniLesson) return;
+            activeMiniLesson.selectedWordId = id;
+            const item = activeMiniLesson.items.find(x => x.id === id);
+            if (item) playWordAudio(item.word, 1.0);
+            renderMiniLessonStep();
+        }
+        function selectMatchMeaning(id) {
+            const ml = activeMiniLesson;
+            if (!ml || !ml.selectedWordId) return;
+            if (ml.selectedWordId === id) {
+                ml.matchedIds.push(id);
+                ml.selectedWordId = null;
+                if (ml.matchedIds.length === ml.items.length) {
+                    // Mark all 5 words as reviewed in SRS
+                    ml.items.forEach(it => {
+                        const st = ensureWordState(it.id);
+                        st.srs = calculateNextSRS(st.srs, 'good');
+                        st.status = 'mastered';
+                        st.updatedAt = Date.now();
+                    });
+                    saveProgressLocal();
+                    recordReviewActivity();
+                    queueCloudProgressSync();
+                    playCuteSound('success');
+                    triggerCelebration('big', 'Ghép chuẩn 100% luôn! 🌸');
+                    ml.step = 'done';
+                    rebuildActiveDeck();
+                } else {
+                    playCuteSound('waterdrop');
+                }
+                renderMiniLessonStep();
+            } else {
+                playCuteSound('retry');
+                ml.selectedWordId = null;
+                reactBuddy('encourage', 'Hơi lệch xíu thôi, Thủy ghép lại nhé! 💖');
+                renderMiniLessonStep();
+            }
+        }
+
+        // --- TAB 3: QUIZ 4 ĐÁP ÁN ---
+        function loadNextQuiz() {
+            quizLocked = false;
+            const source = activeDeck.length > 0 ? activeDeck : allWords;
+            const optBox = document.getElementById('quiz-options');
+            if (!source.length) {
+                document.getElementById('quiz-word').textContent = 'Trống';
+                optBox.innerHTML = '';
+                return;
+            }
+            currentQuizItem = source[Math.floor(Math.random() * source.length)];
+            prefetchAudio(currentQuizItem.word);
+
+            const tm = getTopicMeta(currentQuizItem.topic);
+            document.getElementById('quiz-topic-label').textContent = `${tm.emoji} ${tm.title}`;
+            document.getElementById('quiz-word').textContent = currentQuizItem.word;
+            document.getElementById('quiz-ipa').textContent = [currentQuizItem.pos ? `(${currentQuizItem.pos})` : '', currentQuizItem.phonetic || ''].filter(Boolean).join(' ');
+            document.getElementById('quiz-streak-num').textContent = quizStreak;
+
+            const distractors = allWords.filter(w => w.id !== currentQuizItem.id && w.meaning !== currentQuizItem.meaning)
+                .sort(() => Math.random() - 0.5).slice(0, 3);
+            const choices = [currentQuizItem, ...distractors].sort(() => Math.random() - 0.5);
+
+            optBox.innerHTML = choices.map((c, idx) => `
+                <button type="button" class="quiz-opt-btn" onclick="answerQuiz('${c.id}', this)">
+                    <span>${String.fromCharCode(65 + idx)}. ${escapeHtml(c.meaning)}</span>
+                </button>`).join('');
+        }
+        function playQuizAudio(rate = 1.0) {
+            if (currentQuizItem) playWordAudio(currentQuizItem.word, rate);
+        }
+        function answerQuiz(pickedId, btnEl) {
+            if (quizLocked || !currentQuizItem) return;
+            quizLocked = true;
+            const ok = pickedId === currentQuizItem.id;
+            if (ok) {
+                btnEl.classList.add('correct');
+                quizStreak++;
+                playCuteSound('success');
+                triggerCelebration(quizStreak % 5 === 0 ? 'big' : 'mini', quizStreak % 5 === 0 ? `Chuỗi ${quizStreak} câu đỉnh quá! 🎉` : 'Chuẩn rồi Thủy ơi! ✨');
+                reactBuddy('celebrate', 'Đúng chuẩn luôn Thủy ơi! 💖');
+                recordReviewActivity();
+            } else {
+                btnEl.classList.add('wrong');
+                quizStreak = 0;
+                playCuteSound('retry');
+                reactBuddy('encourage', `Đáp án là: "${currentQuizItem.meaning}" nhé Thủy 💧`);
+            }
+            document.getElementById('quiz-streak-num').textContent = quizStreak;
+            setTimeout(loadNextQuiz, ok ? 850 : 1400);
+        }
+
+        // --- TAB 4: SỔ TỪ & TRA NHANH 1.000 TỪ ---
+        function setNotebookFilter(filter, btnEl) {
+            notebookFilter = filter;
+            document.querySelectorAll('#nb-filter-pills .scope-pill').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderNotebookList();
+        }
+        function renderNotebookList() {
+            const q = (document.getElementById('notebook-search').value || '').trim().toLowerCase();
+            let list = allWords.filter(w => {
+                const st = getWordState(w.id);
+                if (notebookFilter === 'saved' && !st.saved) return false;
+                if (notebookFilter === 'learning' && st.status === 'mastered') return false;
+                if (notebookFilter === 'mastered' && st.status !== 'mastered') return false;
+                if (notebookFilter === 'custom' && !w.isCustom) return false;
+                if (q) {
+                    return (w.word && w.word.toLowerCase().includes(q)) ||
+                           (w.meaning && w.meaning.toLowerCase().includes(q)) ||
+                           (w.collocations && w.collocations.toLowerCase().includes(q));
+                }
+                return true;
+            });
+
+            document.getElementById('nb-count-label').textContent = `Tìm thấy ${list.length} từ${list.length > 60 ? ' (hiển thị 60 từ đầu — gõ để lọc nhanh)' : ''}`;
+            const slice = list.slice(0, 60);
+            const box = document.getElementById('notebook-list');
+            if (!slice.length) {
+                box.innerHTML = `<div class="cute-card" style="border-radius:22px;padding:24px;text-align:center;color:var(--ink-muted);font-size:13px;font-weight:700;">Chưa có từ nào khớp bộ lọc này 💧</div>`;
+                return;
+            }
+            box.innerHTML = slice.map(w => {
+                const st = getWordState(w.id);
+                return `<div class="cute-card word-row">
+                    <div class="word-row-main">
+                        <div class="word-row-title">
+                            <strong>${escapeHtml(w.word)}</strong>
+                            ${w.pos ? `<span class="pos">(${escapeHtml(w.pos)})</span>` : ''}
+                            ${w.phonetic ? `<span class="ipa">${escapeHtml(w.phonetic)}</span>` : ''}
+                        </div>
+                        <div class="word-row-meaning">${escapeHtml(w.meaning)}</div>
+                        ${w.collocations ? `<div class="word-row-colloc">💡 ${escapeHtml(w.collocations)}</div>` : ''}
+                    </div>
+                    <div class="word-row-actions">
+                        <button type="button" class="row-mini-btn" onclick="playWordAudio('${escapeJs(w.word)}', 1.0)" title="Nghe phát âm"><i class="ri-volume-up-line"></i></button>
+                        <button type="button" class="row-mini-btn ${st.saved ? 'active-pink' : ''}" onclick="toggleRowSaved('${w.id}')" title="Lưu sổ"><i class="${st.saved ? 'ri-bookmark-fill' : 'ri-bookmark-line'}"></i></button>
+                        <button type="button" class="row-mini-btn ${st.status === 'mastered' ? 'active-green' : ''}" onclick="toggleRowMastered('${w.id}')" title="Đổi Đã nhớ / Chưa nhớ"><i class="${st.status === 'mastered' ? 'ri-checkbox-circle-fill' : 'ri-time-line'}"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        let nbSearchTimer = null;
+        function debouncedNotebookSearch() {
+            clearTimeout(nbSearchTimer);
+            nbSearchTimer = setTimeout(renderNotebookList, 120);
+        }
+        function toggleRowSaved(id) {
+            const st = ensureWordState(id);
+            st.saved = !st.saved; st.updatedAt = Date.now();
+            saveProgressLocal(); queueCloudProgressSync(); renderNotebookList();
+        }
+        function toggleRowMastered(id) {
+            const st = ensureWordState(id);
+            st.status = st.status === 'mastered' ? 'learning' : 'mastered';
+            st.updatedAt = Date.now();
+            saveProgressLocal(); queueCloudProgressSync();
+            rebuildActiveDeck(); renderNotebookList();
+            updateGreetingAndGoal();
+        }
+
+        // --- ADD WORD & BULK IMPORT ---
+        function openAddModal() { document.getElementById('add-word-modal').classList.add('open'); }
+        function closeAddModal() { document.getElementById('add-word-modal').classList.remove('open'); }
+        function submitNewWord() {
+            const word = document.getElementById('add-word').value.trim();
+            const meaning = document.getElementById('add-meaning').value.trim();
+            if (!word || !meaning) { showToast('Vui lòng nhập Từ tiếng Anh & Nghĩa nhé!'); return; }
+            const item = {
+                id: 'wv_' + Date.now(),
+                topic: 'custom',
+                word,
+                pos: document.getElementById('add-pos').value.trim(),
+                phonetic: document.getElementById('add-ipa').value.trim(),
+                meaning,
+                collocations: document.getElementById('add-colloc').value.trim(),
+                example: document.getElementById('add-example').value.trim(),
+                isCustom: true,
+                user: VOCAB_USER,
+                updatedAt: Date.now()
+            };
+            customWords.unshift(item);
+            saveCustomWords(item);
+            rebuildAllWords(); populateTopicSelect(); rebuildActiveDeck(); renderNotebookList();
+            ['add-word', 'add-pos', 'add-ipa', 'add-meaning', 'add-colloc', 'add-example'].forEach(id => document.getElementById(id).value = '');
+            closeAddModal();
+            playCuteSound('success');
+            showToast(`✨ Đã thêm "${word}" vào kho của Thủy!`);
+        }
+
+        function openImportModal() { document.getElementById('import-modal').classList.add('open'); }
+        function closeImportModal() { document.getElementById('import-modal').classList.remove('open'); }
+        function submitBulkImport() {
+            const raw = document.getElementById('import-raw-text').value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            let added = 0;
+            lines.forEach((line, idx) => {
+                const sep = line.includes('\t') ? '\t' : (line.includes(' - ') ? ' - ' : (line.includes(':') ? ':' : null));
+                if (!sep) return;
+                const [left, ...rest] = line.split(sep);
+                const def = rest.join(sep).trim();
+                if (!left.trim() || !def) return;
+                const [meaning, colloc] = def.includes('|') ? def.split('|', 2).map(s => s.trim()) : [def, ''];
+                const item = {
+                    id: `wv_imp_${Date.now()}_${idx}`,
+                    topic: 'custom',
+                    word: left.trim(),
+                    pos: '', phonetic: '', meaning, collocations: colloc || '', example: '',
+                    isCustom: true, user: VOCAB_USER, updatedAt: Date.now()
+                };
+                customWords.unshift(item);
+                added++;
+            });
+            if (!added) { showToast('Không nhận diện được dòng hợp lệ nào (dùng dạng Từ - Nghĩa)'); return; }
+            saveCustomWords();
+            rebuildAllWords(); populateTopicSelect(); rebuildActiveDeck(); renderNotebookList();
+            document.getElementById('import-raw-text').value = '';
+            closeImportModal();
+            playCuteSound('success');
+            showToast(`🎉 Đã nhập ${added} từ mới cho Thủy!`);
+        }
+
+        function saveCustomWords(singleItem = null) {
+            try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customWords)); } catch (e) {}
+            if (db && singleItem) {
+                db.collection('vocab_items').doc(singleItem.id).set(singleItem, { merge: true }).catch(() => {});
+            }
+        }
+
+        // --- TAB NAVIGATION ---
+        function switchTab(tab) {
+            if (tab !== 'study' && walkModeActive) stopWalkMode();
+            currentTab = tab;
+            ['study', 'topics', 'quiz', 'notebook'].forEach(t => {
+                document.getElementById(`pane-${t}`).classList.toggle('active', t === tab);
+                document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+            });
+            if (tab === 'topics') renderTopicsList();
+            else if (tab === 'quiz') loadNextQuiz();
+            else if (tab === 'notebook') renderNotebookList();
+        }
+
+        // --- CLOUD SYNC (WATER ONLY — dùng collection ielts_vocab_items sẵn có) & AUTO UPDATE ---
+        let cloudSyncTimer = null;
+        function queueCloudProgressSync() {
+            if (!db || !navigator.onLine) return;
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                db.collection('ielts_vocab_items').doc('water_ielts1000_state').set({
+                    user: VOCAB_USER,
+                    kind: 'state_map',
+                    progress: progressMap,
+                    settings: userSettings,
+                    dailyStats,
+                    updatedAt: Date.now()
+                }).catch(err => console.warn('Water cloud save err:', err));
+            }, 900);
+        }
+
+        async function syncWaterCloud() {
+            if (!navigator.onLine) { showToast('📡 Đang ngoại tuyến, dữ liệu vẫn lưu an toàn trên máy!'); return; }
+            const icon = document.getElementById('sync-icon');
+            if (icon) icon.classList.add('is-spinning');
+            try {
+                if (db) {
+                    const doc = await db.collection('ielts_vocab_items').doc('water_ielts1000_state').get({ source: 'server' })
+                        .catch(() => db.collection('ielts_vocab_items').doc('water_ielts1000_state').get());
+                    if (doc && doc.exists) {
+                        const remote = doc.data() || {};
+                        if (remote.progress) {
+                            Object.entries(remote.progress).forEach(([id, rState]) => {
+                                const lState = progressMap[id];
+                                if (!lState || (rState.updatedAt || 0) > (lState.updatedAt || 0)) {
+                                    progressMap[id] = rState;
+                                }
+                            });
+                            saveProgressLocal();
+                        }
+                    }
+                    await db.collection('ielts_vocab_items').doc('water_ielts1000_state').set({
+                        user: VOCAB_USER,
+                        kind: 'state_map',
+                        progress: progressMap,
+                        settings: userSettings,
+                        dailyStats,
+                        updatedAt: Date.now()
+                    });
+                }
+                const upd = await checkWaterUpdate(false);
+                rebuildActiveDeck();
+                updateGreetingAndGoal();
+                if (!upd.hasUpdate) {
+                    playCuteSound('waterdrop');
+                    showToast(`☁️ Đã đồng bộ xong tiến độ của Thủy • v${APP_VERSION}`);
+                }
+            } catch (e) {
+                console.warn('syncWaterCloud err:', e);
+                showToast('⚠️ Lỗi đồng bộ Cloud, thử lại sau nhé!');
+            } finally {
+                if (icon) icon.classList.remove('is-spinning');
+            }
+        }
+
+        function compareSemver(a, b) {
+            const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
+            const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
+            for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+                if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+            }
+            return 0;
+        }
+        async function checkWaterUpdate(silent = true) {
+            if (!navigator.onLine || location.protocol === 'file:') return { hasUpdate: false };
+            try {
+                const res = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (res && res.ok) {
+                    const data = await res.json();
+                    if (data && data.version && compareSemver(data.version, APP_VERSION) > 0) {
+                        document.getElementById('update-banner-title').textContent = `Trường vừa cập nhật bản v${data.version} cho Thủy nè! 💖`;
+                        document.getElementById('update-banner-sub').textContent = data.notes || 'Nhấn cập nhật ngay để trải nghiệm nhé!';
+                        document.getElementById('update-banner').classList.add('active');
+                        document.getElementById('btn-sync-cloud').classList.add('has-update');
+                        if (!silent) showToast(`🚀 Đã có bản mới v${data.version}!`);
+                        return { hasUpdate: true, version: data.version };
+                    }
+                }
+            } catch (e) {}
+            return { hasUpdate: false };
+        }
+        async function applyWaterUpdate() {
+            const btn = document.getElementById('btn-apply-update');
+            if (btn) { btn.disabled = true; btn.textContent = 'Đang cập nhật cho Thủy...'; }
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const r of regs) await r.unregister();
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    for (const k of keys) { if (k !== TTS_DISK_CACHE) await caches.delete(k); }
+                }
+            } catch (e) {}
+            const base = location.href.split('#')[0].split('?')[0];
+            location.replace(`${base}?v=${Date.now()}`);
+        }
+
+        // --- HELPERS ---
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('mini-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function escapeJs(s) {
+            return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        // --- INITIALIZE ---
+        async function initApp() {
+            try {
+                const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+                if (s) userSettings = Object.assign(userSettings, s);
+                const d = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+                if (d && d.date === todayStr()) dailyStats = d;
+                const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+                if (p && typeof p === 'object') {
+                    progressMap = p;
+                    pruneEmptyProgress();
+                    saveProgressLocal();
+                }
+                const c = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+                if (Array.isArray(c)) customWords = c.map(x => Object.assign({}, x, { topic: 'custom', isCustom: true }));
+            } catch (e) {}
+
+            refreshMascotSlots('happy', 'happy');
+
+            // Load 1,000 IELTS 6.5 words from JSON
+            try {
+                const res = await fetch('/water/vocab/data/ielts-1000.json');
+                if (res && res.ok) {
+                    const data = await res.json();
+                    topicsMeta = data.topics || [];
+                    baseIeltsWords = data.items || [];
+                }
+            } catch (e) {
+                console.warn('Failed to load ielts-1000.json:', e);
+                showToast('⚠️ Không tải được bộ 1.000 từ IELTS');
+            }
+
+            rebuildAllWords();
+            populateTopicSelect();
+            updateGreetingAndGoal();
+            rebuildActiveDeck();
+
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+            }
+            setTimeout(() => checkWaterUpdate(true), 1500);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

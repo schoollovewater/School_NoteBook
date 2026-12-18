@@ -1,0 +1,46 @@
+{
+  "name": "Bạn Thủy Học Tiếng",
+  "short_name": "Thủy Học Tiếng",
+  "description": "App học từ vựng IELTS 6.5 dễ thương dành riêng cho Thủy cùng Bé Giọt Nước — 1.000 từ theo 20 chủ đề, Flashcard SRS, Bài học 5 từ, Quiz & Đi đường rảnh tay.",
+  "id": "/water/vocab",
+  "start_url": "/water/vocab",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF9",
+  "theme_color": "#FF85A1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/water/vocab/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/water/vocab/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ôn Flashcard SRS",
+      "short_name": "Ôn thẻ",
+      "description": "Luyện lật thẻ & SRS 1.000 từ IELTS 6.5",
+      "url": "/water/vocab#study"
+    },
+    {
+      "name": "Chủ đề IELTS 6.5",
+      "short_name": "Chủ đề",
+      "description": "20 chủ đề IELTS 6.5 kèm Bài học ngắn 5 từ",
+      "url": "/water/vocab#topics"
+    },
+    {
+      "name": "Quiz phản xạ",
+      "short_name": "Quiz",
+      "description": "Luyện trắc nghiệm 4 đáp án IELTS 6.5",
+      "url": "/water/vocab#quiz"
+    }
+  ]
+}

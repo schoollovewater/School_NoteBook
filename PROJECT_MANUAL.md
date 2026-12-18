@@ -1,7 +1,7 @@
 # 📚 School NoteBook — Hướng Dẫn & Tài Liệu Kỹ Thuật Toàn Diện
 
 > **Sổ tay ghi chép học tập, lập trình & Kho từ vựng thông minh theo phong cách Notion kết hợp Thẻ nhớ 3D Flashcards, Mini Note hỏa tốc & Trợ lý AI Gemini thông minh.**  
-> *Phiên bản hiện tại:* **v4.9.9**  
+> *Phiên bản hiện tại:* **v4.11.4**  
 > *Nền tảng:* Web App & PWA (HTML5, Vanilla CSS, Vanilla JavaScript, Firebase Compat, SortableJS, Service Worker).
 
 ---
@@ -253,7 +253,7 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
 
 ## 5. Lịch sử phiên bản & Sửa lỗi kỹ thuật quan trọng
 
-### 🚀 Phiên bản v4.9.9 (Hiện tại)
+### 🚀 Phiên bản v4.11.4 (Hiện tại)
 * **Debug & Nâng Cấp Toàn Diện Luồng Nhập Từ Vựng Hàng Loạt (Quizlet Bulk Import) Trên Cả S-Note & S-Vocab**:
   - **Sửa lỗi nhận dạng tự động (`shared/note-schema.js`)**:
     - Bảo toàn 100% các từ ghép có dấu gạch nối (`face-to-face`, `hands-on`, `Over-The-Air`, `real-time`...) không còn bị cắt gãy nhầm thành nhiều phần.
@@ -263,7 +263,49 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
     - **Dấu tách Nghĩa**: Hỗ trợ đầy đủ `Gạch ngang (- / – / —)`, `Gạch đứng (|)`, `Tab`, `Hai chấm (:)`, `Chấm phẩy (;)`, `Phẩy (,)`, `Dấu chấm (.)`, `Gạch chéo (/)` và **✏️ Tự nhập dấu bất kỳ** (`=>`, `--`, `::`...).
     - **Dấu tách Phiên âm (IPA)**: Hỗ trợ `Tự nhận /ipa/ hoặc [ipa]`, `Cột 2 (Từ - IPA - Nghĩa)`, `Cột 3 (Từ - Nghĩa - IPA)`, **✏️ Tự nhập dấu tách/bọc IPA riêng** (ví dụ `()`, `[]`, `|`, `.`, `:`, `-`...) và `Không tách phiên âm`.
     - Báo ngay số dòng chưa tách được nghĩa trên thanh đếm để dễ debug trực quan.
-  - **Đồng bộ số hiệu phiên bản v4.9.9 cho toàn bộ hệ sinh thái**: Portal S-LABS, S-Note, S-Pad, S-Vocab, `version.json` và Service Worker Cache `schooldb-v4.9.9`.
+  - **Đồng bộ số hiệu phiên bản v4.11.4 cho toàn bộ hệ sinh thái**: Portal S-LABS, S-Note, S-Pad, S-Vocab, `version.json` và Service Worker Cache `schooldb-v4.11.4`.
+
+### 🚀 Phiên bản v4.11.3
+* **Sửa Triệt Để Lưu & Đồng Bộ Cloud Trạng Thái Học Cho S-Vocab & Bạn Thủy Học Tiếng**:
+  - Ghi mốc thời gian `updatedAt = Date.now()` khi đánh dấu *Đã nhớ / Cần ôn* trong `markCard()` và `saveVocab()` để tránh bị Cloud ghi đè trạng thái cũ khi bấm **🔄 Đồng bộ**.
+  - Chuyển lưu tiến độ bộ **IELTS 1000** của cả School (`school_ielts1000_state`) và Water (`water_ielts1000_state`) vào thẳng collection `ielts_vocab_items` sẵn có (không cần mở thêm rule collection mới), dùng `.set()` thay vì `{ merge: true }` để bỏ *Đã nhớ* được cập nhật sạch trên Cloud, và tích hợp vào nút **🔄 Đồng bộ**.
+  - Hiển thị cảnh báo rõ nếu `localStorage` đầy thay vì nuốt lỗi im lặng.
+
+### 🚀 Phiên bản v4.11.2
+* **Bổ Sung Mục 🔥 IELTS 1000 (1.000 Từ IELTS 6.5 — 20 Chủ Đề) Cho S-Vocab (`/school/vocab` & `/school/eb`)**:
+  - Thêm tab thứ 3 **`🔥 IELTS 1000`** cạnh `📚 Kho của tôi` và `🎯 IELTS + HIL`, dùng chung dữ liệu tĩnh `/water/vocab/data/ielts-1000.json` (1.000 từ kèm Collocations & IPA) nhưng **cách ly 100% tiến độ học của School** (`schooldb_school_ielts1000_progress_v1` + Firestore `school_ielts1000_state/school`).
+  - Hỗ trợ lọc nhanh `O(1)` theo 20 chủ đề (`ielts1000ByTopic`), **⚡ Học nhanh 10 từ**, lọc phạm vi **Full / Chưa nhớ / Đã nhớ**, **Chế độ Đi Đường**, **Quiz 4 đáp án**, debounce tìm kiếm 120ms và giới hạn render 80 dòng đầu trong Danh Sách để giữ mượt 60fps.
+
+### 🚀 Phiên bản v4.11.1
+* **Tối Ưu Hiệu Năng 60fps Cho 1.000 Từ IELTS Trong Bạn Thủy Học Tiếng (`/water/vocab`)**:
+  - **Chống phình `progressMap` (~150KB → ~1KB)**: Tách `getWordState()` (chỉ đọc, không cấp phát object rác cho 1.000 từ) và `ensureWordState()` (chỉ ghi khi người học thực sự ôn/lưu từ), kèm `pruneEmptyProgress()` tự động dọn dữ liệu thừa lúc khởi động → bấm thẻ & đồng bộ Firestore tức thì không còn khựng.
+  - **Chỉ mục chủ đề `O(1)` (`wordsByTopic`) & 1 lượt quét duy nhất trong `rebuildActiveDeck()`**: Chuyển 20 chủ đề và đổi phạm vi học chạy mượt ngay lập tức.
+  - **Debounce tìm kiếm 120ms** cho ô tra nhanh 1.000 từ ở tab Sổ từ.
+
+### 🚀 Phiên bản v4.11.0
+* **Thiết Kế Lại Toàn Diện `/water/vocab` Thành Web App Con "Bạn Thủy Học Tiếng 💧" (Chuyên IELTS 6.5 — 1.000 Từ)**:
+  - **Giữ trọn bản sắc UI & linh vật từ `LuyenAnhTrung`**: Tên app (*Bạn Thủy Học Tiếng*), bộ logo SVG giọt nước pastel (`water/vocab/icon-192.svg`, `icon-512.svg`), PWA manifest riêng (`manifest-w-vocab.json`), nền kem-hồng pastel (`#FFFDF9 → #FFF6F9`), font **Nunito**, nhân vật **Bé Giọt Nước** (`DropletMascot` với nháy mắt, vỗ đầu nảy `jellyBoing`, 6 phụ kiện Tủ đồ 🎀🌸🐰😎🧋👑, `FloatingMascotBuddy`, pháo hoa `CelebrationBurst`, âm thanh WebAudio giọt nước).
+  - **Nạp trọn bộ 1.000 từ vựng IELTS 6.5 theo 20 chủ đề** từ `Tu_Vung_IELTS_6.5_1000_Tu_Quizlet.xlsx` sang `water/vocab/data/ielts-1000.json` (tách chuẩn từ loại, nghĩa tiếng Việt, Collocations, làm giàu thêm US IPA & ví dụ từ Oxford 3000, precache offline trong `sw.js`).
+  - **Tinh giản tập trung 100% vào học IELTS (4 tab cố định dưới cùng)**:
+    - **📖 Ôn thẻ**: Lọc 20 chủ đề + `Chưa nhớ / Đến hạn SRS / Full / Đã nhớ` + `⚡ 10 từ` + Flashcard kèm **🐢 0.7x / 🔊 1.0x** (MP3 0ms vượt nút gạt im lặng iPhone) + **🎙️ Đọc to chấm 0 giây** + 4 nút **SRS SM-2** (*Quên / Khó / Tốt / Dễ*) + **🎧 Chế độ Đi Đường**.
+    - **🎯 Chủ đề**: 20 chủ đề IELTS 6.5 có thanh tiến độ riêng, **Bài học ngắn 5 từ** (*Nghe chọn nghĩa → Ghép cặp*) và mở thẳng Flashcard chủ đề.
+    - **🧠 Quiz**: Trắc nghiệm 4 đáp án phản xạ theo chủ đề & phạm vi đang chọn.
+    - **📚 Sổ từ**: Tra nhanh 1.000+ từ, lưu sổ yêu thích, thêm từ mới & nhập hàng loạt Quizlet.
+  - **Đồng bộ Cloud độc lập cho Water (`water_vocab_state/water`)** & bảo vệ rewrite `vercel.json` không che mất file tĩnh `/water/vocab/data/` và `/water/vocab/icon-*`.
+
+### 🚀 Phiên bản v4.10.0
+* **Ra Mắt Nhánh Từ Vựng Độc Lập Cho Water (`/water/vocab`)**:
+  - Khởi tạo route `/water/vocab`, manifest PWA riêng `manifest-w-vocab.json`, lối vào trên cổng S-LABS (`index.html`) và chuyển hướng động `S-Vocab` / `W-Vocab` trong S-Note (`app.html`, `app.js`).
+
+### 🚀 Phiên bản v4.9.10
+* **Bộ Lọc Phạm Vi Học (`📚 Full` / `🔄 Chưa nhớ` / `✅ Đã nhớ`) Cho S-Vocab & S-Note Flashcard**:
+  - Biến thanh đếm trên cùng trong S-Vocab thành 3 nút lọc 1 chạm áp dụng đồng bộ cho **Lật Thẻ**, **Chế độ Đi Đường**, **Quiz** và **Danh Sách** (tự rút thẻ khỏi danh sách *Chưa nhớ* ngay khi đánh dấu *Đã nhớ*, tự bù đáp án nhiễu khi Quiz còn dưới 4 từ).
+  - Bổ sung 2 nút lọc **Học Full từ / Chỉ từ chưa nhớ** trên Flashcard trong S-Note (`app.html`, `app.js`).
+
+### 🚀 Phiên bản v4.9.9
+* **Triệt Tiêu Độ Trễ Phát Âm S-Vocab & S-Note (0ms Prefetch + Cache MP3 Offline)**:
+  - Thêm RAM `blob:` cache + lưu bền bỉ `Cache Storage` (`school-tts-cache-v1`, được `sw.js` giữ lại khi cập nhật bản mới) và tải trước (prefetch) từ hiện tại + 2 thẻ kế tiếp trên Flashcard & Quiz → bấm loa phát tức thì (~15ms), vẫn chạy qua kênh Media Playback vượt nút gạt im lặng iPhone.
+  - Thêm RAM LRU Cache 250 từ & tải song song câu dài trong `api/tts.js` (request Range thứ 2 của Safari iOS đạt 0ms).
 
 ### 🚀 Phiên bản v4.9.8
 * **Áp Dụng Bộ Logo Chính Thức & Sửa Triệt Để Ghi Đè Tên/Avatar Trong Runtime JS**:
@@ -500,4 +542,4 @@ node mininote.js --todo -t "Việc hôm nay" "Học từ vựng\nLàm bài tập
   - Cách ly dữ liệu Cloud Firestore và tự động di trú an toàn ghi chú cũ sang School.
 
 ---
-*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.9.9).*
+*Tài liệu được cập nhật tự động và lưu trữ trực tiếp trong mã nguồn dự án School NoteBook (Phiên bản v4.11.4).*

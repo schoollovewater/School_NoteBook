@@ -1,5 +1,5 @@
 {
-  "version": "4.9.9",
+  "version": "4.11.4",
   "updatedAt": "2026-12-18",
-  "notes": "Debug luồng nhập hàng loạt Quizlet: giữ nguyên từ ghép gạch nối, không nhận nhầm dấu / tiếng Việt, thêm tự quy định dấu tách Nghĩa và Phiên âm (gạch đứng |, chấm ., hai chấm :, tự nhập bất kỳ)"
+  "notes": "Debug luồng nhập hàng loạt Quizlet: bảo toàn từ ghép gạch nối, không nhận nhầm dấu / tiếng Việt, thêm tự quy định dấu tách Nghĩa và Phiên âm (gạch đứng |, chấm ., hai chấm :, tự nhập bất kỳ)"
 }

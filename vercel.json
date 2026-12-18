@@ -7,6 +7,8 @@
     { "source": "/school/vocab/(.*)", "destination": "/school/vocab/index.html" },
     { "source": "/school/eb", "destination": "/school/vocab/index.html" },
     { "source": "/school/eb/(.*)", "destination": "/school/vocab/index.html" },
+    { "source": "/water/vocab", "destination": "/water/vocab/index.html" },
+    { "source": "/water/vocab/((?!data/|icon-).*)", "destination": "/water/vocab/index.html" },
     { "source": "/school/mini", "destination": "/school/mini/index.html" },
     { "source": "/school/mini/(.*)", "destination": "/school/mini/index.html" },
     { "source": "/water/mini", "destination": "/water/mini/index.html" },
